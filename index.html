@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>OwnCity v4 — Business · Needs · Upgrades · Weather</title>
+<title>OwnCity v5 — Business · Needs · Upgrades · Weather · Dashboard</title>
 <style>
   :root {
     --bar-ivory: rgba(245, 242, 235, 0.94);
@@ -5765,15 +5765,18 @@ function needsScan(){
   NEEDS.scores[k]=s;h+=s*NEED_W[k];
  }
  const env=window.__env||{};
+ if(env.healthMul)NEEDS.scores.health=Math.round(clamp(NEEDS.scores.health*env.healthMul,0,100));
+ if(env.eduMul)NEEDS.scores.education=Math.round(clamp(NEEDS.scores.education*env.eduMul,0,100));
  const wk=env.weather||'clear';
  if(wk==='rain')NEEDS.scores.fun=Math.round(NEEDS.scores.fun*0.88);
  else if(wk==='storm')NEEDS.scores.fun=Math.round(NEEDS.scores.fun*0.7);
  else if(wk==='snow')NEEDS.scores.fun=Math.round(NEEDS.scores.fun*0.8);
- NEEDS.pollution=env.pollution||0;
+ NEEDS.pollution=Math.round(clamp((env.pollution||0)*(env.pollMul||1),0,100));
  h=0;for(const k in NEED_W)h+=NEEDS.scores[k]*NEED_W[k];
  h-=NEEDS.pollution*0.12;
  NEEDS.happiness=Math.round(clamp(h,0,100));
  NEEDS.label=needLabel(NEEDS.happiness);
+ window.__env.happiness=NEEDS.happiness;
  NEEDS.ready=true;
  const bd=$('need-badge');if(bd)bd.textContent=NEEDS.happiness+'%';
 }
@@ -6050,6 +6053,252 @@ setInterval(()=>{try{upApply();polScan()}catch(e){}},1800);
 })();
 upLoad();
 }catch(e){try{console.warn('Upgrade/weather module:',e)}catch(_){}}
+
+/* =====================================================================
+   CITY DASHBOARD — traffic, disasters, research, tourism, missions,
+   citizen satisfaction. All local, no network, guarded against errors.
+   ===================================================================== */
+try{
+window.__env=window.__env||{pollution:0,weather:'clear',season:'Summer'};
+const DASH={
+ tab:'traffic',
+ traffic:{cong:0,jam:'Clear',roads:0,veh:0,posts:0,buses:0},
+ tourism:{attractions:0,hotels:0,income:0,total:0},
+ research:{points:0,unlocked:{}},
+ disaster:{last:0,count:0,floods:0,quakes:0,fires:0},
+ missions:{day:'',list:[],done:{}},
+ approval:{value:70,complaints:[],votes:0,wins:0},
+ timer:0
+};
+function dSave(){try{localStorage.setItem('owncity_dash_v1',JSON.stringify({
+ traffic:DASH.traffic,tourism:DASH.tourism,research:DASH.research,
+ disaster:DASH.disaster,missions:DASH.missions,approval:{votes:DASH.approval.votes,wins:DASH.approval.wins}
+}))}catch(e){}}
+function dLoad(){try{
+ const r=localStorage.getItem('owncity_dash_v1');if(!r)return;
+ const d=JSON.parse(r);if(!d||typeof d!=='object')return;
+ if(d.traffic)Object.assign(DASH.traffic,d.traffic);
+ if(d.tourism)Object.assign(DASH.tourism,d.tourism);
+ if(d.research&&d.research.unlocked)DASH.research.unlocked=d.research.unlocked;
+ if(d.disaster)Object.assign(DASH.disaster,d.disaster);
+ if(d.missions&&d.missions.day)DASH.missions=d.missions;
+ if(d.approval){DASH.approval.votes=d.approval.votes||0;DASH.approval.wins=d.approval.wins||0}
+}catch(e){}}
+/* ---------- shared scan ---------- */
+function dScan(){
+ let roads=0,homes=0,parks=0,fac=0,attractions=0,schools=0,libraries=0,malls=0,water=0;
+ for(const ch of chunkArr)for(const c of ch.cells){
+  if(isRoadT(c.t))roads++;
+  if(isWaterT(c.t))water++;
+  const b=c.b;if(!b)continue;const k=b.kind;
+  if(k==='house'||k==='villa'||k==='apartment')homes++;
+  else if(k==='park'||k==='plaza'||k==='playground')parks++;
+  else if(k==='factory'||k==='silo')fac++;
+  else if(k==='school')schools++;
+  else if(k==='library'||k==='museum')libraries++;
+  else if(k==='mall')malls++;
+  if(k==='museum'||k==='stadium'||k==='park'||k==='plaza'||k==='cinema'||k==='temple'||k==='mosque'||k==='church'||k==='mall')attractions++;
+ }
+ const veh=(typeof vehicles!=='undefined'?vehicles.length:0);
+ const posts=(typeof trafficPosts!=='undefined'?trafficPosts:0);
+ DASH.traffic.roads=roads;DASH.traffic.veh=veh;DASH.traffic.posts=posts;
+ let cong=roads>0?clamp(veh/Math.max(6,roads*0.22),0,1):0;
+ if(DASH.research.unlocked.roads)cong*=0.75;
+ if(posts>0)cong*=Math.max(0.55,1-posts*0.06);
+ DASH.traffic.cong=Math.round(cong*100);
+ DASH.traffic.jam=cong<.25?'Free flowing':cong<.5?'Busy':cong<.75?'Congested':'Jammed';
+ DASH.tourism.attractions=attractions;
+ DASH.tourism.hotels=malls;
+ DASH.research.schools=schools+libraries;
+ DASH.homes=homes;DASH.parks=parks;DASH.fac=fac;DASH.water=water;
+ /* approval */
+ const h=(window.__env&&window.__env.happiness)?window.__env.happiness:60;
+ let app=h-DASH.traffic.cong*0.12;
+ DASH.approval.value=Math.round(clamp(app,0,100));
+ const comp=[];
+ const N=window.__env||{};
+ if((N.pollution||0)>40)comp.push('Air is dirty near the factories — build parks and plant trees');
+ if(DASH.traffic.cong>55)comp.push('Roads are jammed — add traffic posts or a metro');
+ if(DASH.parks<2)comp.push('There is nowhere green to sit — we need a park');
+ if(homes<6)comp.push('Homes are hard to find — build more houses');
+ if(comp.length===0)comp.push('No complaints today — the city is running smoothly');
+ DASH.approval.complaints=comp.slice(0,3);
+}
+/* ---------- tourism + research income ---------- */
+function dCycle(){
+ try{
+  dScan();
+  const seasonMul=({Summer:1.15,Monsoon:0.75,Autumn:1,Winter:0.9})[window.__env.season||'Summer']||1;
+  const clean=1-Math.min(0.5,(window.__env.pollution||0)/200);
+  let inc=Math.round(DASH.tourism.attractions*95*seasonMul*clean*(DASH.research.unlocked.tourism?1.5:1));
+  if(inc>0){cash+=inc;DASH.tourism.income=inc;DASH.tourism.total+=inc;updateHud()}
+  const pts=(DASH.research.schools||0)*1+Math.floor(pop/400);
+  DASH.research.points+=pts;
+  dMissions();
+  dSave();
+  if($('modal-dash')&&$('modal-dash').classList.contains('open'))dRender();
+ }catch(e){}
+}
+/* ---------- disasters ---------- */
+function dDisaster(){
+ try{
+  const roll=Math.random();
+  const guard=DASH.research.unlocked.safety?0.6:1;
+  if(roll>0.30*guard)return;
+  const kind=Math.random();
+  if(kind<0.5&&typeof spawnIncident==='function'){spawnIncident('fire');DASH.disaster.fires++;DASH.disaster.count++}
+  else if(kind<0.8){
+   let best=null;
+   for(const ch of chunkArr)for(const c of ch.cells){
+    const b=c.b;if(!b||!POP[b.kind])continue;
+    if(isWaterT(tPeek(c.gx+1,c.gz))||isWaterT(tPeek(c.gx-1,c.gz))||isWaterT(tPeek(c.gx,c.gz+1))||isWaterT(tPeek(c.gx,c.gz-1))){best=c;break}
+   }
+   if(best&&best.b.pop>1){
+    best.b.pop=Math.max(1,Math.round(best.b.pop*0.7));
+    markDirty(best.gx,best.gz);recalcPop();
+    DASH.disaster.floods++;DASH.disaster.count++;
+    toast('Flood by the river — residents moved out of one building');
+   }
+  }else{
+   const hits=[];
+   for(const ch of chunkArr)for(const c of ch.cells){if(c.b&&POP[c.b.kind]&&c.b.pop>1)hits.push(c)}
+   if(hits.length){
+    for(let i=0;i<Math.min(2,hits.length);i++){
+     const c=hits[Math.floor(Math.random()*hits.length)];
+     c.b.pop=Math.max(1,Math.round(c.b.pop*0.6));markDirty(c.gx,c.gz);
+    }
+    recalcPop();cash=Math.max(0,cash-800);updateHud();
+    DASH.disaster.quakes++;DASH.disaster.count++;
+    toast('Tremor shook the city — repairs cost $800');
+   }
+  }
+  dSave();
+ }catch(e){}
+}
+/* ---------- research ---------- */
+const TECHS={
+ roads:{n:'Better Roads',cost:40,d:'Traffic congestion falls by 25%'},
+ green:{n:'Green Energy',cost:60,d:'Factories pollute 30% less'},
+ health:{n:'Public Health',cost:50,d:'Healthcare need +20%'},
+ edu:{n:'Smart Schools',cost:50,d:'Education need +20%'},
+ tourism:{n:'Tourism Marketing',cost:70,d:'Tourism income +50%'},
+ safety:{n:'Disaster Drill',cost:45,d:'Disasters strike 40% less often'}
+};
+window.__tech=function(k){
+ const t=TECHS[k];if(!t)return;
+ if(DASH.research.unlocked[k]){toast('Already researched');return}
+ if(DASH.research.points<t.cost){toast('Need '+(t.cost-DASH.research.points)+' more research points');return}
+ DASH.research.points-=t.cost;DASH.research.unlocked[k]=1;
+ if(k==='green')window.__env.pollMul=0.7;
+ if(k==='health')window.__env.healthMul=1.2;
+ if(k==='edu')window.__env.eduMul=1.2;
+ dSave();toast(t.n+' researched');
+ if($('modal-dash')&&$('modal-dash').classList.contains('open'))dRender();
+};
+/* ---------- missions ---------- */
+function dToday(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function dMakeMissions(){
+ const day=dToday();
+ if(DASH.missions.day===day&&DASH.missions.list.length)return;
+ const basePop=pop,baseHomes=DASH.homes||0,baseParks=DASH.parks||0;
+ DASH.missions={day,list:[
+  {id:'pop',n:'Grow the city',d:'Reach '+(basePop+60).toLocaleString('en-US')+' residents',t:basePop+60,get:()=>pop},
+  {id:'homes',n:'Home for everyone',d:'Build 3 new homes',t:3,get:()=>Math.max(0,(DASH.homes||0)-baseHomes)},
+  {id:'parks',n:'A little green',d:'Add 2 parks or plazas',t:2,get:()=>Math.max(0,(DASH.parks||0)-baseParks)},
+  {id:'clean',n:'Clear the air',d:'Keep pollution under 30%',t:1,get:()=>(window.__env.pollution||0)<30?1:0}
+ ],done:{}};
+ dSave();
+}
+function dMissions(){
+ try{
+  dMakeMissions();
+  for(const m of DASH.missions.list){
+   if(DASH.missions.done[m.id])continue;
+   if(m.get()>=m.t){
+    DASH.missions.done[m.id]=1;
+    const reward=m.id==='pop'?4000:m.id==='clean'?2500:1800;
+    cash+=reward;updateHud();
+    toast('Mission complete: '+m.n+' — +$'+reward.toLocaleString('en-US'));
+   }
+  }
+ }catch(e){}
+}
+/* ---------- panel ---------- */
+function bar(pct,col){return '<div class="nd-bar"><i style="width:'+clamp(pct,2,100)+'%;background:'+col+'"></i></div>'}
+function dRender(){
+ const pane=$('dash-pane');if(!pane)return;
+ const tabs=$('dash-tabs');
+ if(tabs)tabs.innerHTML=[['traffic','Traffic'],['disaster','Disasters'],['research','Research'],['tourism','Tourism'],['missions','Missions'],['people','Citizens']]
+  .map(t=>'<button class="bz-tab '+(DASH.tab===t[0]?'on':'')+'" onclick="__dashTab(\''+t[0]+'\')">'+t[1]+'</button>').join('');
+ dScan();
+ if(DASH.tab==='traffic'){
+  const c=DASH.traffic.cong,col=c<25?'#15803d':c<50?'#b45309':'#b91c1c';
+  pane.innerHTML='<div class="nd-head"><div class="nd-big" style="color:'+col+'">'+c+'%</div><div><div class="nd-state">'+DASH.traffic.jam+'</div><div class="nd-sub">'+DASH.traffic.veh+' vehicles on '+DASH.traffic.roads+' road tiles · '+DASH.traffic.posts+' traffic posts</div></div></div>'+
+   bar(c,col)+
+   '<div class="nd-note">Congestion rises with more vehicles on fewer roads. It slows nothing visually but it does lower resident happiness. Traffic posts, a metro line and fewer single-car trips keep it moving.</div>'+
+   '<div class="nd-list"><div class="nd-row"><div class="nd-top"><b>Vehicles</b><span>'+DASH.traffic.veh+'</span></div><div class="nd-sub">Buses and metro reduce the load per trip</div></div>'+
+   '<div class="nd-row"><div class="nd-top"><b>Traffic posts</b><span>'+DASH.traffic.posts+'</span></div><div class="nd-sub">Each manned post cuts congestion a little</div></div></div>';
+ }else if(DASH.tab==='disaster'){
+  pane.innerHTML='<div class="nd-grid"><div class="nd-kpi"><b>'+DASH.disaster.count+'</b><span>Total events</span></div><div class="nd-kpi"><b>'+DASH.disaster.fires+'</b><span>Fires</span></div><div class="nd-kpi"><b>'+DASH.disaster.floods+'</b><span>Floods</span></div><div class="nd-kpi"><b>'+DASH.disaster.quakes+'</b><span>Tremors</span></div></div>'+
+   '<div class="nd-note">Fires use your fire trucks, floods hit homes beside the river in the monsoon, and tremors damage a couple of buildings. A fire station, hospital and the Disaster Drill research all soften the damage.</div>';
+ }else if(DASH.tab==='research'){
+  pane.innerHTML='<div class="nd-head"><div class="nd-big" style="color:#4338ca">'+DASH.research.points+'</div><div><div class="nd-state">Research points</div><div class="nd-sub">Schools and libraries earn points every cycle</div></div></div>'+
+   '<div class="nd-list">'+Object.keys(TECHS).map(k=>{
+    const t=TECHS[k],own=!!DASH.research.unlocked[k];
+    return '<div class="nd-row"><div class="nd-top"><b>'+t.n+'</b><span style="color:'+(own?'#15803d':'#57606a')+'">'+(own?'Researched':t.cost+' pts')+'</span></div>'+
+     '<div class="nd-sub">'+t.d+'</div>'+
+     (own?'':'<button class="ui-btn primary" style="margin-top:6px" onclick="__tech(\''+k+'\')">Research · '+t.cost+' pts</button>')+'</div>';
+   }).join('')+'</div>';
+ }else if(DASH.tab==='tourism'){
+  pane.innerHTML='<div class="nd-grid"><div class="nd-kpi"><b>'+DASH.tourism.attractions+'</b><span>Attractions</span></div><div class="nd-kpi"><b>$'+DASH.tourism.income.toLocaleString('en-US')+'</b><span>Per cycle</span></div><div class="nd-kpi"><b>$'+DASH.tourism.total.toLocaleString('en-US')+'</b><span>Total earned</span></div><div class="nd-kpi"><b>'+(window.__env.season||'Summer')+'</b><span>Season</span></div></div>'+
+   '<div class="nd-note">Museums, stadiums, cinemas, temples, malls and parks pull visitors. Clean air and a good season raise the takings; monsoon lowers them.</div>';
+ }else if(DASH.tab==='missions'){
+  dMakeMissions();
+  pane.innerHTML='<div class="nd-note">Four missions each day. Finish one and the reward is paid straight into the city treasury.</div><div class="nd-list">'+
+   DASH.missions.list.map(m=>{
+    const cur=Math.min(m.t,m.get()),pct=Math.round(cur/m.t*100),done=!!DASH.missions.done[m.id];
+    return '<div class="nd-row"><div class="nd-top"><b>'+m.n+'</b><span style="color:'+(done?'#15803d':'#57606a')+'">'+(done?'Done':cur+' / '+m.t)+'</span></div>'+
+     '<div class="nd-sub">'+m.d+'</div>'+bar(done?100:pct,done?'#15803d':'#0f766e')+'</div>';
+   }).join('')+'</div>';
+ }else{
+  const a=DASH.approval.value,col=a>=60?'#15803d':a>=40?'#b45309':'#b91c1c';
+  pane.innerHTML='<div class="nd-head"><div class="nd-big" style="color:'+col+'">'+a+'%</div><div><div class="nd-state">Mayor approval</div><div class="nd-sub">'+DASH.approval.wins+' elections won · '+DASH.approval.votes+' held</div></div></div>'+
+   bar(a,col)+
+   '<div class="nd-label" style="font-size:10px;letter-spacing:.6px;color:#94a3b8;font-weight:800;text-transform:uppercase">What residents are saying</div>'+
+   '<div class="nd-list">'+DASH.approval.complaints.map(c=>'<div class="nd-row"><div class="nd-sub">“'+c+'”</div></div>').join('')+'</div>'+
+   '<div class="nd-note">Approval follows happiness and traffic. Every five minutes the ward holds a vote: above 55% you win and the treasury gets a grant, below 35% you lose and pay for it.</div>';
+ }
+}
+window.__dashTab=function(k){DASH.tab=k;dRender()};
+(function dashUi(){
+ const modal=document.createElement('div');
+ modal.className='modal-backdrop';modal.id='modal-dash';
+ modal.innerHTML='<div class="modal-box"><div class="modal-head"><h3>City Dashboard</h3><button class="ui-btn" onclick="closeModal(\'modal-dash\')">Close</button></div>'+
+  '<div class="modal-body"><div class="bz-tabs" id="dash-tabs"></div><div id="dash-pane"></div></div></div>';
+ document.body.appendChild(modal);
+ const menuEl=$('three-dots-menu');
+ if(menuEl){
+  const btn=document.createElement('button');
+  btn.className='dd-item';btn.id='menu-dash';btn.type='button';
+  btn.innerHTML='<span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="#4338ca" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>City Dashboard</span></span><span class="dd-tag" id="dash-badge">—</span>';
+  const anchor=$('menu-needs')||$('menu-biz')||$('menu-office');
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(btn,anchor.nextSibling);else menuEl.appendChild(btn);
+  btn.onclick=function(){closeMenu();dScan();dRender();openModal('modal-dash')};
+ }
+})();
+/* ---------- loops ---------- */
+dLoad();
+setInterval(()=>{try{dScan();const bd=$('dash-badge');if(bd)bd.textContent=DASH.approval.value+'%'}catch(e){}},2000);
+setInterval(()=>{try{dCycle()}catch(e){}},20000);
+setInterval(()=>{try{dDisaster()}catch(e){}},75000);
+setInterval(()=>{try{
+ DASH.approval.votes++;
+ const a=DASH.approval.value;
+ if(a>=55){DASH.approval.wins++;const g=1500;cash+=g;updateHud();toast('Election won — the ward sends a $'+g+' grant')}
+ else if(a<35){cash=Math.max(0,cash-900);updateHud();toast('Election lost — the city pays $900 in damages')}
+ dSave();
+}catch(e){}},300000);
+}catch(e){try{console.warn('Dashboard module:',e)}catch(_){}}
 
 requestAnimationFrame(frame);
 })();
