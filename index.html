@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>OwnCity v5 — Business · Needs · Upgrades · Weather · Dashboard</title>
+<title>OwnCity v6 — Wide Roads · Footpaths · City Code</title>
 <style>
   :root {
     --bar-ivory: rgba(245, 242, 235, 0.94);
@@ -1024,7 +1024,7 @@ const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="${IC[k][0]}" stroke-
 const CATS=[['City','c'],['All',null],['Roads & River','r'],['Housing','h'],['Offices','o'],['Industry & Farm','i'],['Services','s'],['Transport','t'],['Civic & Leisure','l'],['Utilities','u'],['Parks','p']];
 const TOOLS=[
  {id:'wall',n:'Boundary',cost:40,k:'c'},{id:'gate',n:'Entry Gate',cost:600,k:'c'},
- {id:'inspect',n:'Inspect',cost:0,k:'r',c:1},{id:'road',n:'Road',cost:50,k:'r'},{id:'river',n:'River Canal',cost:120,k:'r'},{id:'clear',n:'Bulldoze',cost:0,k:'r',c:1},{id:'signal',n:'Traffic Signal',cost:180,k:'r'},{id:'cutter',n:'Rock Cutter',cost:250,k:'r'},{id:'rotate',n:'Rotate',cost:0,k:'r',c:1},
+ {id:'inspect',n:'Inspect',cost:0,k:'r',c:1},{id:'road',n:'Road',cost:50,k:'r'},{id:'road2',n:'Wide Road',cost:140,k:'r'},{id:'path',n:'Footpath',cost:25,k:'r'},{id:'river',n:'River Canal',cost:120,k:'r'},{id:'clear',n:'Bulldoze',cost:0,k:'r',c:1},{id:'signal',n:'Traffic Signal',cost:180,k:'r'},{id:'cutter',n:'Rock Cutter',cost:250,k:'r'},{id:'rotate',n:'Rotate',cost:0,k:'r',c:1},
  {id:'house',n:'House',cost:800,k:'h'},{id:'villa',n:'Villa',cost:1800,k:'h'},{id:'apartment',n:'Apartment',cost:3200,k:'h'},
  {id:'office',n:'Office',cost:4500,k:'o'},{id:'tower',n:'Clock Tower',cost:6000,k:'o'},{id:'dome',n:'Dome Hall',cost:5000,k:'o'},
  {id:'factory',n:'Factory',cost:3500,k:'i'},{id:'turbine',n:'Wind Turbine',cost:2800,k:'i'},{id:'farm',n:'Farmland',cost:150,k:'i'},{id:'barn',n:'Red Barn',cost:900,k:'i'},{id:'silo',n:'Grain Silo',cost:700,k:'i'},
@@ -1262,6 +1262,7 @@ function groundY(x,z){
  if(u<-.75)return bi.rL?.6*(1.5+u)/.75:.6;if(u>.75)return bi.rR?.6*(1.5-u)/.75:.6;return .6;
 }
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+var RW=new Map();   // wide (double) road tiles
 
 // ===== THREE SETUP =====
 let QL=1;
@@ -1387,7 +1388,7 @@ const atl=document.createElement('canvas');atl.width=atl.height=AN*AP;const ax=a
 // markings: centre dashes, edge lines, lane arrows, crossings at junctions.
 function aRoad(x,y,m){
  const S=AP,K=S/64;
- const SW=Math.round(S*.15),LW=Math.max(2,Math.round(2.4*K));
+ const SW=Math.round(S*.085),LW=Math.max(2,Math.round(2.6*K));
  const W=m&1,E=m&2,N=m&4,So=m&8,cnt=(W?1:0)+(E?1:0)+(N?1:0)+(So?1:0);
  const r=rng32(m*131+7);
 
@@ -1593,10 +1594,53 @@ function aPlaza(x,y){
  ax.fillStyle='rgba(230,245,250,.35)';ax.beginPath();ax.arc(x+S/2-8*K,y+S/2-8*K,20*K,0,6.2832);ax.fill();
 }
 
-for(let i=0;i<42;i++){
+function aPath(x,y){
+ const S=AP,K=S/64,r=rng32(911);
+ ax.fillStyle='#bdb7a4';ax.fillRect(x,y,S,S);
+ ax.fillStyle='#d6d0be';ax.fillRect(x+5*K,y+5*K,S-10*K,S-10*K);
+ const n=8,step=(S-12*K)/n;
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+  const v=(206+r()*26)|0;
+  ax.fillStyle='rgb('+v+','+(v-6)+','+(v-24)+')';
+  ax.fillRect(x+6*K+i*step,y+6*K+j*step,step-1.4*K,step-1.4*K);
+ }
+ ax.fillStyle='rgba(120,110,92,.55)';
+ for(let i=0;i<S;i+=18*K){ax.fillRect(x,y+i,2.5*K,18*K);ax.fillRect(x+S-2.5*K,y+i,2.5*K,18*K);ax.fillRect(x+i,y,18*K,2.5*K);ax.fillRect(x+i,y+S-2.5*K,18*K,2.5*K)}
+ ax.fillStyle='#7f9a5a';ax.fillRect(x+S*.16,y+S*.16,S*.1,S*.1);ax.fillRect(x+S*.72,y+S*.72,S*.1,S*.1);
+}
+function aRoadWide(x,y,m){
+ const S=AP,K=S/64;
+ const SW=Math.round(S*.055);
+ const W=m&1,E=m&2,N=m&4,So=m&8,r=rng32(m*257+31);
+ ax.fillStyle='#c6c1b4';ax.fillRect(x,y,S,S);
+ const slab=Math.round(15*K);
+ ax.fillStyle='rgba(60,56,48,.10)';
+ for(let i=0;i<S;i+=slab){ax.fillRect(x+i,y,1,S);ax.fillRect(x,y+i,S,1)}
+ const cx0=W?0:SW,cx1=E?S:S-SW,cy0=N?0:SW,cy1=So?S:S-SW,cw=cx1-cx0,chh=cy1-cy0;
+ ax.fillStyle='#34373d';ax.fillRect(x+cx0,y+cy0,cw,chh);
+ for(let i=0;i<620;i++){
+  const v=(40+r()*44)|0;
+  ax.fillStyle='rgba('+v+','+v+','+((v*1.05)|0)+','+(.05+r()*.13).toFixed(2)+')';
+  ax.fillRect(x+cx0+r()*cw,y+cy0+r()*chh,2.4*K,2.4*K);
+ }
+ const mx=(cx0+cx1)/2,my=(cy0+cy1)/2,md=3*K;
+ ax.fillStyle='#9fa78f';ax.fillRect(x+cx0,y+my-md,cw,md*2);
+ ax.fillStyle='#7f9a5a';ax.fillRect(x+cx0,y+my-md*.6,cw,md*1.2);
+ ax.fillStyle='rgba(240,240,235,.85)';
+ const dash=Math.round(12*K),gap=Math.round(10*K);
+ if((W||E)&&!(N||So)){
+  for(let i=0;i<S;i+=dash+gap){ax.fillRect(x+cx0+i,y+cy0-md-1.6*K,dash,1.6*K);ax.fillRect(x+cx0+i,y+cy1+md,dash,1.6*K)}
+ }else if((N||So)&&!(W||E)){
+  for(let i=0;i<S;i+=dash+gap){ax.fillRect(x+cy0+i,y+cy0,dash,1.6*K)}
+  for(let i=0;i<S;i+=dash+gap){ax.fillRect(x+mx-md-1.6*K,y+cy0+i,1.6*K,dash);ax.fillRect(x+mx+md,y+cy0+i,1.6*K,dash)}
+ }else{
+  for(let i=0;i<S;i+=dash+gap){ax.fillRect(x+cx0+i,y+my+md,dash,1.6*K);ax.fillRect(x+mx+md,y+cy0+i,1.6*K,dash)}
+ }
+}
+for(let i=0;i<64;i++){
  const x=(i%AN)*AP,y=Math.floor(i/AN)*AP;
  ax.save();ax.beginPath();ax.rect(x,y,AP,AP);ax.clip();
- if(i<16)aRoad(x,y,i);else if(i<32)aWater(x,y,i-16);else if(i<40)aFarm(x,y,i-32);else if(i===40)aPark(x,y);else aPlaza(x,y);
+ if(i<16)aRoad(x,y,i);else if(i<32)aWater(x,y,i-16);else if(i<40)aFarm(x,y,i-32);else if(i===40)aPark(x,y);else if(i===41)aPlaza(x,y);else if(i===42)aPath(x,y);else if(i<59)aRoadWide(x,y,i-43);
  ax.restore();
 }
 // direction of travel for a water tile: the tangent to the river's own noise
@@ -3415,8 +3459,9 @@ function rebuildInst(){
    const c=ch.cells[lz*CH+lx],t=c.t,px=(c.gx+.5)*T,pz=(c.gz+.5)*T;
    if(t){
     let idx=-1,w=0,m=0;
-    if(t===1){m=(isRoadT(nT(ch,lx,lz,-1,0))?1:0)|(isRoadT(nT(ch,lx,lz,1,0))?2:0)|(isRoadT(nT(ch,lx,lz,0,-1))?4:0)|(isRoadT(nT(ch,lx,lz,0,1))?8:0);idx=m;roads++}
+    if(t===1){m=(isRoadT(nT(ch,lx,lz,-1,0))?1:0)|(isRoadT(nT(ch,lx,lz,1,0))?2:0)|(isRoadT(nT(ch,lx,lz,0,-1))?4:0)|(isRoadT(nT(ch,lx,lz,0,1))?8:0);idx=(c.rw?43+m:m);roads++}
     else if(t===2||t===5){m=(isWaterT(nT(ch,lx,lz,-1,0))?0:1)|(isWaterT(nT(ch,lx,lz,1,0))?0:2)|(isWaterT(nT(ch,lx,lz,0,-1))?0:4)|(isWaterT(nT(ch,lx,lz,0,1))?0:8);idx=16+m;w=1;waters++}
+    else if(t===8){idx=42}
     else if(t===3){idx=32+(c.crop&7);farms++}else if(t===4)idx=40;else if(t===6)idx=41;
     if(idx>=0&&nTile<TCAP){
      _M.makeTranslation(px,.03,pz);tiles.setMatrixAt(nTile,_M);
@@ -4768,16 +4813,28 @@ function applyOne(id,gx,gz){
  }
  const c=ensureCell(gx,gz);
  if(id==='clear'){
-  if(c.b){if(c.b.kind==='signal')sigDirty=true;c.b=null;if(c.t===4||c.t===6)c.t=0;cash+=200;touch(c);recalcPop();return true}
+  if(c.b){if(c.b.kind==='signal')sigDirty=true;c.b=null;if(c.t===4||c.t===6)c.t=0;cash+=200;touch(c);recalcPop();if(RW.delete(ekey(gx,gz))){c.rw=0;instDirty=true;markDirty(gx,gz)}return true}
   if(c.trees.length){c.trees=[];touch(c);return true}
   if(c.t===5){c.t=2;touch(c);return true}if(c.t===1){c.t=0;touch(c);return true}
-  if(c.t===2||c.t===3){c.t=0;touch(c);return true}
+  if(c.t===2||c.t===3||c.t===8){c.t=0;touch(c);return true}
   toast('Nothing to clear');return false;
  }
  if(id==='tree'){if(c.b||(c.t!==0&&c.t!==4)){toast('Cannot plant here');return false}if(!spend(30))return false;const th=THEMES[themeName(gx,gz)];for(let k=0;k<3;k++)addTreeC(c,Math.random,th);touch(c);return true}
  if(id==='road'){
   if(c.b){toast('Demolish it first');return false}if(c.t===1||c.t===5)return true;
   const br=c.t===2;if(!spend(br?400:50))return false;c.t=br?5:1;c.trees=[];touch(c);if(br)toast('Stone arch bridge built');return true;
+ }
+ if(id==='path'){
+  if(c.b){toast('Demolish it first');return false}if(c.t===8)return true;
+  if(c.t!==0&&c.t!==4&&c.t!==6){toast('Footpaths go on grass, park or plaza');return false}
+  if(!spend(25))return false;c.t=8;c.trees=[];touch(c);return true;
+ }
+ if(id==='road2'){
+  if(c.b){toast('Demolish it first');return false}
+  if(c.t===1&&RW.has(ekey(gx,gz)))return true;
+  const br2=c.t===2;if(!spend(br2?700:140))return false;
+  c.t=br2?5:1;c.rw=1;RW.set(ekey(gx,gz),1);c.trees=[];touch(c);instDirty=true;markDirty(gx,gz);
+  if(br2)toast('Wide bridge built');return true;
  }
  if(id==='river'){
   if(c.b){toast('Demolish it first');return false}if(c.t===2||c.t===5)return true;if(c.t===1){toast('Remove the road first');return false}
@@ -6299,6 +6356,97 @@ setInterval(()=>{try{
  dSave();
 }catch(e){}},300000);
 }catch(e){try{console.warn('Dashboard module:',e)}catch(_){}}
+
+/* =====================================================================
+   WIDE ROADS + FOOTPATHS  (persistence)  and  CITY CODE (offline share)
+   ===================================================================== */
+try{
+const RK='owncity_roads_v1';
+function rSave(){
+ try{const a=[];RW.forEach((v,k)=>a.push(k));localStorage.setItem(RK,JSON.stringify(a))}catch(e){}
+}
+function rLoad(){
+ try{
+  const raw=localStorage.getItem(RK);if(!raw)return;
+  const a=JSON.parse(raw);
+  if(Array.isArray(a))for(const k of a)RW.set(k,1);
+ }catch(e){}
+}
+function rApply(){
+ let changed=false;
+ for(const ch of chunkArr)for(const c of ch.cells){
+  if(c.t!==1)continue;
+  const k=ekey(c.gx,c.gz);
+  if(RW.has(k)&&!c.rw){c.rw=1;markDirty(c.gx,c.gz);changed=true}
+ }
+ if(changed)instDirty=true;
+}
+window.__roadWide=function(gx,gz){RW.set(ekey(gx,gz),1);rSave();const c=loadedCell(gx,gz);if(c){c.t=1;c.rw=1;markDirty(gx,gz);instDirty=true}};
+/* ---------------- city code ---------------- */
+const CODE_KEYS=['cityrt4_edits','cityrt4_meta','cityrt4_rules','owncity_biz_v1','owncity_needs_v1','owncity_upg_v1','owncity_dash_v1','owncity_roads_v1'];
+function codeExport(){
+ const pack={v:1,t:Date.now(),d:{}};
+ for(const k of CODE_KEYS){const v=localStorage.getItem(k);if(v)pack.d[k]=v}
+ let s='';
+ try{s=btoa(unescape(encodeURIComponent(JSON.stringify(pack))))}catch(e){s=''}
+ const ta=$('code-text');if(ta)ta.value=s;
+ const info=$('code-info');
+ if(info)info.textContent=s?('Code ready · '+s.length.toLocaleString('en-US')+' characters. Copy it and send it to your friend.'):'Could not build a code from this save.';
+ return s;
+}
+function codeImport(){
+ const ta=$('code-text');const raw=(ta&&ta.value||'').trim();
+ if(!raw){toast('Paste a city code first');return}
+ let pack=null;
+ try{pack=JSON.parse(decodeURIComponent(escape(atob(raw))))}catch(e){}
+ if(!pack||!pack.d||typeof pack.d!=='object'){toast('That does not look like a city code');return}
+ let n=0;
+ for(const k of Object.keys(pack.d)){
+  if(CODE_KEYS.indexOf(k)<0)continue;
+  const v=pack.d[k];if(typeof v!=='string')continue;
+  if(v.length>4000000)continue;
+  try{localStorage.setItem(k,v);n++}catch(e){}
+ }
+ if(!n){toast('Nothing usable in that code');return}
+ toast('City loaded — reloading');
+ setTimeout(()=>{try{location.reload()}catch(e){}},700);
+}
+window.__codeExport=codeExport;
+window.__codeImport=codeImport;
+window.__codeCopy=function(){
+ const s=codeExport();
+ if(!s)return;
+ try{
+  navigator.clipboard.writeText(s).then(()=>toast('City code copied'),()=>toast('Copy not allowed — select the text and copy'));
+ }catch(e){toast('Select the text and copy it manually')}
+};
+(function codeUi(){
+ const modal=document.createElement('div');
+ modal.className='modal-backdrop';modal.id='modal-code';
+ modal.innerHTML='<div class="modal-box"><div class="modal-head"><h3>City Code</h3><button class="ui-btn" onclick="closeModal(\'modal-code\')">Close</button></div>'+
+  '<div class="modal-body">'+
+   '<div class="nd-note">Share your whole city offline. Tap <b>Create code</b>, copy the text and send it to a friend on WhatsApp. They paste it here and tap <b>Load city</b> — no server, no account.</div>'+
+   '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="ui-btn primary" onclick="__codeExport()">Create code</button>'+
+   '<button class="ui-btn" onclick="__codeCopy()">Copy</button>'+
+   '<button class="ui-btn" onclick="__codeImport()">Load city</button></div>'+
+   '<textarea id="code-text" spellcheck="false" placeholder="Paste a city code here…" style="width:100%;height:120px;font-size:10.5px;font-family:ui-monospace,Menlo,monospace;border:1.5px solid rgba(30,36,43,.16);border-radius:10px;padding:8px;background:#fff;color:#1e242b"></textarea>'+
+   '<div class="nd-sub" id="code-info">Loading a code replaces the city on this device.</div>'+
+  '</div></div>';
+ document.body.appendChild(modal);
+ const menuEl=$('three-dots-menu');
+ if(menuEl){
+  const btn=document.createElement('button');
+  btn.className='dd-item';btn.id='menu-code';btn.type='button';
+  btn.innerHTML='<span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/><rect x="15" y="14" width="6" height="6" rx="1"/></svg><span>City Code — share</span></span><span class="dd-tag">OFFLINE</span>';
+  const anchor=$('menu-dash')||$('menu-needs')||$('menu-biz');
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(btn,anchor.nextSibling);else menuEl.appendChild(btn);
+  btn.onclick=function(){closeMenu();openModal('modal-code')};
+ }
+})();
+rLoad();rApply();
+setInterval(()=>{try{rApply()}catch(e){}},2500);
+addEventListener('pagehide',()=>{try{rSave()}catch(e){}});
+}catch(e){try{console.warn('Roads/code module:',e)}catch(_){}}
 
 requestAnimationFrame(frame);
 })();
