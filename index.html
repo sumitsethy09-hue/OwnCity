@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>OwnCity v8 — Seasons · Snow · First-run guide</title>
+<title>OwnCity v9 — Highway · Snow cover · 5-level upgrades · Government rules</title>
 <style>
   :root {
     --bar-ivory: rgba(245, 242, 235, 0.94);
@@ -1042,7 +1042,7 @@ const icon=k=>{const ic=IC[k]||IC.inspect;return `<svg viewBox="0 0 24 24" fill=
 const CATS=[['City','c'],['All',null],['Roads & River','r'],['Housing','h'],['Offices','o'],['Industry & Farm','i'],['Services','s'],['Transport','t'],['Civic & Leisure','l'],['Utilities','u'],['Parks','p']];
 const TOOLS=[
  {id:'wall',n:'Boundary',cost:40,k:'c'},{id:'gate',n:'Entry Gate',cost:600,k:'c'},
- {id:'inspect',n:'Inspect',cost:0,k:'r',c:1},{id:'road',n:'Road',cost:50,k:'r'},{id:'road2',n:'Wide Road',cost:140,k:'r'},{id:'path',n:'Footpath',cost:25,k:'r'},{id:'river',n:'River Canal',cost:120,k:'r'},{id:'clear',n:'Bulldoze',cost:0,k:'r',c:1},{id:'signal',n:'Traffic Signal',cost:180,k:'r'},{id:'cutter',n:'Rock Cutter',cost:250,k:'r'},{id:'rotate',n:'Rotate',cost:0,k:'r',c:1},
+ {id:'inspect',n:'Inspect',cost:0,k:'r',c:1},{id:'road',n:'Road',cost:50,k:'r'},{id:'highway',n:'Highway',cost:220,k:'r'},{id:'path',n:'Footpath',cost:25,k:'r'},{id:'river',n:'River Canal',cost:120,k:'r'},{id:'clear',n:'Bulldoze',cost:0,k:'r',c:1},{id:'signal',n:'Traffic Signal',cost:180,k:'r'},{id:'cutter',n:'Rock Cutter',cost:250,k:'r'},{id:'rotate',n:'Rotate',cost:0,k:'r',c:1},
  {id:'house',n:'House',cost:800,k:'h'},{id:'villa',n:'Villa',cost:1800,k:'h'},{id:'apartment',n:'Apartment',cost:3200,k:'h'},
  {id:'office',n:'Office',cost:4500,k:'o'},{id:'tower',n:'Clock Tower',cost:6000,k:'o'},{id:'dome',n:'Dome Hall',cost:5000,k:'o'},
  {id:'factory',n:'Factory',cost:3500,k:'i'},{id:'turbine',n:'Wind Turbine',cost:2800,k:'i'},{id:'farm',n:'Farmland',cost:150,k:'i'},{id:'barn',n:'Red Barn',cost:900,k:'i'},{id:'silo',n:'Grain Silo',cost:700,k:'i'},
@@ -1627,33 +1627,30 @@ function aPath(x,y){
  ax.fillStyle='#7f9a5a';ax.fillRect(x+S*.16,y+S*.16,S*.1,S*.1);ax.fillRect(x+S*.72,y+S*.72,S*.1,S*.1);
 }
 function aRoadWide(x,y,m){
- const S=AP,K=S/64;
- const SW=Math.round(S*.055);
- const W=m&1,E=m&2,N=m&4,So=m&8,r=rng32(m*257+31);
- ax.fillStyle='#c6c1b4';ax.fillRect(x,y,S,S);
- const slab=Math.round(15*K);
- ax.fillStyle='rgba(60,56,48,.10)';
- for(let i=0;i<S;i+=slab){ax.fillRect(x+i,y,1,S);ax.fillRect(x,y+i,S,1)}
- const cx0=W?0:SW,cx1=E?S:S-SW,cy0=N?0:SW,cy1=So?S:S-SW,cw=cx1-cx0,chh=cy1-cy0;
- ax.fillStyle='#34373d';ax.fillRect(x+cx0,y+cy0,cw,chh);
- for(let i=0;i<620;i++){
-  const v=(40+r()*44)|0;
-  ax.fillStyle='rgba('+v+','+v+','+((v*1.05)|0)+','+(.05+r()*.13).toFixed(2)+')';
-  ax.fillRect(x+cx0+r()*cw,y+cy0+r()*chh,2.4*K,2.4*K);
+ const S=AP,K=S/64,W=m&1,E=m&2,N=m&4,So=m&8,r=rng32(m*257+31);
+ ax.fillStyle='#3a3d43';ax.fillRect(x,y,S,S);
+ const cx0=W?0:S*.03,cx1=E?S:S-S*.03,cy0=N?0:S*.03,cy1=So?S:S-S*.03;
+ ax.fillStyle='#2f3238';ax.fillRect(x+cx0,y+cy0,cx1-cx0,cy1-cy0);
+ for(let i2=0;i2<700;i2++){
+  const v=(38+r()*40)|0;
+  ax.fillStyle='rgba('+v+','+v+','+((v*1.06)|0)+','+(.05+r()*.13).toFixed(2)+')';
+  ax.fillRect(x+cx0+r()*(cx1-cx0),y+cy0+r()*(cy1-cy0),2.6*K,2.6*K);
  }
- const mx=(cx0+cx1)/2,my=(cy0+cy1)/2,md=3*K;
- ax.fillStyle='#9fa78f';ax.fillRect(x+cx0,y+my-md,cw,md*2);
- ax.fillStyle='#7f9a5a';ax.fillRect(x+cx0,y+my-md*.6,cw,md*1.2);
- ax.fillStyle='rgba(240,240,235,.85)';
- const dash=Math.round(12*K),gap=Math.round(10*K);
- if((W||E)&&!(N||So)){
-  for(let i=0;i<S;i+=dash+gap){ax.fillRect(x+cx0+i,y+cy0-md-1.6*K,dash,1.6*K);ax.fillRect(x+cx0+i,y+cy1+md,dash,1.6*K)}
- }else if((N||So)&&!(W||E)){
-  for(let i=0;i<S;i+=dash+gap){ax.fillRect(x+cy0+i,y+cy0,dash,1.6*K)}
-  for(let i=0;i<S;i+=dash+gap){ax.fillRect(x+mx-md-1.6*K,y+cy0+i,1.6*K,dash);ax.fillRect(x+mx+md,y+cy0+i,1.6*K,dash)}
- }else{
-  for(let i=0;i<S;i+=dash+gap){ax.fillRect(x+cx0+i,y+my+md,dash,1.6*K);ax.fillRect(x+mx+md,y+cy0+i,1.6*K,dash)}
- }
+ const mx=(cx0+cx1)/2,my=(cy0+cy1)/2;
+ const horiz=(W||E)&&!(N||So),vert=(N||So)&&!(W||E);
+ ax.fillStyle='#8f9781';
+ if(horiz){ax.fillRect(x+cx0,y+my-4*K,cx1-cx0,8*K);ax.fillStyle='#6f8a4a';ax.fillRect(x+cx0,y+my-2*K,cx1-cx0,4*K)}
+ else if(vert){ax.fillRect(x+mx-4*K,y+cy0,8*K,cy1-cy0);ax.fillStyle='#6f8a4a';ax.fillRect(x+mx-2*K,y+cy0,4*K,cy1-cy0)}
+ else{ax.fillRect(x+mx-4*K,y+cy0,8*K,cy1-cy0);ax.fillRect(x+cx0,y+my-4*K,cx1-cx0,8*K);ax.fillStyle='#6f8a4a';ax.fillRect(x+mx-2*K,y+cy0,4*K,cy1-cy0);ax.fillRect(x+cx0,y+my-2*K,cx1-cx0,4*K)}
+ const dash=Math.round(13*K),gap=Math.round(9*K);
+ ax.fillStyle='rgba(245,245,238,.9)';
+ const lane=u=>{if(horiz){for(let i2=0;i2<S;i2+=dash+gap)ax.fillRect(x+cx0+i2,y+u,dash,1.5*K)}else{for(let i2=0;i2<S;i2+=dash+gap)ax.fillRect(x+u,y+cy0+i2,1.5*K,dash)}};
+ if(horiz){lane(my-14*K);lane(my+12.6*K);lane(my-26*K);lane(my+24.6*K)}
+ else if(vert){lane(mx-14*K);lane(mx+12.6*K);lane(mx-26*K);lane(mx+24.6*K)}
+ else{lane(my-14*K);lane(my+12.6*K)}
+ ax.fillStyle='rgba(250,220,120,.95)';
+ if(horiz){ax.fillRect(x+cx0,y+my-5.4*K,cx1-cx0,1.4*K);ax.fillRect(x+cx0,y+my+4*K,cx1-cx0,1.4*K)}
+ else if(vert){ax.fillRect(x+mx-5.4*K,y+cy0,1.4*K,cy1-cy0);ax.fillRect(x+mx+4*K,y+cy0,1.4*K,cy1-cy0)}
 }
 for(let i=0;i<64;i++){
  const x=(i%AN)*AP,y=Math.floor(i/AN)*AP;
@@ -4847,9 +4844,10 @@ function applyOne(id,gx,gz){
   if(c.t!==0&&c.t!==4&&c.t!==6){toast('Footpaths go on grass, park or plaza');return false}
   if(!spend(25))return false;c.t=8;c.trees=[];touch(c);return true;
  }
- if(id==='road2'){
+ if(id==='highway'){
   if(c.b){toast('Demolish it first');return false}
   if(c.t===1&&RW.has(ekey(gx,gz)))return true;
+  if(c.t!==0&&c.t!==2&&c.t!==1&&c.t!==5){toast('Highways need open ground');return false}
   const br2=c.t===2;if(!spend(br2?700:140))return false;
   c.t=br2?5:1;c.rw=1;RW.set(ekey(gx,gz),1);c.trees=[];touch(c);instDirty=true;markDirty(gx,gz);
   if(br2)toast('Wide bridge built');return true;
@@ -5687,9 +5685,10 @@ window.__bizStart=function(id){
  const t=bizType(id);
  if(BIZ.pend){toast('Place '+BIZ.pend.owner+"'s "+bizType(BIZ.pend.type).n+' on a plot first, or cancel it');return}
  if(BIZ.recs.length>=40){toast('You already run 40 businesses — grow those first');return}
- if(cash<t.cost){toast('You need '+bizMoney(t.cost)+' to start a '+t.n+' — you have '+bizMoney(cash));return}
+ const fee=(window.__env&&window.__env.licence)||0;
+ if(cash<t.cost+fee){toast('You need '+bizMoney(t.cost+fee)+' to start a '+t.n+' — you have '+bizMoney(cash));return}
  const owner=bizOwner();
- if(!spend(t.cost))return;
+ if(!spend(t.cost+fee))return;
  BIZ.pend={type:id,owner:owner,cost:t.cost};
  pendingPlace={kind:'business',name:owner,cost:0};
  closeModal('modal-biz');closeMenu();
@@ -5849,6 +5848,8 @@ function needsScan(){
  NEEDS.pollution=Math.round(clamp((env.pollution||0)*(env.pollMul||1),0,100));
  h=0;for(const k in NEED_W)h+=NEEDS.scores[k]*NEED_W[k];
  h-=NEEDS.pollution*0.12;
+ const plim=(window.__env&&window.__env.pollLimit);
+ if(plim&&NEEDS.pollution>plim)h-=8;
  NEEDS.happiness=Math.round(clamp(h,0,100));
  NEEDS.label=needLabel(NEEDS.happiness);
  window.__env.happiness=NEEDS.happiness;
@@ -5980,16 +5981,17 @@ const UPG={
  school:{cost:4200},hospital:{cost:7000},park:{cost:600},plaza:{cost:700},
  cinema:{cost:5500},library:{cost:3200},museum:{cost:6000},
  bank:{cost:4000},post:{cost:2500},stadium:{cost:12000},temple:{cost:2600},
- mosque:{cost:3200},church:{cost:3200},playground:{cost:900}
+ mosque:{cost:3200},church:{cost:3200},playground:{cost:900},
+ party:{cost:6000},business:{cost:5000},tower:{cost:8000},dome:{cost:7000},stadium:{cost:14000}
 };
-const UP={store:{},max:3};
+const UP={store:{},max:5};
 function upKey(c){return c.gx+','+c.gz}
 function upLvl(b){return b.lvl||1}
 function upSave(){try{localStorage.setItem('owncity_upg_v1',JSON.stringify(UP.store))}catch(e){}}
 function upLoad(){try{const r=localStorage.getItem('owncity_upg_v1');if(r){const d=JSON.parse(r);if(d&&typeof d==='object')UP.store=d}}catch(e){}}
 function upCost(b){const base=(UPG[b.kind]||{cost:3000}).cost;return Math.round(base*Math.pow(1.8,upLvl(b)-1))}
-function upCapMul(b){return 1+0.6*(upLvl(b)-1)}
-function upScale(b){return 1+0.16*(upLvl(b)-1)}
+function upCapMul(b){return 1+0.42*(upLvl(b)-1)}
+function upScale(b){return 1+0.12*(upLvl(b)-1)}
 function upPop(b){const base=POP[b.kind]||0;return base?Math.max(1,Math.round(base*upCapMul(b))):0}
 function upApply(){
  for(const ch of chunkArr)for(const c of ch.cells){
@@ -6006,12 +6008,14 @@ function upDo(c){
  const b=c.b;if(!b)return;
  if(!UPG[b.kind]){toast('This building cannot be upgraded');return}
  const lvl=upLvl(b);
- if(lvl>=UP.max){toast('Already at the highest level (3)');return}
+ const maxL=Math.min(UP.max,(window.__env&&window.__env.heightMax)||UP.max);
+ if(lvl>=maxL){toast('Already at the highest level ('+maxL+')');return}
  const cost=upCost(b);
  if(!spend(cost))return;
  b.lvl=lvl+1;UP.store[upKey(c)]=b.lvl;
  if(POP[b.kind])b.pop=upPop(b);
  markDirty(c.gx,c.gz);touch(c);recalcPop();upSave();
+ try{if(typeof beginBuild==='function')beginBuild(c,b.kind)}catch(e){}
  toast((LABEL[b.kind]||b.kind)+' upgraded to level '+b.lvl+(POP[b.kind]?' · holds '+b.pop+' residents':''));
  if($('modal-upg')&&$('modal-upg').classList.contains('open'))upRender(c);
 }
@@ -6056,6 +6060,11 @@ document.addEventListener('pointerup',e=>{
 /* ---------------- weather & seasons ---------------- */
 const SEASONS=['Summer','Monsoon','Autumn','Winter'];
 const WX={season:'Summer',kind:'clear',t:0,seasonT:0,pts:null,mat:null,vel:null,N:900,on:false,fogFar:320};
+const RAINTEX=(()=>{const c=document.createElement('canvas');c.width=8;c.height=64;const g=c.getContext('2d');
+ const gr=g.createLinearGradient(0,0,0,64);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.45,'rgba(255,255,255,.95)');gr.addColorStop(1,'rgba(255,255,255,0)');
+ g.fillStyle=gr;g.fillRect(2.6,0,2.8,64);const t=new THREE.CanvasTexture(c);t.needsUpdate=true;return t})();
+const SNOWGROUND=new THREE.Mesh(new THREE.PlaneGeometry(620,620).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.78,depthWrite:false}));
+SNOWGROUND.position.y=.055;SNOWGROUND.renderOrder=2;SNOWGROUND.visible=false;scene.add(SNOWGROUND);
 const SNOWTEX=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
  const gr=g.createRadialGradient(32,32,0,32,32,32);
  gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.38,'rgba(255,255,255,.92)');
@@ -6075,13 +6084,26 @@ function wxLayer(n,size,op,color,map,speed){
  const p=new THREE.Points(g,m);p.frustumCulled=false;scene.add(p);
  return {pts:p,vel:vel,sw:sw,ph:ph,n:n};
 }
-function wxClear(){if(WX.layers){for(const l of WX.layers){scene.remove(l.pts);l.pts.geometry.dispose()}WX.layers=null}WX.on=false}
+function wxClear(){if(WX.layers){for(const l of WX.layers){scene.remove(l.pts);l.pts.geometry.dispose()}WX.layers=null}if(WX.rain){scene.remove(WX.rain.pts);WX.rain.pts.geometry.dispose();WX.rain=null}WX.on=false}
+function wxMakeRain(){
+ const N=1100,pos=new Float32Array(N*6),vel=new Float32Array(N);
+ for(let i=0;i<N;i++){
+  const x=(Math.random()-.5)*80,y=Math.random()*46,z=(Math.random()-.5)*80,len=1.1+Math.random()*1.7;
+  pos[i*6]=x;pos[i*6+1]=y;pos[i*6+2]=z;
+  pos[i*6+3]=x;pos[i*6+4]=y-len;pos[i*6+5]=z;
+  vel[i]=26+Math.random()*18;
+ }
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const m=new THREE.LineBasicMaterial({color:0xcfe4f4,transparent:true,opacity:.6,depthWrite:false});
+ const p=new THREE.LineSegments(g,m);p.frustumCulled=false;scene.add(p);
+ WX.rain={pts:p,vel:vel,n:N};
+}
 function wxMake(kind){
  wxClear();
  if(kind==='snow'){
   WX.layers=[wxLayer(1100,1.0,.95,0xffffff,SNOWTEX,2.2),wxLayer(480,2.3,.9,0xffffff,SNOWTEX,1.5)];
  }else{
-  WX.layers=[wxLayer(WX.N,.18,.5,0xbcd4e6,null,46),wxLayer(200,.3,.3,0xcfe2f0,null,58)];
+  wxMakeRain();
  }
  WX.on=true;
 }
@@ -6089,6 +6111,7 @@ function wxSet(kind){
  if(WX.kind===kind)return;
  WX.kind=kind;window.__env.weather=kind;
  if(kind==='rain'||kind==='storm'||kind==='snow')wxMake(kind==='snow'?'snow':'rain');else wxClear();
+ SNOWGROUND.visible=(kind==='snow');
  scene.fog.far=(kind==='clear')?320:(kind==='cloudy')?260:(kind==='rain')?200:(kind==='storm')?150:190;
  if(kind==='snow'){scene.fog.near=60}else if(scene.fog.near!==100){scene.fog.near=100}
  const msg={clear:'Skies are clear',cloudy:'Clouds are gathering',rain:'Rain has started',storm:'Storm warning — heavy rain',snow:'Snow is falling'}[kind];
@@ -6096,10 +6119,10 @@ function wxSet(kind){
 }
 function wxPick(){
  const s=WX.season,r=Math.random();
- if(s==='Monsoon')return r<.55?'rain':r<.72?'storm':r<.90?'cloudy':'clear';
- if(s==='Winter')return r<.62?'snow':r<.85?'cloudy':'clear';
- if(s==='Summer')return r<.68?'clear':r<.92?'cloudy':'rain';
- return r<.48?'clear':r<.76?'cloudy':'rain';
+ if(s==='Monsoon')return r<.75?'rain':r<.87?'storm':r<.97?'cloudy':'clear';
+ if(s==='Winter')return r<.72?'snow':r<.90?'cloudy':'clear';
+ if(s==='Summer')return r<.70?'clear':r<.94?'cloudy':'rain';
+ return r<.45?'clear':r<.72?'cloudy':'rain';
 }
 function wxStep(dt){
  if(SEASON.mode==='AUTO'){
@@ -6108,6 +6131,20 @@ function wxStep(dt){
  }
  WX.t-=dt;
  if(WX.t<=0){WX.t=45+Math.random()*45;wxSet(wxPick())}
+ if(WX.rain){
+  const g2=WX.rain.pts.geometry,a2=g2.attributes.position.array,v2=WX.rain.vel;
+  const st2=WX.kind==='storm'?2.1:1;
+  for(let i=0;i<WX.rain.n;i++){
+   const d2=v2[i]*dt*st2;
+   a2[i*6+1]-=d2;a2[i*6+4]-=d2;
+   if(a2[i*6+1]<-2){
+    const y2=46+Math.random()*6,x2=(Math.random()-0.5)*80,z2=(Math.random()-0.5)*80,ln=1.1+Math.random()*1.7;
+    a2[i*6]=x2;a2[i*6+1]=y2;a2[i*6+2]=z2;a2[i*6+3]=x2;a2[i*6+4]=y2-ln;a2[i*6+5]=z2;
+   }
+  }
+  g2.attributes.position.needsUpdate=true;
+  WX.rain.pts.position.set(cam.position.x,0,cam.position.z);
+ }
  if(!WX.layers)return;
  const now=performance.now()*.001;
  for(const L of WX.layers){
@@ -6124,6 +6161,10 @@ function wxStep(dt){
   }
   L.pts.geometry.attributes.position.needsUpdate=true;
   L.pts.position.set(cam.position.x,0,cam.position.z);
+ }
+ SNOWGROUND.visible=(WX.kind==='snow');
+ if(SNOWGROUND.visible)SNOWGROUND.position.set(cam.position.x,.055,cam.position.z);
+ {
  }
 }
 const SEASON={mode:'AUTO'};
@@ -6208,6 +6249,7 @@ function dScan(){
  const posts=(typeof trafficPosts!=='undefined'?trafficPosts:0);
  DASH.traffic.roads=roads;DASH.traffic.veh=veh;DASH.traffic.posts=posts;
  let cong=roads>0?clamp(veh/Math.max(6,roads*0.22),0,1):0;
+ cong*=((window.__env&&window.__env.speedMul)||1);
  if(DASH.research.unlocked.roads)cong*=0.75;
  if(posts>0)cong*=Math.max(0.55,1-posts*0.06);
  DASH.traffic.cong=Math.round(cong*100);
@@ -6563,6 +6605,71 @@ let tutSeen=false;
 try{tutSeen=localStorage.getItem(TUTKEY)==='1'}catch(e){}
 if(!tutSeen)setTimeout(()=>{try{tutShow()}catch(e){}},1600);
 }catch(e){try{console.warn('Guide module:',e)}catch(_){}}
+
+/* =====================================================================
+   GOVERNMENT RULES — the city charter the player controls
+   ===================================================================== */
+try{
+const GKEY='owncity_gov_v1';
+const GOV={tax:10,roadTax:2,speed:50,pollLimit:45,licence:0,heightMax:5};
+window.__env=window.__env||{};
+function govSave(){try{localStorage.setItem(GKEY,JSON.stringify(GOV))}catch(e){}}
+function govLoad(){try{const r=localStorage.getItem(GKEY);if(r){const d=JSON.parse(r);if(d&&typeof d==='object')for(const k in GOV)if(typeof d[k]==='number')GOV[k]=d[k]}}catch(e){}}
+function govApply(){
+ try{
+  if(typeof taxRate!=='undefined'&&typeof GOV.tax==='number'){taxRate=clamp(GOV.tax,0,40)}
+  window.__env.speedMul=clamp(1-(GOV.speed-40)/220,0.55,1.25);
+  window.__env.pollLimit=GOV.pollLimit;
+  window.__env.licence=GOV.licence;
+  window.__env.heightMax=GOV.heightMax;
+  const t=document.getElementById('tax-rate');if(t&&t.value!==String(GOV.tax))t.value=GOV.tax;
+  const bd=$('gov-badge');if(bd)bd.textContent=GOV.tax+'% tax';
+ }catch(e){}
+}
+function govRender(){
+ const p=$('gov-pane');if(!p)return;
+ const row=(k,label,min,max,step,suffix,tip)=>
+  '<div class="nd-row"><div class="nd-top"><b>'+label+'</b><span id="gv-'+k+'">'+GOV[k]+(suffix||'')+'</span></div>'+
+  '<input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+GOV[k]+'" oninput="__govSet(\''+k+'\',this.value)" style="width:100%;margin:6px 0 2px">'+
+  '<div class="nd-sub">'+tip+'</div></div>';
+ p.innerHTML=
+  '<div class="nd-note">Ye city charter hai — jo rule aap set karenge, wahi shehar par lagu hoga.</div>'+
+  '<div class="nd-list">'+
+  row('tax','Income tax','0','40','1','%','Har business aur party isi dar par tax deti hai. Zyada tax = zyada kamai, par happiness gir sakti hai.')+
+  row('speed','Speed limit','30','90','5',' km/h','Kam speed = kam jam, par lambi lines. Zyada speed = tez traffic, zyada accidents.')+
+  row('pollLimit','Pollution limit','10','100','5','%','Is limit se zyada pollution hone par residents naraz hote hain.')+
+  row('licence','Business licence fee','0','5000','250','¤','Naya business kholne par ek baar lagne wala government charge.')+
+  row('heightMax','Building height limit','2','5','1',' floors','Kitne level tak building upgrade ho sakti hai.')+
+  '</div>'+
+  '<button class="ui-btn primary" style="width:100%" onclick="__govReset()">Default rules par wapas</button>';
+}
+window.__govSet=function(k,v){
+ v=Number(v);if(!isFinite(v))return;
+ GOV[k]=v;govApply();govSave();
+ const el=$('gv-'+k);if(el)el.textContent=v+({tax:'%',speed:' km/h',pollLimit:'%',licence:'¤',heightMax:' floors'}[k]||'');
+ if($('modal-gov')&&$('modal-gov').classList.contains('open'))govRender();
+};
+window.__govReset=function(){
+ Object.assign(GOV,{tax:10,roadTax:2,speed:50,pollLimit:45,licence:0,heightMax:5});
+ govApply();govSave();govRender();toast('Government rules reset');
+};
+(function govUi(){
+ const modal=document.createElement('div');
+ modal.className='modal-backdrop';modal.id='modal-gov';
+ modal.innerHTML='<div class="modal-box"><div class="modal-head"><h3>Government Rules</h3><button class="ui-btn" onclick="closeModal(\'modal-gov\')">Close</button></div>'+
+  '<div class="modal-body"><div id="gov-pane"></div></div></div>';
+ document.body.appendChild(modal);
+ const menuEl=$('three-dots-menu');
+ if(menuEl){
+  const btn=document.createElement('button');btn.className='dd-item';btn.id='menu-gov';btn.type='button';
+  btn.innerHTML='<span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 21V10l8-5 8 5v11"/><path d="M9 21v-6h6v6M12 2v3"/></svg><span>Government Rules</span></span><span class="dd-tag" id="gov-badge">10% tax</span>';
+  const ref=$('menu-dash')||$('menu-needs');
+  if(ref&&ref.parentNode)ref.parentNode.insertBefore(btn,ref.nextSibling);else menuEl.appendChild(btn);
+  btn.onclick=function(){closeMenu();govRender();openModal('modal-gov')};
+ }
+})();
+govLoad();govApply();
+}catch(e){try{console.warn('Government module:',e)}catch(_){}}
 
 requestAnimationFrame(frame);
 })();
