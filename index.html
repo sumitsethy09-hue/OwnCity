@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>OwnCity v10 — Snow caps · Seasonal ground · Tractors · Godowns</title>
+<title>OwnCity v11 — Metro per station · Lane roads · Country economy</title>
 <style>
   :root {
     --bar-ivory: rgba(245, 242, 235, 0.94);
@@ -1042,7 +1042,7 @@ const icon=k=>{const ic=IC[k]||IC.inspect;return `<svg viewBox="0 0 24 24" fill=
 const CATS=[['City','c'],['All',null],['Roads & River','r'],['Housing','h'],['Offices','o'],['Industry & Farm','i'],['Services','s'],['Transport','t'],['Civic & Leisure','l'],['Utilities','u'],['Parks','p']];
 const TOOLS=[
  {id:'wall',n:'Boundary',cost:40,k:'c'},{id:'gate',n:'Entry Gate',cost:600,k:'c'},
- {id:'inspect',n:'Inspect',cost:0,k:'r',c:1},{id:'road',n:'Road',cost:50,k:'r'},{id:'highway',n:'Highway',cost:220,k:'r'},{id:'path',n:'Footpath',cost:25,k:'r'},{id:'river',n:'River Canal',cost:120,k:'r'},{id:'clear',n:'Bulldoze',cost:0,k:'r',c:1},{id:'signal',n:'Traffic Signal',cost:180,k:'r'},{id:'cutter',n:'Rock Cutter',cost:250,k:'r'},{id:'rotate',n:'Rotate',cost:0,k:'r',c:1},
+ {id:'inspect',n:'Inspect',cost:0,k:'r',c:1},{id:'road',n:'Road (1 lane)',cost:50,k:'r'},{id:'road2',n:'Double Road',cost:90,k:'r'},{id:'road3',n:'Triple Road',cost:130,k:'r'},{id:'nh',n:'NH Highway',cost:260,k:'r'},{id:'oneway',n:'One-Way Road',cost:60,k:'r'},{id:'highway',n:'Highway',cost:220,k:'r'},{id:'path',n:'Footpath',cost:25,k:'r'},{id:'river',n:'River Canal',cost:120,k:'r'},{id:'clear',n:'Bulldoze',cost:0,k:'r',c:1},{id:'signal',n:'Traffic Signal',cost:180,k:'r'},{id:'cutter',n:'Rock Cutter',cost:250,k:'r'},{id:'rotate',n:'Rotate',cost:0,k:'r',c:1},
  {id:'house',n:'House',cost:800,k:'h'},{id:'villa',n:'Villa',cost:1800,k:'h'},{id:'apartment',n:'Apartment',cost:3200,k:'h'},
  {id:'office',n:'Office',cost:4500,k:'o'},{id:'tower',n:'Clock Tower',cost:6000,k:'o'},{id:'dome',n:'Dome Hall',cost:5000,k:'o'},
  {id:'factory',n:'Factory',cost:3500,k:'i'},{id:'godown',n:'Sand & Cement Godown',cost:4200,k:'i'},{id:'cement',n:'Cement Factory',cost:9500,k:'i'},{id:'tractorshow',n:'Tractor Showroom',cost:6800,k:'t'},{id:'turbine',n:'Wind Turbine',cost:2800,k:'i'},{id:'farm',n:'Farmland',cost:150,k:'i'},{id:'barn',n:'Red Barn',cost:900,k:'i'},{id:'silo',n:'Grain Silo',cost:700,k:'i'},
@@ -1280,7 +1280,8 @@ function groundY(x,z){
  if(u<-.75)return bi.rL?.6*(1.5+u)/.75:.6;if(u>.75)return bi.rR?.6*(1.5-u)/.75:.6;return .6;
 }
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
-var RW=new Map();   // wide (double) road tiles
+var RW=new Map();   // wide road tiles
+var RL=new Map();   // lane count / one-way per road tile
 
 // ===== THREE SETUP =====
 let QL=1;
@@ -3520,7 +3521,7 @@ function rebuildInst(){
    const c=ch.cells[lz*CH+lx],t=c.t,px=(c.gx+.5)*T,pz=(c.gz+.5)*T;
    if(t){
     let idx=-1,w=0,m=0;
-    if(t===1){m=(isRoadT(nT(ch,lx,lz,-1,0))?1:0)|(isRoadT(nT(ch,lx,lz,1,0))?2:0)|(isRoadT(nT(ch,lx,lz,0,-1))?4:0)|(isRoadT(nT(ch,lx,lz,0,1))?8:0);idx=(c.rw?43+m:m);roads++}
+    if(t===1){m=(isRoadT(nT(ch,lx,lz,-1,0))?1:0)|(isRoadT(nT(ch,lx,lz,1,0))?2:0)|(isRoadT(nT(ch,lx,lz,0,-1))?4:0)|(isRoadT(nT(ch,lx,lz,0,1))?8:0);idx=((c.rw||(c.lanes&&c.lanes>=2))?43+m:m);roads++}
     else if(t===2||t===5){m=(isWaterT(nT(ch,lx,lz,-1,0))?0:1)|(isWaterT(nT(ch,lx,lz,1,0))?0:2)|(isWaterT(nT(ch,lx,lz,0,-1))?0:4)|(isWaterT(nT(ch,lx,lz,0,1))?0:8);idx=16+m;w=1;waters++}
     else if(t===8){idx=42}
     else if(t===3){idx=32+(c.crop&7);farms++}else if(t===4)idx=40;else if(t===6)idx=41;
@@ -3902,9 +3903,14 @@ function syncTraffic(){
  if(railN<2){for(const v of trains)removeVehicle(v)}
  else if(trains.length<1){const c=lineCell('railline');if(c)newVehicleAt('train',0,false,c.gx,c.gz)}
  else if(trains.length>1){for(let i=1;i<trains.length;i++)removeVehicle(trains[i])}
+ let stnN=0;for(const ch of chunkArr)for(const c of ch.cells)if(c.b&&c.b.kind==='metro')stnN++;
  if(metroN<2){for(const v of metros)removeVehicle(v)}
- else if(metros.length<1){const c=lineCell('metroline');if(c)newVehicleAt('metro',0,false,c.gx,c.gz)}
- else if(metros.length>1){for(let i=1;i<metros.length;i++)removeVehicle(metros[i])}
+ else{
+  const owned=Math.max(1,window.__metroOwned||1);
+  const want=Math.min(Math.max(stnN,1),owned);
+  if(metros.length>want){for(let i=want;i<metros.length;i++)removeVehicle(metros[i])}
+  else if(metros.length<want){const c=lineCell('metroline');if(c)newVehicleAt('metro',0,false,c.gx,c.gz)}
+ }
 }
 
 
@@ -4889,6 +4895,19 @@ function applyOne(id,gx,gz){
   if(c.b){toast('Demolish it first');return false}if(c.t===8)return true;
   if(c.t!==0&&c.t!==4&&c.t!==6){toast('Footpaths go on grass, park or plaza');return false}
   if(!spend(25))return false;c.t=8;c.trees=[];touch(c);return true;
+ }
+ if(id==='road2'||id==='road3'||id==='nh'||id==='oneway'){
+  if(c.b){toast('Demolish it first');return false}
+  const lane=id==='road2'?2:id==='road3'?3:id==='nh'?4:1;
+  if(c.t===1&&(c.lanes||1)===lane)return true;
+  const price=id==='road2'?90:id==='road3'?130:id==='nh'?260:60;
+  if(!spend(price))return false;
+  c.t=1;c.lanes=lane;c.ow=(id==='oneway')?1:0;c.trees=[];
+  if(lane>=2)RW.set(ekey(gx,gz),1);else RW.delete(ekey(gx,gz));
+  RL.set(ekey(gx,gz),{l:lane,ow:c.ow});
+  touch(c);instDirty=true;markDirty(gx,gz);
+  toast((id==='oneway'?'One-way road laid':id==='nh'?'NH highway built':lane+' lane road laid'));
+  return true;
  }
  if(id==='highway'){
   if(c.b){toast('Demolish it first');return false}
@@ -6800,6 +6819,84 @@ function perfTick(){
 }
 setInterval(perfTick,1000);
 }catch(e){try{console.warn('Environment module:',e)}catch(_){}}
+
+/* =====================================================================
+   METRO DEPOT + COUNTRY ECONOMY + LANE PERSISTENCE
+   ===================================================================== */
+try{
+const LKEY='owncity_lanes_v1',MKEY='owncity_metro_v1',EKEY='owncity_econ_v1';
+function laneSave(){try{const a=[];RL.forEach((v,k)=>a.push([k,v.l,v.ow]));localStorage.setItem(LKEY,JSON.stringify(a))}catch(e){}}
+function laneLoad(){try{const r=localStorage.getItem(LKEY);if(!r)return;const a=JSON.parse(r);if(Array.isArray(a))for(const q of a)RL.set(q[0],{l:q[1],ow:q[2]})}catch(e){}}
+function laneApply(){
+ let ch2=false;
+ for(const ch of chunkArr)for(const c of ch.cells){
+  if(c.t!==1)continue;
+  const v=RL.get(ekey(c.gx,c.gz));
+  if(v&&(c.lanes!==v.l||(c.ow||0)!==v.ow)){c.lanes=v.l;c.ow=v.ow;if(v.l>=2)c.rw=1;markDirty(c.gx,c.gz);ch2=true}
+ }
+ if(ch2)instDirty=true;
+}
+window.__metroOwned=(()=>{try{const v=Number(localStorage.getItem(MKEY));return v>0?v:1}catch(e){return 1}})();
+window.__buyMetro=function(){
+ const price=12000;
+ if(cash<price){toast('Metro costs ¤'+price.toLocaleString('en-US')+' — not enough');return}
+ cash-=price;updateHud();
+ window.__metroOwned=(window.__metroOwned||1)+1;
+ try{localStorage.setItem(MKEY,String(window.__metroOwned))}catch(e){}
+ toast('Metro bought — it will run on the line from the next sweep');
+ if($('modal-metro')&&$('modal-metro').classList.contains('open'))metroRender();
+};
+/* ---- country economy: slow, bounded cycle ---- */
+const ECON={idx:100,phase:0,country:''};
+function econLoad(){try{const r=localStorage.getItem(EKEY);if(r){const d=JSON.parse(r);if(d&&typeof d.idx==='number'){ECON.idx=d.idx;ECON.phase=d.phase||0}}}catch(e){}}
+function econSave(){try{localStorage.setItem(EKEY,JSON.stringify({idx:ECON.idx,phase:ECON.phase}))}catch(e){}}
+function econTick(){
+ ECON.phase+=0.06;
+ const wave=Math.sin(ECON.phase)*6+Math.sin(ECON.phase*0.37)*3;
+ let target=100+wave;
+ target=clamp(target,88,112);
+ ECON.idx+=(target-ECON.idx)*0.05;
+ window.__env.economy=ECON.idx/100;
+ const bd=$('econ-badge');
+ if(bd)bd.textContent=(ECON.idx>=104?'Boom':ECON.idx<=96?'Slow':'Stable')+' '+(ECON.idx-100>=0?'+':'')+(ECON.idx-100).toFixed(1)+'%';
+ econSave();
+}
+function metroRender(){
+ const p=$('metro-pane');if(!p)return;
+ let stn=0,lines=0;
+ for(const ch of chunkArr)for(const c of ch.cells){const b=c.b;if(!b)continue;if(b.kind==='metro')stn++;else if(b.kind==='metroline')lines++}
+ const owned=window.__metroOwned||1;
+ const need=Math.max(0,stn-owned);
+ p.innerHTML=
+  '<div class="nd-grid"><div class="nd-kpi"><b>'+stn+'</b><span>Metro stations</span></div>'+
+  '<div class="nd-kpi"><b>'+owned+'</b><span>Metros owned</span></div>'+
+  '<div class="nd-kpi"><b>'+lines+'</b><span>Line tiles</span></div>'+
+  '<div class="nd-kpi"><b>'+Math.max(0,owned-stn)+'</b><span>Spare</span></div></div>'+
+  (need>0?'<div class="nd-warn">'+need+' station par metro nahi hai — har station ke liye alag metro kharidna padega.</div>':'<div class="nd-note">Har station par apni metro hai — line par trains chalti hain.</div>')+
+  '<button class="ui-btn primary" style="width:100%" onclick="__buyMetro()">Buy a metro · ¤12,000</button>'+
+  '<div class="nd-head" style="margin-top:6px"><div class="nd-big" style="color:#0f766e">'+ECON.idx.toFixed(1)+'</div>'+
+   '<div><div class="nd-state">Country economy</div><div class="nd-sub">'+(ECON.idx>=104?'Boom — business aur tourism tez':ECON.idx<=96?'Slowdown — kamai kam':'Stable — dheere-dheere badal raha hai')+'</div></div></div>'+
+  '<div class="nd-note">Economy 88 se 112 ke beech hi rehti hai — kabhi badhti, kabhi girti, par bahut zyada nahi. Iska asar tourism aur business ki kamai par padta hai.</div>';
+}
+(function metroUi(){
+ const modal=document.createElement('div');
+ modal.className='modal-backdrop';modal.id='modal-metro';
+ modal.innerHTML='<div class="modal-box"><div class="modal-head"><h3>Metro Depot &amp; Economy</h3><button class="ui-btn" onclick="closeModal(\'modal-metro\')">Close</button></div>'+
+  '<div class="modal-body"><div id="metro-pane"></div></div></div>';
+ document.body.appendChild(modal);
+ const menuEl=$('three-dots-menu');
+ if(menuEl){
+  const btn=document.createElement('button');btn.className='dd-item';btn.id='menu-metro';btn.type='button';
+  btn.innerHTML='<span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 9h14M9 16l-2 5M15 16l2 5"/></svg><span>Metro Depot</span></span><span class="dd-tag" id="econ-badge">Stable</span>';
+  const ref=$('menu-tractor')||$('menu-fleet');
+  if(ref&&ref.parentNode)ref.parentNode.insertBefore(btn,ref.nextSibling);else menuEl.appendChild(btn);
+  btn.onclick=function(){closeMenu();metroRender();openModal('modal-metro')};
+ }
+})();
+laneLoad();laneApply();econLoad();econTick();
+setInterval(()=>{try{laneApply();econTick()}catch(e){}},2000);
+setInterval(()=>{try{laneSave()}catch(e){}},6000);
+}catch(e){try{console.warn('Metro module:',e)}catch(_){}}
 
 requestAnimationFrame(frame);
 })();
