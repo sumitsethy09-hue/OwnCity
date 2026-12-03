@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>OwnCity v7 — Seth currency · full menu</title>
+<title>OwnCity v8 — Seasons · Snow · First-run guide</title>
 <style>
   :root {
     --bar-ivory: rgba(245, 242, 235, 0.94);
@@ -941,6 +941,22 @@
 .nd-note{font-size:11px;line-height:1.5;color:#57606a;background:#fff;border:1.5px dashed rgba(30,36,43,.16);border-radius:10px;padding:9px 10px}
 .nd-warn{font-size:11px;font-weight:700;color:#b45309;background:#fdf6ec;border:1.5px solid #e8cfa8;border-radius:9px;padding:7px 9px}
 @media(max-width:430px){.nd-grid{grid-template-columns:repeat(2,1fr)}}
+.tut-wrap{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(15,23,42,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.tut-wrap.open{display:flex}
+.tut-card{width:100%;max-width:430px;max-height:90vh;overflow:auto;background:#f5f2eb;border:1.5px solid rgba(45,52,54,.24);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.45);display:flex;flex-direction:column}
+.tut-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 6px}
+.tut-tag{font-size:9.5px;letter-spacing:1px;font-weight:800;color:#94a3b8}
+.tut-skip{background:#fff;border:1.5px solid rgba(30,36,43,.18);border-radius:9px;padding:6px 12px;font-size:11.5px;font-weight:800;color:#57606a;cursor:pointer}
+.tut-vis{padding:4px 14px 0}
+.tut-vis svg{width:100%;height:auto;display:block;border-radius:14px}
+.tut-body{padding:10px 16px 4px}
+.tut-body h3{font-size:15px;font-weight:800;letter-spacing:-.2px;margin-bottom:5px;color:#1e242b}
+.tut-body p{font-size:12px;line-height:1.55;color:#57606a}
+.tut-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 14px}
+.tut-dots{display:flex;gap:5px}
+.tut-dots i{width:6px;height:6px;border-radius:99px;background:rgba(30,36,43,.18);display:block}
+.tut-dots i.on{background:#0f766e;width:16px}
+.tut-nav{display:flex;gap:6px}
 </style>
 <script>
 (function(){
@@ -6040,70 +6056,100 @@ document.addEventListener('pointerup',e=>{
 /* ---------------- weather & seasons ---------------- */
 const SEASONS=['Summer','Monsoon','Autumn','Winter'];
 const WX={season:'Summer',kind:'clear',t:0,seasonT:0,pts:null,mat:null,vel:null,N:900,on:false,fogFar:320};
-function wxMake(kind){
- if(WX.pts){scene.remove(WX.pts);WX.pts.geometry.dispose();WX.pts=null}
- const N=WX.N,pos=new Float32Array(N*3),vel=new Float32Array(N);
- for(let i=0;i<N;i++){pos[i*3]=(Math.random()-0.5)*140;pos[i*3+1]=Math.random()*60;pos[i*3+2]=(Math.random()-0.5)*140;vel[i]=kind==='snow'?6+Math.random()*6:40+Math.random()*30}
+const SNOWTEX=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+ const gr=g.createRadialGradient(32,32,0,32,32,32);
+ gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.38,'rgba(255,255,255,.92)');
+ gr.addColorStop(.72,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');
+ g.fillStyle=gr;g.fillRect(0,0,64,64);
+ const t=new THREE.CanvasTexture(c);t.needsUpdate=true;return t})();
+WX.layers=null;
+function wxLayer(n,size,op,color,map,speed){
+ const pos=new Float32Array(n*3),vel=new Float32Array(n),sw=new Float32Array(n),ph=new Float32Array(n);
+ for(let i=0;i<n;i++){
+  pos[i*3]=(Math.random()-.5)*80;pos[i*3+1]=Math.random()*44;pos[i*3+2]=(Math.random()-.5)*80;
+  vel[i]=speed*(.7+Math.random()*.6);sw[i]=map?1.4+Math.random()*2.2:.3;ph[i]=Math.random()*6.283;
+ }
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
- const m=new THREE.PointsMaterial({color:kind==='snow'?0xffffff:0xbcd4e6,size:kind==='snow'?.5:.22,transparent:true,opacity:kind==='snow'?.85:.55,depthWrite:false});
- WX.pts=new THREE.Points(g,m);WX.pts.frustumCulled=false;scene.add(WX.pts);WX.vel=vel;WX.mat=m;
+ const m=new THREE.PointsMaterial({color:color,size:size,map:map||null,transparent:true,opacity:op,depthWrite:false,sizeAttenuation:true});
+ if(map)m.alphaTest=0.02;
+ const p=new THREE.Points(g,m);p.frustumCulled=false;scene.add(p);
+ return {pts:p,vel:vel,sw:sw,ph:ph,n:n};
+}
+function wxClear(){if(WX.layers){for(const l of WX.layers){scene.remove(l.pts);l.pts.geometry.dispose()}WX.layers=null}WX.on=false}
+function wxMake(kind){
+ wxClear();
+ if(kind==='snow'){
+  WX.layers=[wxLayer(1100,1.0,.95,0xffffff,SNOWTEX,2.2),wxLayer(480,2.3,.9,0xffffff,SNOWTEX,1.5)];
+ }else{
+  WX.layers=[wxLayer(WX.N,.18,.5,0xbcd4e6,null,46),wxLayer(200,.3,.3,0xcfe2f0,null,58)];
+ }
+ WX.on=true;
 }
 function wxSet(kind){
  if(WX.kind===kind)return;
  WX.kind=kind;window.__env.weather=kind;
- if(kind==='rain'||kind==='storm'||kind==='snow'){wxMake(kind==='snow'?'snow':'rain');WX.on=true}
- else{if(WX.pts){scene.remove(WX.pts);WX.pts.geometry.dispose();WX.pts=null}WX.on=false}
- scene.fog.far=(kind==='clear')?320:(kind==='cloudy')?260:(kind==='rain')?200:(kind==='storm')?150:230;
+ if(kind==='rain'||kind==='storm'||kind==='snow')wxMake(kind==='snow'?'snow':'rain');else wxClear();
+ scene.fog.far=(kind==='clear')?320:(kind==='cloudy')?260:(kind==='rain')?200:(kind==='storm')?150:190;
+ if(kind==='snow'){scene.fog.near=60}else if(scene.fog.near!==100){scene.fog.near=100}
  const msg={clear:'Skies are clear',cloudy:'Clouds are gathering',rain:'Rain has started',storm:'Storm warning — heavy rain',snow:'Snow is falling'}[kind];
  toast(msg+' · '+WX.season);
 }
 function wxPick(){
  const s=WX.season,r=Math.random();
- const theme=themeName(Math.floor(tx/T),Math.floor(tz/T));
- if(s==='Monsoon')return r<.45?'rain':r<.62?'storm':r<.85?'cloudy':'clear';
- if(s==='Winter')return (theme==='cold'||theme==='slate')?(r<.55?'snow':r<.75?'cloudy':'clear'):(r<.3?'cloudy':r<.42?'rain':'clear');
- if(s==='Summer')return r<.72?'clear':r<.92?'cloudy':'rain';
- return r<.5?'clear':r<.78?'cloudy':'rain';
+ if(s==='Monsoon')return r<.55?'rain':r<.72?'storm':r<.90?'cloudy':'clear';
+ if(s==='Winter')return r<.62?'snow':r<.85?'cloudy':'clear';
+ if(s==='Summer')return r<.68?'clear':r<.92?'cloudy':'rain';
+ return r<.48?'clear':r<.76?'cloudy':'rain';
 }
 function wxStep(dt){
- WX.seasonT+=dt;
- if(WX.seasonT>=180){WX.seasonT=0;WX.season=SEASONS[(SEASONS.indexOf(WX.season)+1)%4];window.__env.season=WX.season;toast('Season changed to '+WX.season)}
+ if(SEASON.mode==='AUTO'){
+  WX.seasonT+=dt;
+  if(WX.seasonT>=180){WX.seasonT=0;setSeason(SEASONS[(SEASONS.indexOf(WX.season)+1)%4],true,true)}
+ }
  WX.t-=dt;
- if(WX.t<=0){WX.t=45+Math.random()*60;wxSet(wxPick())}
- if(WX.on&&WX.pts){
-  const p=WX.pts.geometry.attributes.position.array,st=WX.kind==='storm'?1.8:1;
-  for(let i=0;i<WX.N;i++){
-   p[i*3+1]-=WX.vel[i]*dt*st;
-   if(WX.kind==='snow'){p[i*3]+=Math.sin(performance.now()*.001+i)*dt*2}
-   if(p[i*3+1]<-1){p[i*3+1]=58;p[i*3]=cam.position.x+(Math.random()-.5)*140;p[i*3+2]=cam.position.z+(Math.random()-.5)*140}
+ if(WX.t<=0){WX.t=45+Math.random()*45;wxSet(wxPick())}
+ if(!WX.layers)return;
+ const now=performance.now()*.001;
+ for(const L of WX.layers){
+  const p=L.pts.geometry.attributes.position.array,isSnow=WX.kind==='snow';
+  const st=WX.kind==='storm'?1.9:1;
+  for(let i=0;i<L.n;i++){
+   p[i*3+1]-=L.vel[i]*dt*st;
+   if(isSnow){p[i*3]+=Math.sin(now*1.1+L.ph[i])*dt*L.sw[i];p[i*3+2]+=Math.cos(now*.9+L.ph[i])*dt*L.sw[i]*.6}
+   if(p[i*3+1]<-2){
+    p[i*3+1]=40+Math.random()*6;
+    p[i*3]=cam.position.x+(Math.random()-.5)*80;
+    p[i*3+2]=cam.position.z+(Math.random()-.5)*80;
+   }
   }
-  WX.pts.geometry.attributes.position.needsUpdate=true;
-  WX.pts.position.set(cam.position.x,0,cam.position.z);
+  L.pts.geometry.attributes.position.needsUpdate=true;
+  L.pts.position.set(cam.position.x,0,cam.position.z);
  }
 }
-/* ---------------- pollution ---------------- */
-const POL={value:0,level:'Clean'};
-window.__env=window.__env||{pollution:0,weather:'clear',season:'Summer'};
-function polScan(){
- let fac=0,pl=0,trees=0,parks=0,veh=0;
- for(const ch of chunkArr)for(const c of ch.cells){
-  const b=c.b;
-  if(b){
-   if(b.kind==='factory'||b.kind==='silo')fac+=2;
-   else if(b.kind==='power'||b.kind==='waste')pl+=2;
-   else if(b.kind==='park'||b.kind==='plaza'||b.kind==='playground')parks++;
-  }
-  trees+=c.trees.length;
- }
- veh=(typeof vehicles!=='undefined'?vehicles.length:0);
- let v=fac*9+pl*8+veh*1.2-parks*3-trees*.06;
- if(WX.kind==='rain'||WX.kind==='storm')v*=.75;
- POL.value=Math.round(clamp(v,0,100));
- window.__env.pollution=POL.value;
- POL.level=POL.value<15?'Clean':POL.value<35?'Light':POL.value<60?'Heavy':'Severe';
- return POL.value;
+const SEASON={mode:'AUTO'};
+function seasonTag(){const b=$('season-badge');if(b)b.textContent=SEASON.mode==='AUTO'?(WX.season+' · AUTO'):WX.season.toUpperCase()}
+function setSeason(s,auto,quiet){
+ WX.season=s;window.__env.season=s;SEASON.mode=auto?'AUTO':'MANUAL';WX.seasonT=0;WX.t=0;
+ seasonTag();
+ if(!quiet)toast((auto?'Season follows the year — now ':'Season set to ')+s);
+ wxSet(wxPick());
 }
-window.__wx={set:wxSet,step:wxStep,state:()=>({season:WX.season,kind:WX.kind}),pol:()=>polScan()};
+(function seasonUi(){
+ const menuEl=$('three-dots-menu');if(!menuEl)return;
+ const btn=document.createElement('button');btn.className='dd-item';btn.id='menu-season';btn.type='button';
+ btn.innerHTML='<span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Season</span></span><span class="dd-tag" id="season-badge">Summer · AUTO</span>';
+ const day=$('menu-daynight');
+ if(day&&day.parentNode)day.parentNode.insertBefore(btn,day.nextSibling);else menuEl.appendChild(btn);
+ btn.onclick=function(){
+  const order=['AUTO','Summer','Monsoon','Autumn','Winter'];
+  const cur=SEASON.mode==='AUTO'?'AUTO':WX.season;
+  const next=order[(order.indexOf(cur)+1)%order.length];
+  if(next==='AUTO')setSeason(WX.season,true);else setSeason(next,false);
+ };
+})();
+window.__season=s=>{if(s==='AUTO')setSeason(WX.season,true);else setSeason(s,false)};
+window.__wx={set:wxSet,step:wxStep,state:()=>({season:WX.season,kind:WX.kind,mode:SEASON.mode}),pol:()=>polScan()};
+
 setInterval(()=>{try{upApply();polScan()}catch(e){}},1800);
 (function wxLoop(){
  let last=performance.now();
@@ -6449,6 +6495,74 @@ rLoad();rApply();
 setInterval(()=>{try{rApply()}catch(e){}},2500);
 addEventListener('pagehide',()=>{try{rSave()}catch(e){}});
 }catch(e){try{console.warn('Roads/code module:',e)}catch(_){}}
+
+/* =====================================================================
+   FIRST-RUN GUIDE — shows once on a new device, skippable, reopenable
+   ===================================================================== */
+try{
+const TUTKEY='owncity_tut_v1';
+const TUTV={
+ map:'<svg viewBox="0 0 300 150"><rect width="300" height="150" rx="14" fill="#e9eee4"/><path d="M0 108c40-16 70 10 110-6s70-26 110-8 60 2 80-6v62H0z" fill="#cfe0ef"/><rect x="26" y="42" width="44" height="46" rx="5" fill="#f4efe4" stroke="#c9bfa8"/><rect x="34" y="52" width="10" height="10" fill="#9fc0d8"/><rect x="50" y="52" width="10" height="10" fill="#9fc0d8"/><rect x="96" y="26" width="34" height="62" rx="4" fill="#e6e2d6" stroke="#c9bfa8"/><rect x="102" y="34" width="8" height="8" fill="#9fc0d8"/><rect x="114" y="34" width="8" height="8" fill="#9fc0d8"/><rect x="102" y="48" width="8" height="8" fill="#9fc0d8"/><rect x="114" y="48" width="8" height="8" fill="#9fc0d8"/><path d="M10 122h280" stroke="#8d8f96" stroke-width="9"/><path d="M10 122h280" stroke="#f2f2ef" stroke-width="1.4" stroke-dasharray="8 10"/><circle cx="214" cy="118" r="5" fill="#d9534f"/></svg>',
+ cam:'<svg viewBox="0 0 300 150"><rect width="300" height="150" rx="14" fill="#e9eee4"/><rect x="40" y="30" width="220" height="90" rx="10" fill="#f4efe4" stroke="#c9bfa8"/><path d="M150 75l-34-20M150 75l34-20M150 75l-34 20M150 75l34 20" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/><circle cx="150" cy="75" r="9" fill="#0f766e"/><text x="150" y="132" font-size="12" fill="#57606a" text-anchor="middle">drag = move · pinch = zoom</text></svg>',
+ build:'<svg viewBox="0 0 300 150"><rect width="300" height="150" rx="14" fill="#e9eee4"/><rect x="18" y="20" width="264" height="110" rx="12" fill="#faf8f3" stroke="#c9bfa8"/><rect x="30" y="32" width="90" height="16" rx="6" fill="#e4dfd2"/><rect x="30" y="58" width="72" height="52" rx="9" fill="#fff" stroke="#cfc7b6"/><rect x="112" y="58" width="72" height="52" rx="9" fill="#fff" stroke="#cfc7b6"/><rect x="194" y="58" width="72" height="52" rx="9" fill="#fff" stroke="#0f766e" stroke-width="2"/><text x="66" y="90" font-size="11" fill="#57606a" text-anchor="middle">Road</text><text x="148" y="90" font-size="11" fill="#57606a" text-anchor="middle">House</text><text x="230" y="90" font-size="11" fill="#0f766e" text-anchor="middle">Park</text><text x="66" y="104" font-size="10" fill="#94a3b8" text-anchor="middle">¤50</text><text x="148" y="104" font-size="10" fill="#94a3b8" text-anchor="middle">¤800</text><text x="230" y="104" font-size="10" fill="#94a3b8" text-anchor="middle">¤400</text></svg>',
+ road:'<svg viewBox="0 0 300 150"><rect width="300" height="150" rx="14" fill="#e9eee4"/><rect x="16" y="26" width="268" height="44" rx="6" fill="#34373d"/><rect x="16" y="44" width="268" height="8" fill="#7f9a5a"/><path d="M24 36h34M70 36h34M116 36h34M162 36h34M208 36h34M254 36h22" stroke="#f2f2ef" stroke-width="2"/><path d="M24 60h34M70 60h34M116 60h34M162 60h34M208 60h34M254 60h22" stroke="#f2f2ef" stroke-width="2"/><text x="150" y="88" font-size="11" fill="#57606a" text-anchor="middle">Wide Road — double carriageway</text><rect x="16" y="96" width="268" height="34" rx="6" fill="#d6d0be" stroke="#bdb7a4"/><path d="M30 104h20M62 104h20M94 104h20M126 104h20M158 104h20M190 104h20M222 104h20M254 104h20" stroke="#b9b2a0" stroke-width="3"/><circle cx="80" cy="113" r="4" fill="#0f766e"/><circle cx="200" cy="113" r="4" fill="#0f766e"/><text x="150" y="145" font-size="11" fill="#57606a" text-anchor="middle">Footpath — people only, no cars</text></svg>',
+ biz:'<svg viewBox="0 0 300 150"><rect width="300" height="150" rx="14" fill="#e9eee4"/><rect x="30" y="34" width="70" height="72" rx="6" fill="#e9e3d6" stroke="#c9bfa8"/><rect x="42" y="46" width="46" height="16" rx="3" fill="#b45309"/><rect x="42" y="70" width="20" height="14" fill="#9fc0d8"/><rect x="68" y="70" width="20" height="14" fill="#9fc0d8"/><rect x="112" y="20" width="70" height="86" rx="6" fill="#e7e9ee" stroke="#c9bfa8"/><rect x="124" y="30" width="46" height="14" rx="3" fill="#4338ca"/><rect x="124" y="52" width="20" height="12" fill="#9fc0d8"/><rect x="150" y="52" width="20" height="12" fill="#9fc0d8"/><rect x="124" y="72" width="20" height="12" fill="#9fc0d8"/><rect x="150" y="72" width="20" height="12" fill="#9fc0d8"/><rect x="196" y="8" width="74" height="98" rx="6" fill="#e4e6f2" stroke="#c9bfa8"/><rect x="208" y="20" width="50" height="12" rx="3" fill="#4338ca"/><rect x="208" y="40" width="20" height="10" fill="#9fc0d8"/><rect x="236" y="40" width="20" height="10" fill="#9fc0d8"/><rect x="208" y="56" width="20" height="10" fill="#9fc0d8"/><rect x="236" y="56" width="20" height="10" fill="#9fc0d8"/><rect x="208" y="72" width="20" height="10" fill="#9fc0d8"/><rect x="236" y="72" width="20" height="10" fill="#9fc0d8"/><text x="150" y="132" font-size="11" fill="#57606a" text-anchor="middle">Stall → Shop → Store → Complex → Chain</text></svg>',
+ needs:'<svg viewBox="0 0 300 150"><rect width="300" height="150" rx="14" fill="#e9eee4"/><rect x="22" y="18" width="256" height="114" rx="12" fill="#faf8f3" stroke="#c9bfa8"/><text x="40" y="46" font-size="20" font-weight="700" fill="#15803d">78%</text><text x="96" y="46" font-size="11" fill="#57606a">Content</text><rect x="40" y="58" width="220" height="7" rx="4" fill="#e6e1d4"/><rect x="40" y="58" width="170" height="7" rx="4" fill="#15803d"/><rect x="40" y="76" width="220" height="7" rx="4" fill="#e6e1d4"/><rect x="40" y="76" width="120" height="7" rx="4" fill="#0f766e"/><rect x="40" y="94" width="220" height="7" rx="4" fill="#e6e1d4"/><rect x="40" y="94" width="86" height="7" rx="4" fill="#b45309"/><text x="40" y="118" font-size="10" fill="#94a3b8">Housing · Jobs · Education · Health · Fun</text></svg>',
+ dash:'<svg viewBox="0 0 300 150"><rect width="300" height="150" rx="14" fill="#e9eee4"/><rect x="20" y="20" width="260" height="110" rx="12" fill="#faf8f3" stroke="#c9bfa8"/><rect x="32" y="34" width="60" height="18" rx="9" fill="#0f766e"/><rect x="98" y="34" width="60" height="18" rx="9" fill="#e6e1d4"/><rect x="164" y="34" width="60" height="18" rx="9" fill="#e6e1d4"/><rect x="230" y="34" width="38" height="18" rx="9" fill="#e6e1d4"/><rect x="32" y="66" width="74" height="46" rx="8" fill="#fff" stroke="#cfc7b6"/><rect x="114" y="66" width="74" height="46" rx="8" fill="#fff" stroke="#cfc7b6"/><rect x="196" y="66" width="74" height="46" rx="8" fill="#fff" stroke="#cfc7b6"/><text x="69" y="94" font-size="10" fill="#57606a" text-anchor="middle">Traffic</text><text x="151" y="94" font-size="10" fill="#57606a" text-anchor="middle">Research</text><text x="233" y="94" font-size="10" fill="#57606a" text-anchor="middle">Missions</text></svg>',
+ code:'<svg viewBox="0 0 300 150"><rect width="300" height="150" rx="14" fill="#e9eee4"/><rect x="40" y="26" width="220" height="98" rx="12" fill="#faf8f3" stroke="#c9bfa8"/><rect x="58" y="44" width="120" height="10" rx="5" fill="#e6e1d4"/><rect x="58" y="62" width="184" height="10" rx="5" fill="#e6e1d4"/><rect x="58" y="80" width="150" height="10" rx="5" fill="#e6e1d4"/><rect x="58" y="98" width="72" height="14" rx="7" fill="#0f766e"/><circle cx="238" cy="44" r="9" fill="#15803d"/><text x="150" y="142" font-size="11" fill="#57606a" text-anchor="middle">Share your city as a text code</text></svg>'
+};
+const TUT=[
+ {t:'OwnCity mein aapka swagat',b:'Ye ek endless city-builder hai — 35 shehar, highways, nadiyan, khet aur jungle. Aap sadak banaate hain, ghar, school, hospital, business — aur shehar khud badhta hai.',v:TUTV.map},
+ {t:'Camera chalana',b:'Ek ungli se drag karke map ghumayein, do ungli se pinch karke zoom karein. Upar daayein ⋮ menu se shehar par fly kar sakte hain, din-raat badal sakte hain.',v:TUTV.cam},
+ {t:'Kuchh bhi banana',b:'Neeche "Build" button dabayein → category chunein → tool tap karein → phir map par jagah tap karein. Har tool ka daam Seth (¤) mein dikhta hai.',v:TUTV.build},
+ {t:'Road aur Footpath',b:'"Wide Road" double road hai — beech mein hara median. "Footpath" sirf logon ke liye hai, uspar gaadi nahi aati — park aur ghar ke beech mein use karein.',v:TUTV.road},
+ {t:'Business Empire',b:'⋮ menu → Business Empire. Koi bhi business shuru karein (19 tarah ke), plot chunein, phir 5 level tak badhayein — staff, reputation aur profit ke saath.',v:TUTV.biz},
+ {t:'Resident Needs',b:'⋮ menu → Resident Needs. Logon ko ghar, kaam, school, hospital aur manoranjan chahiye. Happiness 55% se upar ho to naye log aate hain, 40% se neeche jaate hain.',v:TUTV.needs},
+ {t:'City Dashboard',b:'⋮ menu → City Dashboard: traffic, disaster, research, tourism, daily missions aur mayor approval — sab ek jagah. Research se city ko upgrade karein.',v:TUTV.dash},
+ {t:'City Code se share karein',b:'⋮ menu → City Code. Apni city ka code banayein, copy karein, dost ko bhejein — wo paste karke wahi city khel sakta hai. Koi server nahi chahiye.',v:TUTV.code}
+];
+let tutStep=0,tutEl=null;
+function tutBuild(){
+ if(tutEl)return;
+ const w=document.createElement('div');w.className='tut-wrap';w.id='tut-wrap';
+ w.innerHTML='<div class="tut-card" role="dialog" aria-label="How to play">'+
+  '<div class="tut-head"><span class="tut-tag">HOW TO PLAY</span><button class="tut-skip" onclick="__tutSkip()">Skip</button></div>'+
+  '<div class="tut-vis" id="tut-vis"></div>'+
+  '<div class="tut-body"><h3 id="tut-title"></h3><p id="tut-text"></p></div>'+
+  '<div class="tut-foot"><div class="tut-dots" id="tut-dots"></div><div class="tut-nav">'+
+   '<button class="ui-btn" id="tut-back" onclick="__tutBack()">Back</button>'+
+   '<button class="ui-btn primary" id="tut-next" onclick="__tutNext()">Next</button></div></div>'+
+ '</div>';
+ document.body.appendChild(w);tutEl=w;
+}
+function tutRender(){
+ if(!tutEl)return;
+ const s=TUT[tutStep];
+ $('tut-vis').innerHTML=s.v;
+ $('tut-title').textContent=s.t;
+ $('tut-text').textContent=s.b;
+ $('tut-dots').innerHTML=TUT.map((_,i)=>'<i class="'+(i===tutStep?'on':'')+'"></i>').join('');
+ $('tut-back').style.visibility=tutStep===0?'hidden':'visible';
+ $('tut-next').textContent=tutStep===TUT.length-1?'Khelna shuru karein':'Next';
+}
+function tutShow(){tutBuild();tutStep=0;tutRender();tutEl.classList.add('open')}
+function tutHide(mark){if(tutEl)tutEl.classList.remove('open');if(mark){try{localStorage.setItem(TUTKEY,'1')}catch(e){}}}
+window.__tutNext=function(){if(tutStep>=TUT.length-1){tutHide(true);toast('Chaliye, shehar banate hain')}else{tutStep++;tutRender()}};
+window.__tutBack=function(){if(tutStep>0){tutStep--;tutRender()}};
+window.__tutSkip=function(){tutHide(true);toast('Guide band — ⋮ menu se "How to play" kabhi bhi khol sakte hain')};
+window.__tutOpen=function(){tutShow()};
+(function tutMenu(){
+ const menuEl=$('three-dots-menu');if(!menuEl)return;
+ const btn=document.createElement('button');btn.className='dd-item';btn.id='menu-help';btn.type='button';
+ btn.innerHTML='<span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><path d="M12 17h.01"/></svg><span>How to play</span></span><span class="dd-tag">GUIDE</span>';
+ const ref=$('menu-daynight');
+ if(ref&&ref.parentNode)ref.parentNode.insertBefore(btn,ref.nextSibling);else menuEl.appendChild(btn);
+ btn.onclick=function(){closeMenu();tutShow()};
+})();
+let tutSeen=false;
+try{tutSeen=localStorage.getItem(TUTKEY)==='1'}catch(e){}
+if(!tutSeen)setTimeout(()=>{try{tutShow()}catch(e){}},1600);
+}catch(e){try{console.warn('Guide module:',e)}catch(_){}}
 
 requestAnimationFrame(frame);
 })();
