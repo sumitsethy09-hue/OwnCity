@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>OwnCity v12 — Overbridges with destination boards</title>
+<title>OwnCity v13 — Overbridges with ramps</title>
 <style>
   :root {
     --bar-ivory: rgba(245, 242, 235, 0.94);
@@ -1052,7 +1052,7 @@ const TOOLS=[
  {id:'water',n:'Water Tower',cost:2800,k:'u'},{id:'power',n:'Power Substation',cost:4200,k:'u'},{id:'waste',n:'Waste Plant',cost:3600,k:'u'},
  {id:'tree',n:'Trees',cost:30,k:'p'},{id:'park',n:'Park',cost:400,k:'p'},{id:'plaza',n:'Fountain Plaza',cost:600,k:'p'}
 ];
-const LABEL={house:'House',villa:'Villa',apartment:'Apartment block',office:'Limestone office',tower:'Clock tower',dome:'Dome hall',factory:'Factory',godown:'Sand & Cement Godown',overbridge:'Overbridge',cement:'Cement Factory',tractorshow:'Tractor Showroom',turbine:'Wind turbine',barn:'Red barn',silo:'Grain silo',hospital:'Hospital',fire:'Fire station',school:'School',park:'Park',plaza:'Fountain plaza',wall:'Boundary wall',gate:'Entry gate',signal:'Traffic signal',police:'Police station',court:'Court house',busstand:'Bus stand',busstop:'Bus stop',railway:'Railway station',rail:'Railway track',metro:'Metro station',metroline:'Metro viaduct',trafficpost:'Traffic post',railtunnel:'Railway tunnel',metrotunnel:'Metro tunnel',
+const LABEL={house:'House',villa:'Villa',apartment:'Apartment block',office:'Limestone office',tower:'Clock tower',dome:'Dome hall',factory:'Factory',godown:'Sand & Cement Godown',overbridge:'Overbridge',obramp:'Overbridge Ramp',cement:'Cement Factory',tractorshow:'Tractor Showroom',turbine:'Wind turbine',barn:'Red barn',silo:'Grain silo',hospital:'Hospital',fire:'Fire station',school:'School',park:'Park',plaza:'Fountain plaza',wall:'Boundary wall',gate:'Entry gate',signal:'Traffic signal',police:'Police station',court:'Court house',busstand:'Bus stand',busstop:'Bus stop',railway:'Railway station',rail:'Railway track',metro:'Metro station',metroline:'Metro viaduct',trafficpost:'Traffic post',railtunnel:'Railway tunnel',metrotunnel:'Metro tunnel',
  parliament:'Government house',party:'Party office',business:'Business house',bikeshowroom:'Bike showroom',carshowroom:'Car showroom',cutter:'Rock cutter',hill:'Rocky hill',parking:'Parking lot',petrol:'Petrol pump',ev:'EV charging hub',stadium:'Stadium',helipad:'Helipad',airport:'Airport terminal',mall:'Shopping mall',cinema:'Cinema hall',library:'Library',museum:'Museum',playground:'Playground',post:'Post office',bank:'Bank',temple:'Temple',mosque:'Mosque',church:'Church',water:'Water tower',power:'Power substation',waste:'Waste plant'};
 const POP={house:4,villa:7,apartment:20};
 const THEMES={
@@ -1836,6 +1836,16 @@ B.barn=(mb,r,th,o)=>{
  mb.add('box',0,.93,1.24,1.1,.05,.03,0xf1ece0,{noEdge:true});mb.add('box',-.52,0,1.24,.05,.95,.03,0xf1ece0,{noEdge:true});mb.add('box',.52,0,1.24,.05,.95,.03,0xf1ece0,{noEdge:true});mb.add('box',0,0,1.24,.04,.95,.03,0xf1ece0,{noEdge:true});
  mb.add('box',0,1.35,1.2,.45,.3,.04,0xf1ece0);mb.win(1.012,.7,0,.4,.3,2);mb.win(-1.012,.7,0,.4,.3,3);
 };
+B.obramp=(mb,r,th,o)=>{
+ o.wall=0xb9bec4;
+ const ang=-0.878;
+ mb.add('box',0,2.05,0,2.95,.26,3.9,0x3a3d43,{rx:ang});
+ mb.add('box',0,2.2,0,2.95,.05,3.9,0x2f3238,{rx:ang,noEdge:true});
+ for(const sx of[-1.42,1.42]){mb.add('box',sx,2.42,0,.12,.5,3.9,0xd8dce0,{rx:ang});mb.add('box',sx,2.92,0,.16,.08,3.9,0xc2c7cc,{rx:ang,noEdge:true})}
+ for(let i=-1;i<=1;i++)mb.add('box',0,2.28,i*.9,.1,.02,.45,0xf2f2ef,{rx:ang,noEdge:true});
+ mb.add('box',0,.05,-1.1,2.9,.1,1.2,0x4a4d53,{noEdge:true});
+ for(const sx of[-1.1,1.1])mb.add('box',sx,0,.9,.3,1.2,.3,0xc4c8cc);
+};
 B.overbridge=(mb,r,th,o)=>{
  o.wall=0xb9bec4;
  for(const sx of[-1.15,1.15]){mb.add('box',sx,0,0,.36,4.1,.36,0xc4c8cc);mb.add('box',sx,4.1,0,.5,.16,.5,0xa8adb2)}
@@ -1844,10 +1854,7 @@ B.overbridge=(mb,r,th,o)=>{
  for(const sx of[-1.42,1.42]){mb.add('box',sx,4.18,0,.12,.52,3.0,0xd8dce0);mb.add('box',sx,4.7,0,.16,.08,3.0,0xc2c7cc,{noEdge:true})}
  for(let i=-1;i<=1;i++)mb.add('box',0,4.22,i*.95,.1,.02,.5,0xf2f2ef,{noEdge:true});
  mb.add('box',0,4.22,0,2.95,.02,.1,0xf2f2ef,{noEdge:true});
- mb.add('box',-1.5,0,1.2,.16,5.9,.16,0x8a8f96);
- mb.add('box',-1.5,5.6,1.2,.16,.16,2.6,0x8a8f96);
- mb.add('box',-1.5,5.6,-1.2,.16,.16,.16,0x8a8f96);
- mb.add('box',-1.42,5.05,0,.06,1.0,2.3,0x0f6b3a);
+
 };
 B.godown=(mb,r,th,o)=>{
  o.wall=0xd9d2c2;
@@ -4559,7 +4566,7 @@ function recalcPop(){popDirty=false;lastPop=performance.now();let p=0;for(const 
 function spend(n){if(cash<n){toast('Not enough cash');return false}cash-=n;updateHud();return true}
 const hasRoadNear=(gx,gz)=>{for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(isRoadT(tPeek(gx+a,gz+b)))return true;return false};
 // ===== REAL CONSTRUCTION: a building grows in four stages, with machines on site =====
-const DUR={house:8,villa:9,apartment:13,office:13,tower:16,dome:12,factory:17,godown:10,overbridge:14,cement:16,tractorshow:11,hospital:16,fire:12,
+const DUR={house:8,villa:9,apartment:13,office:13,tower:16,dome:12,factory:17,godown:10,overbridge:14,obramp:9,cement:16,tractorshow:11,hospital:16,fire:12,
  school:13,police:13,court:17,business:12,bikeshowroom:12,carshowroom:14,mall:16,cinema:14,library:12,
  museum:15,parliament:22,party:10,temple:12,mosque:13,church:13,water:10,power:12,waste:12,busstand:12,
  busstop:4,railway:18,metro:16,petrol:8,ev:8,stadium:22,helipad:1,airport:8,parking:6,playground:5,barn:6,silo:6,turbine:8,helipad:7,airport:26};
@@ -4913,9 +4920,19 @@ function applyOne(id,gx,gz){
   if(c.b){toast('Already built here');return false}
   if(c.t!==1&&c.t!==5){toast('Overbridge road ke upar banta hai');return false}
   if(!spend(2400))return false;
-  c.b=mkB('overbridge',gx,gz,placeRot!==null?placeRot:faceRotG(gx,gz),'');
+  const rot=placeRot!==null?placeRot:faceRotG(gx,gz);
+  c.b=mkB('overbridge',gx,gz,rot,'');
   beginBuild(c,'overbridge');touch(c);markDirty(gx,gz);
-  toast('Overbridge ban raha hai — upar board lagega');
+  const alongX=Math.abs(Math.sin(rot))>0.5;
+  const slots=alongX?[[gx-1,gz,Math.PI/2],[gx+1,gz,-Math.PI/2]]:[[gx,gz-1,0],[gx,gz+1,Math.PI]];
+  let made=0;
+  for(const sl of slots){
+   const q=loadedCell(sl[0],sl[1]);
+   if(!q||q.b||(q.t!==1&&q.t!==5))continue;
+   q.b=mkB('obramp',sl[0],sl[1],sl[2],'');
+   beginBuild(q,'obramp');touch(q);markDirty(sl[0],sl[1]);made++;
+  }
+  toast('Overbridge ban raha hai — '+made+' ramp ke saath');
   return true;
  }
  if(id==='road2'||id==='road3'||id==='nh'||id==='oneway'){
@@ -6920,50 +6937,9 @@ setInterval(()=>{try{laneApply();econTick()}catch(e){}},2000);
 setInterval(()=>{try{laneSave()}catch(e){}},6000);
 }catch(e){try{console.warn('Metro module:',e)}catch(_){}}
 
-/* =====================================================================
-   OVERBRIDGE SIGNS — green destination boards with real text
-   ===================================================================== */
-try{
-const OBS=new Map();
-const OB_DEST=['CITY CENTRE','NH-16  BHUBANESWAR','AIRPORT  5 km','BUS STAND  2 km','MARKET  1 km','RING ROAD','RAILWAY STATION','INDUSTRIAL AREA','HOSPITAL  3 km','OLD TOWN'];
-const obTexCache=new Map();
-function obTex(text,sub){
- const key=text+'|'+sub;
- if(obTexCache.has(key))return obTexCache.get(key);
- const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');
- g.fillStyle='#0b6b3a';g.fillRect(0,0,512,128);
- g.strokeStyle='#f2f7f3';g.lineWidth=6;g.strokeRect(7,7,498,114);
- g.fillStyle='#ffffff';g.textAlign='center';
- g.font='bold 46px Segoe UI, Roboto, Arial';
- g.fillText(text,256,62);
- g.font='bold 28px Segoe UI, Roboto, Arial';g.fillStyle='#d9f0e2';
- g.fillText(sub,256,104);
- const t=new THREE.CanvasTexture(c);t.needsUpdate=true;
- obTexCache.set(key,t);return t;
-}
-function obSync(){
- const seen=new Set();
- for(const ch of chunkArr)for(const c of ch.cells){
-  const b=c.b;if(!b||b.kind!=='overbridge'||b.build)continue;
-  const k=ekey(c.gx,c.gz);seen.add(k);
-  let s=OBS.get(k);
-  if(!s){
-   const r=rng32((c.gx*73856093^c.gz*19349663)>>>0);
-   const dest=OB_DEST[Math.floor(r()*OB_DEST.length)];
-   const cty=cityOfTile(c.gx,c.gz);
-   const sub=(cty?cty.name.toUpperCase():'OWN CITY')+'  ·  LANE 1-2';
-   const mat=new THREE.SpriteMaterial({map:obTex(dest,sub),transparent:true,depthWrite:false});
-   s=new THREE.Sprite(mat);s.scale.set(2.5,.62,1);scene.add(s);
-   OBS.set(k,s);
-  }
-  s.position.set((c.gx+.5)*T,5.15,(c.gz+.5)*T);
- }
- for(const [k,s] of OBS){if(!seen.has(k)){scene.remove(s);if(s.material.map)s.material.map.dispose();s.material.dispose();OBS.delete(k)}}
-}
-window.__obSync=obSync;
-setInterval(()=>{try{obSync()}catch(e){}},1800);
-setTimeout(()=>{try{obSync()}catch(e){}},4000);
-}catch(e){try{console.warn('Overbridge signs:',e)}catch(_){}}
+/* overbridge signs removed on request */
+try{}catch(e){}
+
 
 requestAnimationFrame(frame);
 })();
