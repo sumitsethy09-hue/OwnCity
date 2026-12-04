@@ -7950,7 +7950,6 @@ try {
     rest.appendChild(dockBtn('ocx-b-audio','♪','Sound on / off', function(){ audio.toggle(); }));
     rest.appendChild(dockBtn('ocx-b-undo','↶','Undo (Ctrl+Z)', function(){ if(!undo.undo()) ocxToast('Nothing to undo'); }));
     rest.appendChild(dockBtn('ocx-b-redo','↷','Redo (Ctrl+Shift+Z)', function(){ if(!undo.redo()) ocxToast('Nothing to redo'); }));
-    rest.appendChild(dockBtn('ocx-b-map','▣','Mini-map on / off', function(){ minimap.toggle(); }));
     rest.appendChild(dockBtn('ocx-b-heat','◈','City data overlay', function(){ overlay.toggle(); }));
     rest.appendChild(dockBtn('ocx-b-look','✦','Colour look', function(){ grades.cycle(); }));
     rest.appendChild(dockBtn('ocx-b-shot','◉','Clean screenshot view', function(){ screenshot(); }));
@@ -8100,8 +8099,6 @@ try {
       drones.frame(night);
       overlay.draw();
       grid.frame();
-      minimap.draw();
-      chips.frame(now);
       ach.check();
     }catch(e){
       if(_errCount<3){ _errCount++; LOG('frame: '+(e&&e.message)); }
@@ -8121,8 +8118,6 @@ try {
   /* ---------------------------------------------------------------- boot */
   function boot(){
     try{ buildDock(); }catch(e){ LOG('dock'); }
-    try{ minimap.build(); }catch(e){ LOG('minimap'); }
-    try{ chips.build(); }catch(e){ LOG('chips'); }
     try{ nightLights.make(); }catch(e){ LOG('lights'); }
     try{ glow.make(); }catch(e){ LOG('glow'); }
     try{ drones.make(); }catch(e){ LOG('drones'); }
