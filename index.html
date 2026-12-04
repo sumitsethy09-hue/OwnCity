@@ -6959,6 +6959,1196 @@ try{}catch(e){}
 
 
 requestAnimationFrame(frame);
+
+/* ==========================================================================
+   OCX LAYER  —  audio, undo/redo, achievements, minimap, night lighting,
+   rush hour, data overlays, power grid, colour grades, drones, screenshot.
+   Everything lives inside the existing closure and fails soft: any fault is
+   caught and logged, and the base game keeps running.
+   ========================================================================== */
+try {
+(function OCX_MODULE(){
+  'use strict';
+
+  var OCX = (window.OCX = {});
+  var LOG = function(m){ try{ console.warn('[OCX]', m); }catch(e){} };
+  var clampO = function(v,a,b){ return Math.max(a, Math.min(b, v)); };
+  var nowMs = function(){ return performance.now(); };
+  var ST = {
+    get:function(k,d){ try{ var v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
+    set:function(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  };
+  var mkEl = function(tag,cls,id){
+    var n=document.createElement(tag);
+    if(cls)n.className=cls; if(id)n.id=id; return n;
+  };
+  var exists = function(fn){ try{ return typeof fn==='function'; }catch(e){ return false; } };
+
+  /* ---------------------------------------------------------------- styles */
+  try {
+    var stl=document.createElement('style'); stl.id='ocx-css';
+    stl.textContent = [
+      '.ocx-dock{position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:60;display:flex;flex-direction:column;gap:6px;align-items:flex-end}',
+      '.ocx-dock .ocx-rest{display:none;flex-direction:column;gap:6px;align-items:flex-end}',
+      '.ocx-dock.open .ocx-rest{display:flex}',
+      '.ocx-btn{width:38px;height:38px;border-radius:11px;border:1px solid rgba(45,52,54,.22);background:rgba(255,255,255,.92);',
+      'box-shadow:0 4px 14px rgba(15,23,42,.13);font:600 15px/1 Segoe UI,Roboto,Arial;color:#1e242b;display:flex;',
+      'align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:0}',
+      '.ocx-btn:active{transform:scale(.94)}',
+      '.ocx-btn.on{background:#0f766e;color:#fff;border-color:#0f766e}',
+      '.ocx-btn[disabled]{opacity:.35}',
+      '.ocx-map{position:fixed;right:10px;top:74px;z-index:60;width:126px;height:126px;border-radius:14px;overflow:hidden;',
+      'border:1.5px solid rgba(45,52,54,.28);background:rgba(255,255,255,.86);box-shadow:0 6px 20px rgba(15,23,42,.16);',
+      'backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:none}',
+      '.ocx-map canvas{display:block;width:100%;height:100%}',
+      '.ocx-map.hide{display:none}',
+      '.ocx-chips{position:fixed;left:50%;transform:translateX(-50%);top:62px;z-index:60;display:flex;flex-direction:row;gap:5px;align-items:center;pointer-events:none;flex-wrap:wrap;justify-content:center;max-width:70vw}',
+      '.ocx-chip{font:600 10.5px/1.2 Segoe UI,Roboto,Arial;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.9);',
+      'color:#1e242b;border:1px solid rgba(45,52,54,.16);box-shadow:0 3px 10px rgba(15,23,42,.10);white-space:nowrap}',
+      '.ocx-chip.warn{background:#fee2e2;color:#991b1b;border-color:#fca5a5}',
+      '.ocx-chip.good{background:#dcfce7;color:#166534;border-color:#86efac}',
+      '#ocx-heat{position:fixed;inset:0;z-index:3;pointer-events:none;display:none}',
+      '#ocx-heat.on{display:block}',
+      'body.ocx-shot #top-bar,body.ocx-shot #pad-left,body.ocx-shot #pad-right,body.ocx-shot #bottom-bar-wrap,',
+      'body.ocx-shot #btn-settings,body.ocx-shot .ocx-dock,body.ocx-shot .ocx-map,body.ocx-shot .ocx-chips,',
+      'body.ocx-shot #status-banner,body.ocx-shot #build-stamp{display:none!important}',
+      '.ocx-achrow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid rgba(45,52,54,.10)}',
+      '.ocx-achrow:last-child{border-bottom:0}',
+      '.ocx-achdot{width:26px;height:26px;border-radius:8px;background:rgba(15,118,110,.12);color:#0f766e;flex:0 0 auto;',
+      'display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}',
+      '.ocx-achrow.locked{opacity:.45}',
+      '.ocx-achrow.locked .ocx-achdot{background:rgba(45,52,54,.10);color:#57606a}',
+      '.ocx-acht{font:600 13px/1.3 Segoe UI,Roboto,Arial;color:#1e242b}',
+      '.ocx-achd{font:500 11.5px/1.35 Segoe UI,Roboto,Arial;color:#57606a;margin-top:2px}',
+      '.ocx-toastwrap{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:90;display:flex;',
+      'flex-direction:column;gap:6px;align-items:center;pointer-events:none}',
+      '.ocx-toast{font:600 12px/1.3 Segoe UI,Roboto,Arial;background:rgba(17,24,39,.92);color:#fff;padding:8px 13px;',
+      'border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:ocxIn .25s ease}',
+      '@keyframes ocxIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
+      '@media(max-width:520px){.ocx-map{width:92px;height:92px;top:62px}.ocx-chips{top:58px;gap:4px}.ocx-dock{gap:5px}.ocx-btn{width:34px;height:34px}.ocx-chip{font-size:9.5px;padding:4px 6px}}'
+    ].join('');
+    document.head.appendChild(stl);
+  } catch(e){ LOG('css'); }
+
+  /* --------------------------------------------------------------- toasts */
+  var toastWrap=null;
+  function ocxToast(msg){
+    try{
+      if(!toastWrap){ toastWrap=mkEl('div','ocx-toastwrap'); document.body.appendChild(toastWrap); }
+      var n=mkEl('div','ocx-toast'); n.textContent=msg; toastWrap.appendChild(n);
+      setTimeout(function(){ try{ n.remove(); }catch(e){} }, 2800);
+    }catch(e){}
+  }
+
+  /* ================================================================ AUDIO */
+  var audio = (function(){
+    var ctx=null, master=null, ambGain=null, rainGain=null, windGain=null;
+    var on=false, ready=false, vol=0.55;
+    var birdT=0, cricketT=0, lastAmb=0;
+
+    function noiseBuf(sec, brown){
+      var sr=ctx.sampleRate, len=Math.max(1,Math.floor(sr*sec));
+      var buf=ctx.createBuffer(1,len,sr), d=buf.getChannelData(0), last=0;
+      for(var i=0;i<len;i++){
+        var w=Math.random()*2-1;
+        if(brown){ last=(last+0.02*w)/1.02; d[i]=last*3.5; }
+        else { d[i]=w*0.55; }
+      }
+      return buf;
+    }
+
+    function ensure(){
+      if(ctx) return true;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return false;
+      try{ ctx = new AC(); }catch(e){ return false; }
+      master = ctx.createGain(); master.gain.value=0; master.connect(ctx.destination);
+
+      var src=ctx.createBufferSource(); src.buffer=noiseBuf(4,true); src.loop=true;
+      var lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=430; lp.Q.value=0.7;
+      ambGain=ctx.createGain(); ambGain.gain.value=0;
+      src.connect(lp); lp.connect(ambGain); ambGain.connect(master);
+      try{ src.start(0); }catch(e){}
+
+      var rs=ctx.createBufferSource(); rs.buffer=noiseBuf(4,false); rs.loop=true;
+      var bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=2300; bp.Q.value=0.5;
+      rainGain=ctx.createGain(); rainGain.gain.value=0;
+      rs.connect(bp); bp.connect(rainGain); rainGain.connect(master);
+      try{ rs.start(0); }catch(e){}
+
+      var ws=ctx.createBufferSource(); ws.buffer=noiseBuf(5,true); ws.loop=true;
+      var wl=ctx.createBiquadFilter(); wl.type='lowpass'; wl.frequency.value=180;
+      windGain=ctx.createGain(); windGain.gain.value=0;
+      ws.connect(wl); wl.connect(windGain); windGain.connect(master);
+      try{ ws.start(0); }catch(e){}
+
+      ready=true;
+      return true;
+    }
+
+    function enable(){
+      if(!ensure()) return false;
+      on=true;
+      try{
+        if(ctx.state==='suspended') ctx.resume();
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setValueAtTime(Math.max(0.0001,master.gain.value), ctx.currentTime);
+        master.gain.linearRampToValueAtTime(vol, ctx.currentTime+0.9);
+      }catch(e){}
+      syncBtn();
+      return true;
+    }
+    function disable(){
+      on=false;
+      try{ master.gain.cancelScheduledValues(ctx.currentTime); master.gain.linearRampToValueAtTime(0.0001, ctx.currentTime+0.4); }catch(e){}
+      syncBtn();
+      return true;
+    }
+    function toggle(){ return on ? disable() : enable(); }
+
+    function tone(freq, dur, type, gain, delay, slideTo){
+      if(!ctx||!on) return;
+      try{
+        var t0=ctx.currentTime+(delay||0);
+        var o=ctx.createOscillator(), g=ctx.createGain();
+        o.type=type||'sine';
+        o.frequency.setValueAtTime(freq,t0);
+        if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo), t0+dur);
+        g.gain.setValueAtTime(0.0001,t0);
+        g.gain.linearRampToValueAtTime(gain||0.10, t0+0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+        o.connect(g); g.connect(master);
+        o.start(t0); o.stop(t0+dur+0.06);
+      }catch(e){}
+    }
+    function burst(dur, freq, q, gain){
+      if(!ctx||!on) return;
+      try{
+        var t0=ctx.currentTime;
+        var s=ctx.createBufferSource(); s.buffer=noiseBuf(0.35,false);
+        var f=ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=freq; f.Q.value=q||1;
+        var g=ctx.createGain(); g.gain.setValueAtTime(gain||0.12,t0);
+        g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+        s.connect(f); f.connect(g); g.connect(master);
+        s.start(t0); s.stop(t0+dur+0.02);
+      }catch(e){}
+    }
+
+    var sfx = {
+      click:  function(){ tone(680,0.05,'square',0.045,0,880); },
+      place:  function(){ burst(0.13,240,0.9,0.16); tone(150,0.12,'sine',0.10,0,80); },
+      error:  function(){ tone(210,0.16,'sawtooth',0.07,0,150); },
+      cash:   function(){ tone(880,0.09,'triangle',0.07,0); tone(1320,0.10,'triangle',0.055,0.07); },
+      chime:  function(){ tone(523,0.16,'sine',0.075,0); tone(659,0.16,'sine',0.07,0.10); tone(784,0.22,'sine',0.065,0.20); },
+      night:  function(){ tone(330,0.30,'sine',0.04,0,220); }
+    };
+
+    function frame(dt, night, rushF){
+      if(!ctx||!on) return;
+      var t=nowMs();
+      if(t-lastAmb<220) return;
+      lastAmb=t;
+      try{
+        var dens=clampO(vehicles.length/22,0,1.4);
+        var bed=0.045+0.085*dens*rushF;
+        ambGain.gain.setTargetAtTime(night>0.5?bed*0.55:bed, ctx.currentTime, 0.6);
+        var wx=(window.__env&&window.__env.weather)||'clear';
+        var rw=(wx==='rain'||wx==='storm')?(wx==='storm'?0.085:0.055):0;
+        rainGain.gain.setTargetAtTime(rw, ctx.currentTime, 1.2);
+        windGain.gain.setTargetAtTime(night>0.5?0.022:0.008, ctx.currentTime, 1.5);
+
+        if(night<0.35 && Math.random()<dt*0.55) sfx.bird();
+        if(night>0.55 && Math.random()<dt*0.35) sfx.cricket();
+      }catch(e){}
+    }
+    sfx.bird=function(){
+      if(!ctx||!on) return;
+      try{
+        var t0=ctx.currentTime, base=1900+Math.random()*1400, n=2+((Math.random()*3)|0);
+        for(var i=0;i<n;i++){
+          var o=ctx.createOscillator(), g=ctx.createGain(), tt=t0+i*0.085;
+          o.type='sine'; o.frequency.setValueAtTime(base,t0+i*0.085);
+          o.frequency.exponentialRampToValueAtTime(base*1.35, tt+0.05);
+          g.gain.setValueAtTime(0.0001,tt);
+          g.gain.linearRampToValueAtTime(0.016, tt+0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, tt+0.07);
+          o.connect(g); g.connect(master); o.start(tt); o.stop(tt+0.09);
+        }
+      }catch(e){}
+    };
+    sfx.cricket=function(){
+      if(!ctx||!on) return;
+      try{
+        var t0=ctx.currentTime;
+        for(var i=0;i<3;i++){
+          var o=ctx.createOscillator(), g=ctx.createGain(), tt=t0+i*0.05;
+          o.type='square'; o.frequency.value=4200;
+          g.gain.setValueAtTime(0.0001,tt);
+          g.gain.linearRampToValueAtTime(0.007,tt+0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001,tt+0.035);
+          o.connect(g); g.connect(master); o.start(tt); o.stop(tt+0.05);
+        }
+      }catch(e){}
+    };
+
+    function syncBtn(){
+      try{
+        var b=document.getElementById('ocx-b-audio');
+        if(b){ b.classList.toggle('on', on); b.textContent = on?'♪':'♪'; b.title = on?'Sound on':'Sound off'; }
+      }catch(e){}
+    }
+
+    // browsers only allow audio after a gesture
+    function unlock(){
+      if(!on) return;
+      if(ctx && ctx.state==='suspended'){ try{ ctx.resume(); }catch(e){} }
+    }
+    document.addEventListener('pointerdown', unlock, true);
+    document.addEventListener('keydown', unlock, true);
+
+    return { enable:enable, disable:disable, toggle:toggle, isOn:function(){return on;}, sfx:sfx, frame:frame, _ctx:function(){return ctx;} };
+  })();
+  OCX.audio = audio;
+
+  /* ================================================================ UNDO */
+  var undo = (function(){
+    var CAP=40, IDLE=700;
+    var stack=[], redoStack=[], group=null, groupAt=0, spendMark={v:-1,t:-1e9};
+    var api = { suspend:false };
+
+    function snap(gx,gz){
+      var k=ekey(gx,gz), had=edits.has(k);
+      var prev=null;
+      if(had){ try{ prev=JSON.parse(JSON.stringify(edits.get(k))); }catch(e){ prev=null; } }
+      return {gx:gx,gz:gz,k:k,had:had,prev:prev};
+    }
+    function record(c){
+      if(api.suspend) return;
+      var t=nowMs();
+      if(!group || t-groupAt>IDLE){
+        var cashAt = (t-spendMark.t<1200) ? spendMark.v : cash;
+        group={cells:new Map(), cash:cashAt, at:t};
+      }
+      groupAt=t;
+      if(!group.cells.has(ekey(c.gx,c.gz))) group.cells.set(ekey(c.gx,c.gz), snap(c.gx,c.gz));
+    }
+    function commit(){
+      if(!group) return false;
+      if(group.cells.size){ stack.push(group); if(stack.length>CAP) stack.shift(); redoStack.length=0; }
+      group=null;
+      sync();
+      return true;
+    }
+    function restoreCell(s){
+      var c=loadedCell(s.gx,s.gz);
+      if(!c) return;
+      try{
+        if(s.had && s.prev){ applyEdit(c, s.prev); }
+        else {
+          var b=baseCell(s.gx,s.gz,false);
+          c.t=b.t; c.crop=b.crop; c.b=b.b; c.trees=b.trees;
+        }
+        markDirty(s.gx,s.gz);
+      }catch(e){}
+    }
+    function applyGroup(g, back){
+      var counter={cells:new Map(), cash:cash, at:nowMs()};
+      g.cells.forEach(function(s){
+        counter.cells.set(s.k, snap(s.gx,s.gz));
+        try{
+          if(back){ if(s.had&&s.prev) edits.set(s.k,s.prev); else edits.delete(s.k); }
+          else   { if(s.had&&s.prev) edits.set(s.k,s.prev); else edits.delete(s.k); }
+        }catch(e){}
+        restoreCell(s);
+      });
+      cash=g.cash;
+      popDirty=true; instDirty=true;
+      try{ updateHud(); scheduleSave(); }catch(e){}
+      return counter;
+    }
+    function undoOnce(){
+      commit();
+      var g=stack.pop();
+      if(!g) return false;
+      var counter=applyGroup(g,true);
+      redoStack.push(counter);
+      try{ audio.sfx.click(); }catch(e){}
+      try{ ach.mark('__undoUsed'); }catch(e){}
+      return true;
+    }
+    function redoOnce(){
+      var g=redoStack.pop();
+      if(!g) return false;
+      var counter=applyGroup(g,false);
+      stack.push(counter);
+      try{ audio.sfx.click(); }catch(e){}
+      return true;
+    }
+    function sync(){
+      try{
+        var u=document.getElementById('ocx-b-undo'), r=document.getElementById('ocx-b-redo');
+        if(u) u.disabled = !(stack.length || (group&&group.cells.size));
+        if(r) r.disabled = !redoStack.length;
+      }catch(e){}
+    }
+    api.record=record; api.commit=commit; api.undo=undoOnce; api.redo=redoOnce;
+    api.tick=function(){ if(group && nowMs()-groupAt>IDLE) commit(); };
+    api.depth=function(){ return stack.length + (group?1:0); };
+    api.redoDepth=function(){ return redoStack.length; };
+    api.noteSpend=function(before){ spendMark={v:before,t:nowMs()}; };
+    api.sync=sync;
+    return api;
+  })();
+  OCX.undo = undo;
+
+  /* ======================================================== ACHIEVEMENTS */
+  var ach = (function(){
+    var KEY='ocx_ach_v1', BASEKEY='ocx_base_v1';
+    var got = ST.get(KEY, {});
+    var base = ST.get(BASEKEY, null);
+    var freshBase = !base;   // first ever run: the map is still streaming, so track it
+    var lastScan=null, lastAt=0, bootAt=nowMs();
+    var LIST=[
+      {id:'road1',   n:'First Steps',        d:'Lay your first road tile',            t:function(s){return s.road>=1;}},
+      {id:'road50',  n:'Road Builder',       d:'Add 50 road tiles',                   t:function(s){return s.road>=50;}},
+      {id:'road250', n:'City Planner',       d:'Add 250 road tiles',                  t:function(s){return s.road>=250;}},
+      {id:'bld1',    n:'Groundbreaking',     d:'Finish your first building',           t:function(s){return s.bld>=1;}},
+      {id:'bld25',   n:'Neighbourhood',      d:'Raise 25 buildings of your own',       t:function(s){return s.bld>=25;}},
+      {id:'bld100',  n:'Metropolis',         d:'Raise 100 buildings of your own',      t:function(s){return s.bld>=100;}},
+      {id:'pop100',  n:'A Hundred Souls',    d:'Grow by 100 residents',                t:function(s){return s.pop>=100;}},
+      {id:'pop1000', n:'Boom Town',          d:'Grow by 1,000 residents',              t:function(s){return s.pop>=1000;}},
+      {id:'cash1m',  n:'Deep Pockets',       d:'Hold 1,000,000 in the treasury',       t:function(s){return s.cash>=1000000;}},
+      {id:'park5',   n:'Green Lung',         d:'Build 5 parks or playgrounds',         t:function(s){return (s.kind.park||0)+(s.kind.playground||0)>=5;}},
+      {id:'health',  n:'First Responder',    d:'Build a hospital',                     t:function(s){return (s.kind.hospital||0)>=1;}},
+      {id:'school',  n:'Knowledge City',     d:'Build a school and a library',         t:function(s){return (s.kind.school||0)>=1 && (s.kind.library||0)>=1;}},
+      {id:'transit', n:'On Track',           d:'Build a metro station',                t:function(s){return (s.kind.metro||0)>=1;}},
+      {id:'air',     n:'Open Skies',         d:'Build an airport',                     t:function(s){return (s.kind.airport||0)>=1;}},
+      {id:'water',   n:'Riverside',          d:'Have 40 tiles of water in your city',  t:function(s){return s.water>=40;}},
+      {id:'night',   n:'Night Owl',          d:'Keep playing after midnight',          t:function(s){return (tod<0.06||tod>0.94);}},
+      {id:'rain',    n:'Rainmaker',          d:'Build while it rains',                 t:function(s){var w=window.__env&&window.__env.weather;return w==='rain'||w==='storm';}},
+      {id:'sound',   n:'All Ears',           d:'Turn the city sound on',               t:function(){return audio.isOn();}},
+      {id:'undo',    n:'Second Thoughts',    d:'Undo a placement',                     t:function(){return !!got.__undoUsed;}},
+      {id:'overlay', n:'X-Ray Vision',       d:'Open a city data overlay',             t:function(){return !!got.__overlayUsed;}}
+    ];
+
+    function scan(){
+      var road=0,water=0,bld=0,kind={};
+      try{
+        for(var i=0;i<chunkArr.length;i++){
+          var ch=chunkArr[i];
+          if(!ch||!ch.cells) continue;
+          for(var j=0;j<ch.cells.length;j++){
+            var c=ch.cells[j];
+            if(!c) continue;
+            if(c.t===1||c.t===5) road++;
+            else if(c.t===2) water++;
+            if(c.b){ bld++; kind[c.b.kind]=(kind[c.b.kind]||0)+1; }
+          }
+        }
+      }catch(e){}
+      return {road:road,water:water,bld:bld,kind:kind};
+    }
+
+    function snapBase(raw){
+      return {road:raw.road,bld:raw.bld,water:raw.water,pop:pop,kind:raw.kind};
+    }
+    var prevChunks=-1, stableTicks=0;
+    function check(){
+      var t=nowMs();
+      if(t-lastAt<2000) return;
+      lastAt=t;
+      var raw=scan();
+
+      // First ever run: the map streams in over several seconds. Follow it until
+      // the chunk count stops changing, then freeze the baseline so later
+      // achievements measure what the player adds from here on.
+      if(freshBase){
+        var n=0;
+        try{ n=chunkArr.length; }catch(e){ n=0; }
+        if(n!==prevChunks){ prevChunks=n; stableTicks=0; }
+        else stableTicks++;
+        if(stableTicks<3){ base=snapBase(raw); ST.set(BASEKEY,base); return; }
+        base=snapBase(raw); ST.set(BASEKEY,base);
+        freshBase=false;
+        return;
+      }
+      if(!base){ base=snapBase(raw); ST.set(BASEKEY,base); return; }
+
+      var dk={};
+      for(var kk in raw.kind){ dk[kk]=raw.kind[kk]-((base.kind&&base.kind[kk])||0); }
+      lastScan={
+        road:raw.road-(base.road||0),
+        bld:raw.bld-(base.bld||0),
+        water:raw.water-(base.water||0),
+        pop:pop-(base.pop||0),
+        cash:cash,
+        kind:dk
+      };
+      for(var i=0;i<LIST.length;i++){
+        var a=LIST[i];
+        if(got[a.id]) continue;
+        var ok=false;
+        try{ ok=!!a.t(lastScan); }catch(e){ ok=false; }
+        if(ok) unlock(a);
+      }
+    }
+    function unlock(a){
+      got[a.id]=1;
+      ST.set(KEY,got);
+      ocxToast('★ ' + a.n + ' — ' + a.d);
+      try{ audio.sfx.chime(); }catch(e){}
+      render();
+    }
+    function mark(flag){
+      if(got[flag]) return;
+      got[flag]=1; ST.set(KEY,got);
+      lastAt=0;
+      check();
+    }
+    function render(){
+      var p=document.getElementById('ocx-ach-pane');
+      if(!p) return;
+      var n=0;
+      for(var i=0;i<LIST.length;i++) if(got[LIST[i].id]) n++;
+      var html='<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px">'+
+        '<div style="font:700 22px/1 Segoe UI,Roboto,Arial;color:#0f766e">'+n+' / '+LIST.length+'</div>'+
+        '<div style="font:600 12px/1 Segoe UI,Roboto,Arial;color:#57606a">unlocked</div></div>';
+      for(var k=0;k<LIST.length;k++){
+        var a=LIST[k], has=!!got[a.id];
+        html+='<div class="ocx-achrow '+(has?'':'locked')+'">'+
+          '<div class="ocx-achdot">'+(has?'✓':'·')+'</div>'+
+          '<div><div class="ocx-acht">'+a.n+'</div><div class="ocx-achd">'+a.d+'</div></div></div>';
+      }
+      p.innerHTML=html;
+    }
+    function count(){ var n=0; for(var i=0;i<LIST.length;i++) if(got[LIST[i].id]) n++; return n; }
+    function ids(){ var o=[]; for(var i=0;i<LIST.length;i++) if(got[LIST[i].id]) o.push(LIST[i].id); return o; }
+    return { check:check, render:render, count:count, mark:mark, ids:ids, list:function(){return LIST.slice();} };
+  })();
+  OCX.ach = ach;
+
+  /* ============================================================ MINIMAP */
+  var minimap = (function(){
+    var box=null, cv=null, cx2=null, lastDraw=0, SIZE=126;
+    var COL={grass:'#6f8f4e', road:'#4a4f57', water:'#3f83b8', build:'#d9d0bd', park:'#3f7d3a'};
+    var KINDCOL={
+      house:'#e3d9c4',villa:'#e8dcc2',apartment:'#d6c9ae',office:'#cfd6dd',tower:'#c3ccd6',
+      factory:'#b9a58c',godown:'#b3a893',farm:'#8fae5f',barn:'#b48b63',park:'#4f8a45',
+      hospital:'#e8eef2',school:'#e6dfc8',police:'#c9d4e2',fire:'#e0b4ac',mall:'#ded3c2',
+      temple:'#e2d6b8',mosque:'#e2d6b8',church:'#e2d6b8',stadium:'#cbd6c2',airport:'#c9ccd2'
+    };
+
+    function build(){
+      if(box) return;
+      box=mkEl('div','ocx-map','ocx-minimap');
+      cv=document.createElement('canvas'); cv.width=SIZE*2; cv.height=SIZE*2;
+      cv.style.width='100%'; cv.style.height='100%';
+      box.appendChild(cv);
+      cx2=cv.getContext('2d');
+      document.body.appendChild(box);
+      box.addEventListener('pointerdown', jump, {passive:true});
+    }
+    function jump(ev){
+      try{
+        var r=cv.getBoundingClientRect();
+        var u=(ev.clientX-r.left)/r.width, v=(ev.clientY-r.top)/r.height;
+        var R=44, span=R*2;
+        var gx=Math.floor(tx/T) + (u-0.5)*span;
+        var gz=Math.floor(tz/T) + (v-0.5)*span;
+        tx=(gx+0.5)*T; tz=(gz+0.5)*T;
+        ev.stopPropagation();
+      }catch(e){}
+    }
+    function draw(){
+      if(!box||box.classList.contains('hide')||!cx2) return;
+      var t=nowMs();
+      if(t-lastDraw<1100) return;
+      lastDraw=t;
+      var W=SIZE*2, R=44, span=R*2, step=2, cell=W/(span/step);
+      var gx0=Math.floor(tx/T), gz0=Math.floor(tz/T);
+      cx2.clearRect(0,0,W,W);
+      cx2.fillStyle='#6f8f4e'; cx2.fillRect(0,0,W,W);
+      for(var dz=-R; dz<R; dz+=step){
+        for(var dx=-R; dx<R; dx+=step){
+          var gx=gx0+dx, gz=gz0+dz, tt=0, col=null;
+          try{ tt=tPeek(gx,gz); }catch(e){ tt=0; }
+          if(tt===1||tt===5) col=COL.road;
+          else if(tt===2) col=COL.water;
+          else {
+            var c=null;
+            try{ c=loadedCell(gx,gz); }catch(e){}
+            if(c&&c.b) col=KINDCOL[c.b.kind]||COL.build;
+          }
+          if(col){
+            cx2.fillStyle=col;
+            cx2.fillRect((dx+R)/step*cell, (dz+R)/step*cell, cell+0.5, cell+0.5);
+          }
+        }
+      }
+      // focus marker
+      cx2.fillStyle='#0f766e';
+      cx2.beginPath(); cx2.arc(W/2, W/2, 5, 0, 6.2832); cx2.fill();
+      cx2.strokeStyle='rgba(255,255,255,.9)'; cx2.lineWidth=2; cx2.stroke();
+      // frame
+      cx2.strokeStyle='rgba(255,255,255,.35)'; cx2.lineWidth=1;
+      cx2.strokeRect(0.5,0.5,W-1,W-1);
+    }
+    function toggle(){
+      build();
+      box.classList.toggle('hide');
+      var b=document.getElementById('ocx-b-map');
+      if(b) b.classList.toggle('on', !box.classList.contains('hide'));
+      return !box.classList.contains('hide');
+    }
+    return { build:build, draw:draw, toggle:toggle, jump:jump };
+  })();
+  OCX.minimap = minimap;
+
+  /* ====================================================== NIGHT LIGHTING */
+  var nightLights = (function(){
+    var pool=[], made=false;
+    function make(){
+      if(made) return; made=true;
+      try{
+        for(var i=0;i<4;i++){
+          var L=new THREE.PointLight(0xffd9a0, 0, 15, 2);
+          L.visible=false; scene.add(L); pool.push(L);
+        }
+      }catch(e){ LOG('lights make'); }
+    }
+    var lampCells=[], lastLamp=0;
+    function frame(night){
+      if(!made) return;
+      if(QL<1 || night<0.14){
+        for(var i=0;i<pool.length;i++) pool[i].visible=false;
+        return;
+      }
+      var f=focus();
+      // two headlight pools on the closest vehicles
+      var cand=[];
+      for(var v=0; v<vehicles.length; v++){
+        var vv=vehicles[v];
+        var d=Math.hypot(vv.x-f.x, vv.z-f.z);
+        if(d<75) cand.push({d:d,x:vv.x,z:vv.z});
+      }
+      cand.sort(function(a,b){return a.d-b.d;});
+      for(var k=0;k<2;k++){
+        var L=pool[k], c=cand[k];
+        if(c){ L.position.set(c.x,1.5,c.z); L.color.setHex(0xfff0cc); L.intensity=1.05*night; L.visible=true; }
+        else L.visible=false;
+      }
+      // two street pools on nearby road tiles
+      var t=nowMs();
+      if(t-lastLamp>1500){
+        lastLamp=t; lampCells=[];
+        var gx0=Math.floor(f.x/T), gz0=Math.floor(f.z/T);
+        for(var r=1;r<=6 && lampCells.length<2;r++){
+          for(var a=0;a<8 && lampCells.length<2;a++){
+            var ang=a/8*6.2832;
+            var gx=gx0+Math.round(Math.cos(ang)*r), gz=gz0+Math.round(Math.sin(ang)*r);
+            var tt=0; try{ tt=tPeek(gx,gz); }catch(e){}
+            if(tt===1) lampCells.push({x:(gx+0.5)*T, z:(gz+0.5)*T});
+          }
+        }
+      }
+      for(var m=0;m<2;m++){
+        var L2=pool[2+m], lc=lampCells[m];
+        if(lc){ L2.position.set(lc.x, 5.2, lc.z); L2.color.setHex(0xffc860); L2.intensity=0.85*night; L2.visible=true; }
+        else L2.visible=false;
+      }
+    }
+    return { make:make, frame:frame };
+  })();
+  OCX.nightLights = nightLights;
+
+  /* ============================================================ CITY GLOW */
+  var glow = (function(){
+    var sprites=[], tex=null, made=false, lastAssign=0;
+    function makeTex(){
+      var c=document.createElement('canvas'); c.width=c.height=64;
+      var g=c.getContext('2d');
+      var rg=g.createRadialGradient(32,32,0,32,32,32);
+      rg.addColorStop(0,'rgba(255,214,140,0.95)');
+      rg.addColorStop(0.35,'rgba(255,196,110,0.42)');
+      rg.addColorStop(1,'rgba(255,180,90,0)');
+      g.fillStyle=rg; g.fillRect(0,0,64,64);
+      try{ return new THREE.CanvasTexture(c); }catch(e){ return null; }
+    }
+    function make(){
+      if(made) return; made=true;
+      try{
+        tex=makeTex(); if(!tex) return;
+        for(var i=0;i<16;i++){
+          var m=new THREE.SpriteMaterial({map:tex, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending, color:0xffc46b});
+          var s=new THREE.Sprite(m);
+          s.scale.set(9,9,1); s.visible=false;
+          scene.add(s); sprites.push(s);
+        }
+      }catch(e){ LOG('glow make'); }
+    }
+    function frame(night){
+      if(!made) return;
+      if(QL<1 || night<0.2){
+        for(var i=0;i<sprites.length;i++){ sprites[i].visible=false; }
+        return;
+      }
+      var t=nowMs();
+      if(t-lastAssign>900){
+        lastAssign=t;
+        var f=focus(), found=[];
+        for(var ci=0; ci<chunkArr.length && found.length<48; ci++){
+          var ch=chunkArr[ci]; if(!ch||!ch.cells) continue;
+          for(var j=0;j<ch.cells.length && found.length<48;j++){
+            var c=ch.cells[j];
+            if(!c||!c.b) continue;
+            var d=Math.hypot((c.gx+0.5)*T-f.x,(c.gz+0.5)*T-f.z);
+            if(d<110) found.push({d:d,c:c});
+          }
+        }
+        found.sort(function(a,b){return a.d-b.d;});
+        for(var s=0;s<sprites.length;s++){
+          var it=found[s];
+          if(it){
+            var kind=it.c.b.kind||'';
+            var hh=(kind==='tower'||kind==='office')?15:(kind==='apartment'||kind==='hospital'||kind==='mall')?9:6;
+            sprites[s].position.set((it.c.gx+0.5)*T, hh, (it.c.gz+0.5)*T);
+            sprites[s].visible=true;
+            sprites[s].material.opacity=0.30*night*(1-clampO(it.d/110,0,1)*0.75);
+          } else sprites[s].visible=false;
+        }
+      } else {
+        for(var q=0;q<sprites.length;q++) if(sprites[q].visible) sprites[q].material.opacity=0.30*night;
+      }
+    }
+    return { make:make, frame:frame };
+  })();
+  OCX.glow = glow;
+
+  /* =========================================================== RUSH HOUR */
+  var rush = {
+    factor: function(){
+      var h=tod*24;
+      var am=Math.exp(-Math.pow((h-8.5)/1.35,2));
+      var pm=Math.exp(-Math.pow((h-18.4)/1.55,2));
+      var day=(h>6.5&&h<21.5)?1:0.22;
+      return clampO(0.55+0.42*day+0.5*am+0.45*pm, 0.45, 1.65);
+    },
+    label: function(){
+      var h=tod*24;
+      if(h>=7&&h<10.5) return 'Morning rush';
+      if(h>=17&&h<20.5) return 'Evening rush';
+      if(h>=10.5&&h<17) return 'Daytime';
+      if(h>=20.5&&h<23.5) return 'Evening';
+      return 'Quiet hours';
+    },
+    clock: function(){
+      var h=tod*24, hh=Math.floor(h), mm=Math.floor((h-hh)*60);
+      var ap=hh<12?'AM':'PM', h12=hh%12; if(h12===0) h12=12;
+      return h12+':'+(mm<10?'0':'')+mm+' '+ap;
+    }
+  };
+  OCX.rush = rush;
+
+  /* ======================================================== DATA OVERLAY */
+  var overlay = (function(){
+    var cv=null, c2=null, mode=null, last=0, sweep=0;
+    var MODES=['traffic','pollution','happiness','power'];
+    var NAMES={traffic:'Traffic',pollution:'Pollution',happiness:'Happiness',power:'Power'};
+
+    function ensure(){
+      if(cv) return;
+      cv=mkEl('canvas',null,'ocx-heat');
+      document.body.appendChild(cv);
+      c2=cv.getContext('2d');
+      resize();
+      addEventListener('resize', resize, {passive:true});
+    }
+    function resize(){
+      if(!cv) return;
+      cv.width=Math.max(2,Math.floor(innerWidth*0.75));
+      cv.height=Math.max(2,Math.floor(innerHeight*0.75));
+      cv.style.width='100%'; cv.style.height='100%';
+    }
+    function project(x,y,z){
+      try{
+        var v=new THREE.Vector3(x,y,z).project(cam);
+        if(v.z>1||v.z<-1) return null;
+        return {x:(v.x*0.5+0.5)*cv.width, y:(-v.y*0.5+0.5)*cv.height};
+      }catch(e){ return null; }
+    }
+    function blob(p, r, col, a){
+      try{
+        var g=c2.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
+        g.addColorStop(0, 'rgba('+col+','+a+')');
+        g.addColorStop(1, 'rgba('+col+',0)');
+        c2.fillStyle=g;
+        c2.beginPath(); c2.arc(p.x,p.y,r,0,6.2832); c2.fill();
+      }catch(e){}
+    }
+    function points(){
+      var out=[];
+      if(!mode) return out;
+      var f=focus();
+      if(mode==='traffic'){
+        for(var i=0;i<vehicles.length;i++){
+          var v=vehicles[i];
+          var d=Math.hypot(v.x-f.x,v.z-f.z);
+          if(d>140) continue;
+          var hot=v.speed<0.35?1:0.35;
+          out.push({x:v.x,y:1,z:v.z,r:26,hot:hot});
+        }
+      } else {
+        for(var ci=0;ci<chunkArr.length;ci++){
+          var ch=chunkArr[ci]; if(!ch||!ch.cells) continue;
+          for(var j=0;j<ch.cells.length;j++){
+            var c=ch.cells[j];
+            if(!c||!c.b) continue;
+            var dd=Math.hypot((c.gx+0.5)*T-f.x,(c.gz+0.5)*T-f.z);
+            if(dd>150) continue;
+            var k=c.b.kind||'';
+            var hot2=0.25;
+            if(mode==='pollution'){
+              if(k==='factory'||k==='cement'||k==='waste'||k==='godown'||k==='turbine') hot2=1;
+              else if(k==='park'||k==='playground'||k==='farm') hot2=0;
+              else hot2=0.22;
+            } else if(mode==='happiness'){
+              if(k==='park'||k==='playground'||k==='stadium'||k==='temple'||k==='mosque'||k==='church'||k==='museum'||k==='library') hot2=1;
+              else if(k==='factory'||k==='waste'||k==='cement') hot2=0.05;
+              else hot2=0.45;
+            } else if(mode==='power'){
+              if(k==='power'||k==='turbine') hot2=1;
+              else hot2=clampO(0.15+(c.b.pop||0)/240, 0, 0.9);
+            }
+            out.push({x:(c.gx+0.5)*T, y:3, z:(c.gz+0.5)*T, r:22, hot:hot2});
+          }
+        }
+      }
+      return out;
+    }
+    function draw(){
+      if(!mode||!cv) return;
+      var t=nowMs();
+      if(t-last<220) return;
+      last=t;
+      try{
+        c2.clearRect(0,0,cv.width,cv.height);
+        var pts=points();
+        for(var i=0;i<pts.length;i++){
+          var p=pts[i], pr=project(p.x,p.y,p.z);
+          if(!pr) continue;
+          var h=clampO(p.hot,0,1);
+          var col = h<0.5
+            ? Math.round(60+195*(h*2))+','+Math.round(200-40*h)+',90'
+            : Math.round(255)+','+Math.round(200-170*(h-0.5)*2)+','+Math.round(90-60*(h-0.5)*2);
+          blob(pr, p.r*(0.7+h*0.9), col, 0.10+0.22*h);
+        }
+        // scan sweep
+        sweep=(sweep+0.012)%1;
+        var sy=sweep*cv.height;
+        var lg=c2.createLinearGradient(0,sy-60,0,sy+60);
+        lg.addColorStop(0,'rgba(120,255,220,0)');
+        lg.addColorStop(0.5,'rgba(120,255,220,0.16)');
+        lg.addColorStop(1,'rgba(120,255,220,0)');
+        c2.fillStyle=lg; c2.fillRect(0,sy-60,cv.width,120);
+        c2.strokeStyle='rgba(120,255,220,0.35)'; c2.lineWidth=1;
+        c2.beginPath(); c2.moveTo(0,sy); c2.lineTo(cv.width,sy); c2.stroke();
+      }catch(e){}
+    }
+    function set(m){
+      ensure();
+      mode = (m && m!=='off') ? m : null;
+      cv.classList.toggle('on', !!mode);
+      var b=document.getElementById('ocx-b-heat');
+      if(b) b.classList.toggle('on', !!mode);
+      if(mode){
+        try{ ach.mark('__overlayUsed'); }catch(e){}
+        ocxToast(NAMES[mode]+' overlay on — tap again to cycle');
+      }
+      return true;
+    }
+    function toggle(m){
+      ensure();
+      if(m===undefined||m===null){
+        var i=MODES.indexOf(mode);
+        mode = MODES[(i+1)%(MODES.length+1)] || null;
+        return set(mode);
+      }
+      return set(m);
+    }
+    function current(){ return mode; }
+    return { toggle:toggle, set:set, draw:draw, current:current, resize:resize };
+  })();
+  OCX.overlay = overlay;
+
+  /* ============================================================ POWER GRID */
+  var grid = (function(){
+    var supply=0, demand=0, plants=0, load=0, over=false, lastToast=0, lastScan=0;
+    function scan(){
+      var t=nowMs();
+      if(t-lastScan<1200) return {supply:Math.round(supply),demand:Math.round(demand),plants:plants,load:load,over:over};
+      lastScan=t;
+      supply=0; demand=0; plants=0;
+      // only count what the player actually built, so a fresh map is never "overloaded"
+      try{
+        edits.forEach(function(e){
+          if(!e||!e.kind) return;
+          if(e.kind==='power'){ supply+=150; plants++; }
+          else if(e.kind==='turbine'){ supply+=55; plants++; }
+          else demand+=14;
+        });
+      }catch(err){}
+      if(supply<=0) load = demand>0 ? 1.4 : 0.0;
+      else load = demand/Math.max(1,supply);
+      var wasOver=over;
+      over = plants>0 && load>1.12 && demand>180;
+      if(over && !wasOver && nowMs()-lastToast>40000){
+        lastToast=nowMs();
+        ocxToast('⚡ Grid overload — build a Power Substation');
+      }
+      return {supply:Math.round(supply),demand:Math.round(demand),plants:plants,load:load,over:over};
+    }
+    function frame(){
+      var s=scan();
+      try{
+        var base=0.92;
+        var want = s.over ? base*0.62 : base;
+        if(Math.abs(renderer.toneMappingExposure-want)>0.005){
+          renderer.toneMappingExposure = renderer.toneMappingExposure + (want-renderer.toneMappingExposure)*0.25;
+        }
+      }catch(e){}
+      return s;
+    }
+    function status(){ return {supply:Math.round(supply),demand:Math.round(demand),plants:plants,load:+load.toFixed(2),over:over}; }
+    return { frame:frame, status:status, scan:scan };
+  })();
+  OCX.grid = grid;
+
+  /* ======================================================== COLOUR GRADE */
+  var grades = (function(){
+    var KEY='ocx_grade_v1';
+    var LIST=[
+      {n:'Natural',  f:'none'},
+      {n:'Heritage', f:'saturate(.94) sepia(.10) contrast(1.03) brightness(1.01)'},
+      {n:'Cyber',    f:'saturate(1.32) hue-rotate(-9deg) contrast(1.07) brightness(.98)'}
+    ];
+    var i = ST.get(KEY,0); if(typeof i!=='number'||i<0||i>=LIST.length) i=0;
+    function apply(){
+      try{ renderer.domElement.style.filter = LIST[i].f; }catch(e){}
+      var b=document.getElementById('ocx-b-look');
+      if(b) b.title='Look: '+LIST[i].n;
+    }
+    function cycle(){
+      i=(i+1)%LIST.length; ST.set(KEY,i); apply();
+      ocxToast('Look: '+LIST[i].n);
+      return LIST[i].n;
+    }
+    function current(){ return LIST[i].n; }
+    return { cycle:cycle, apply:apply, current:current };
+  })();
+  OCX.grades = grades;
+
+  /* =============================================================== DRONES */
+  var drones = (function(){
+    var list=[], made=false, lastRoute=0;
+    function make(){
+      if(made) return; made=true;
+      try{
+        var body=new THREE.BoxGeometry(1.1,.22,1.1);
+        var mat=new THREE.MeshBasicMaterial({color:0x2b3440});
+        var arm=new THREE.BoxGeometry(1.5,.06,.10);
+        for(var i=0;i<6;i++){
+          var g=new THREE.Group();
+          var b=new THREE.Mesh(body,mat); g.add(b);
+          var a1=new THREE.Mesh(arm,mat); a1.rotation.y=Math.PI/4; g.add(a1);
+          var a2=new THREE.Mesh(arm,mat); a2.rotation.y=-Math.PI/4; g.add(a2);
+          var lamp=new THREE.Mesh(new THREE.SphereGeometry(.16,6,6), new THREE.MeshBasicMaterial({color:0xff4444}));
+          lamp.position.set(0,-.16,0); g.add(lamp);
+          g.visible=false;
+          scene.add(g);
+          list.push({g:g, lamp:lamp, ax:0,az:0,bx:0,bz:0, t:Math.random(), sp:0.06+Math.random()*0.05, y:20+Math.random()*10, ph:Math.random()*6.28});
+        }
+      }catch(e){ LOG('drones make'); }
+    }
+    function route(d){
+      var f=focus(), a=Math.random()*6.2832, r=35+Math.random()*55;
+      d.ax=f.x+Math.cos(a)*r; d.az=f.z+Math.sin(a)*r;
+      var b=Math.random()*6.2832, r2=35+Math.random()*55;
+      d.bx=f.x+Math.cos(b)*r2; d.bz=f.z+Math.sin(b)*r2;
+      d.t=0;
+    }
+    function frame(night){
+      if(!made) return;
+      if(QL<1){
+        for(var q=0;q<list.length;q++) list[q].g.visible=false;
+        return;
+      }
+      var t=nowMs();
+      if(t-lastRoute>18000){ lastRoute=t; for(var r=0;r<list.length;r++) route(list[r]); }
+      for(var i=0;i<list.length;i++){
+        var d=list[i];
+        d.t+=d.sp*0.016;
+        if(d.t>1){ d.t=0; var tmp={ax:d.bx,az:d.bz,bx:d.ax,bz:d.az}; d.ax=tmp.ax; d.az=tmp.az; d.bx=tmp.bx; d.bz=tmp.bz; }
+        var x=d.ax+(d.bx-d.ax)*d.t, z=d.az+(d.bz-d.az)*d.t;
+        var y=d.y+Math.sin(t*0.0011+d.ph)*1.6;
+        d.g.position.set(x,y,z);
+        d.g.rotation.y += 0.02;
+        d.g.visible=true;
+        try{
+          var blink=(Math.sin(t*0.008+d.ph)>0.4);
+          d.lamp.material.color.setHex(blink?0xff3b30:0x2a0a08);
+          if(night>0.4){ d.lamp.scale.setScalar(blink?2.2:1); } else { d.lamp.scale.setScalar(1); }
+        }catch(e){}
+      }
+    }
+    function count(){ var n=0; for(var i=0;i<list.length;i++) if(list[i].g.visible) n++; return n; }
+    return { make:make, frame:frame, count:count };
+  })();
+  OCX.drones = drones;
+
+  /* ============================================================== CHIPS */
+  var chips = (function(){
+    var box=null, last=0;
+    function build(){
+      if(box) return;
+      box=mkEl('div','ocx-chips');
+      box.innerHTML='<div class="ocx-chip" id="ocx-c-clock">--:--</div>'+
+                    '<div class="ocx-chip" id="ocx-c-grid">Grid</div>'+
+                    '<div class="ocx-chip" id="ocx-c-ach">0 / 20</div>';
+      document.body.appendChild(box);
+    }
+    function frame(now){
+      if(!box) return;
+      if(now-last<800) return;
+      last=now;
+      try{
+        var cl=document.getElementById('ocx-c-clock');
+        if(cl) cl.textContent=rush.clock()+' · '+rush.label();
+        var g=document.getElementById('ocx-c-grid');
+        if(g){
+          var s=grid.status();
+          g.textContent = s.plants? ('Power '+Math.round(s.load*100)+'%') : 'No power plant';
+          g.className='ocx-chip'+(s.over?' warn':(s.plants?' good':''));
+        }
+        var a=document.getElementById('ocx-c-ach');
+        if(a){ a.textContent='★ '+ach.count()+' / '+ach.list().length; }
+      }catch(e){}
+    }
+    return { build:build, frame:frame };
+  })();
+  OCX.chips = chips;
+
+  /* ================================================================ DOCK */
+  function dockBtn(id, glyph, title, fn){
+    var b=mkEl('button','ocx-btn',id);
+    b.type='button'; b.textContent=glyph; b.title=title;
+    b.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); try{ fn(); }catch(e){ LOG('btn '+id+': '+e.message); } });
+    return b;
+  }
+  function buildDock(){
+    var d=mkEl('div','ocx-dock','ocx-dock');
+    var rest=mkEl('div','ocx-rest');
+    rest.appendChild(dockBtn('ocx-b-audio','♪','Sound on / off', function(){ audio.toggle(); }));
+    rest.appendChild(dockBtn('ocx-b-undo','↶','Undo (Ctrl+Z)', function(){ if(!undo.undo()) ocxToast('Nothing to undo'); }));
+    rest.appendChild(dockBtn('ocx-b-redo','↷','Redo (Ctrl+Shift+Z)', function(){ if(!undo.redo()) ocxToast('Nothing to redo'); }));
+    rest.appendChild(dockBtn('ocx-b-map','▣','Mini-map on / off', function(){ minimap.toggle(); }));
+    rest.appendChild(dockBtn('ocx-b-heat','◈','City data overlay', function(){ overlay.toggle(); }));
+    rest.appendChild(dockBtn('ocx-b-look','✦','Colour look', function(){ grades.cycle(); }));
+    rest.appendChild(dockBtn('ocx-b-shot','◉','Clean screenshot view', function(){ screenshot(); }));
+    var toggle=dockBtn('ocx-b-more','☰','More city tools', function(){
+      var open=d.classList.toggle('open');
+      toggle.classList.toggle('on', open);
+    });
+    d.appendChild(toggle);
+    d.appendChild(rest);
+    document.body.appendChild(d);
+    try{ if(innerWidth>=760){ d.classList.add('open'); toggle.classList.add('on'); } }catch(e){}
+  }
+
+  /* ========================================================== SCREENSHOT */
+  function screenshot(){
+    var on=document.body.classList.toggle('ocx-shot');
+    ocxToast(on?'Clean view — tap ◉ again to bring the UI back':'UI back');
+    return on;
+  }
+  OCX.screenshot = screenshot;
+
+  /* ===================================================== ACHIEVEMENTS UI */
+  function buildAchModal(){
+    try{
+      var m=document.createElement('div');
+      m.className='modal-backdrop'; m.id='ocx-ach-modal';
+      m.innerHTML='<div class="modal-box"><div class="modal-head"><h3>Achievements</h3>'+
+        '<button class="ui-btn" onclick="closeModal(\'ocx-ach-modal\')">Close</button></div>'+
+        '<div class="modal-body"><div id="ocx-ach-pane"></div></div></div>';
+      document.body.appendChild(m);
+    }catch(e){ LOG('ach modal'); }
+  }
+  function openAch(){
+    try{
+      buildAchModal();
+      ach.render();
+      if(exists(openModal)) openModal('ocx-ach-modal');
+      else document.getElementById('ocx-ach-modal').classList.add('open');
+    }catch(e){ LOG('openAch'); }
+  }
+
+  /* --------------------------------------------------- menu integration */
+  function menuRow(id, colour, svg, label, fn){
+    try{
+      var menu=document.getElementById('three-dots-menu');
+      if(!menu || document.getElementById(id)) return;
+      var btn=document.createElement('button');
+      btn.className='dd-item'; btn.id=id; btn.type='button';
+      btn.innerHTML='<span class="dd-item-left">'+
+        '<svg viewBox="0 0 24 24" fill="none" stroke="'+colour+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+svg+'</svg>'+
+        '<span>'+label+'</span></span>';
+      var ref=document.getElementById('menu-dash')||document.getElementById('menu-help');
+      if(ref && ref.parentNode) ref.parentNode.insertBefore(btn, ref.nextSibling);
+      else menu.appendChild(btn);
+      btn.onclick=function(){ try{ if(exists(closeMenu)) closeMenu(); }catch(e){} try{ fn(); }catch(e){ LOG(id+': '+e.message); } };
+    }catch(e){ LOG('menu '+id); }
+  }
+  function addMenuItems(){
+    menuRow('menu-ach','#b45309',
+      '<path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+      'Achievements', openAch);
+    menuRow('menu-sound','#0f766e',
+      '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
+      'City sound', function(){ audio.toggle(); ocxToast(audio.isOn()?'Sound on':'Sound off'); });
+    menuRow('menu-heat','#0e7490',
+      '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3"/>',
+      'City data overlay', function(){ overlay.toggle(); });
+    menuRow('menu-map','#334155',
+      '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/>',
+      'Mini-map', function(){ minimap.toggle(); });
+    menuRow('menu-look','#7c3aed',
+      '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/>',
+      'Colour look', function(){ grades.cycle(); });
+    menuRow('menu-shot','#475569',
+      '<rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="4"/><path d="M8 6l1.5-2h5L16 6"/>',
+      'Clean screenshot view', function(){ screenshot(); });
+  }
+
+  /* ====================================================== HOOKS & LOOP */
+  // undo: capture the state before touch() overwrites the edit record
+  try{
+    var _touch = touch;
+    touch = function(c){
+      try{ undo.record(c); }catch(e){}
+      return _touch(c);
+    };
+  }catch(e){ LOG('touch hook'); }
+
+  // cash bookkeeping so undo restores the right balance
+  try{
+    var _spend = spend;
+    var _lastPlace=0;
+    spend = function(n){
+      var before=cash, ok=_spend(n);
+      if(ok){
+        try{ undo.noteSpend(before); }catch(e){}
+        var t=nowMs();
+        if(t-_lastPlace>140){ _lastPlace=t; try{ audio.sfx.place(); }catch(e){} }
+      }
+      return ok;
+    };
+  }catch(e){ LOG('spend hook'); }
+
+  // sound cues from existing messages
+  try{
+    var _toast = toast;
+    toast = function(m){
+      try{
+        var s=String(m||'');
+        if(/not enough/i.test(s)) audio.sfx.error();
+        else if(/mission complete|unlocked/i.test(s)) audio.sfx.chime();
+      }catch(e){}
+      return _toast(m);
+    };
+  }catch(e){ LOG('toast hook'); }
+
+  // keyboard: undo / redo / overlay / screenshot
+  try{
+    addEventListener('keydown', function(ev){
+      var k=ev.key;
+      if((ev.ctrlKey||ev.metaKey) && (k==='z'||k==='Z')){
+        ev.preventDefault();
+        if(ev.shiftKey) undo.redo(); else undo.undo();
+      } else if((ev.ctrlKey||ev.metaKey) && (k==='y'||k==='Y')){
+        ev.preventDefault(); undo.redo();
+      } else if(k==='h'||k==='H'){
+        if(document.activeElement && /input|textarea/i.test(document.activeElement.tagName)) return;
+        overlay.toggle();
+      }
+    }, false);
+  }catch(e){ LOG('keys'); }
+
+  // main per-frame tick, driven from inside frameBody
+  var _lastNow=-1, _errCount=0;
+  function frame(now){
+    if(now===_lastNow) return;   // the loop can be scheduled twice; run once
+    _lastNow=now;
+    try{
+      var dt=1/60;
+      var night=clampO(1-(typeof dayFactor==='number'?dayFactor:1),0,1);
+      var rf=rush.factor();
+
+      undo.tick();
+      audio.frame(dt, night, rf);
+      nightLights.frame(night);
+      glow.frame(night);
+      drones.frame(night);
+      overlay.draw();
+      grid.frame();
+      minimap.draw();
+      chips.frame(now);
+      ach.check();
+    }catch(e){
+      if(_errCount<3){ _errCount++; LOG('frame: '+(e&&e.message)); }
+    }
+  }
+  OCX.frame = frame;
+
+  // wrap the game's frame body (a function declaration, so reassignment is safe)
+  try{
+    var _frameBody = frameBody;
+    frameBody = function(now){
+      _frameBody(now);
+      try{ OCX.frame(now); }catch(e){}
+    };
+  }catch(e){ LOG('frameBody hook'); }
+
+  /* ---------------------------------------------------------------- boot */
+  function boot(){
+    try{ buildDock(); }catch(e){ LOG('dock'); }
+    try{ minimap.build(); }catch(e){ LOG('minimap'); }
+    try{ chips.build(); }catch(e){ LOG('chips'); }
+    try{ nightLights.make(); }catch(e){ LOG('lights'); }
+    try{ glow.make(); }catch(e){ LOG('glow'); }
+    try{ drones.make(); }catch(e){ LOG('drones'); }
+    try{ grades.apply(); }catch(e){ LOG('grades'); }
+    try{ addMenuItems(); }catch(e){ LOG('menu'); }
+    try{ undo.sync(); }catch(e){}
+    // first-run hint for the new layer
+    try{
+      if(!ST.get('ocx_seen_v1',0)){
+        ST.set('ocx_seen_v1',1);
+        setTimeout(function(){
+          ocxToast('New: sound, undo, mini-map, data overlays — buttons on the left');
+        }, 3200);
+      }
+    }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  OCX.version='1.0';
+  try{ console.log('OwnCity: extra systems ready'); }catch(e){}
+})();
+} catch(e) {
+  try { console.warn('OCX module failed to load:', e); } catch(_){}
+}
+
 })();
 </script>
 <script id="settings-panel-js">
