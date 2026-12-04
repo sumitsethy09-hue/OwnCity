@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>OwnCity v13 — Overbridges with ramps</title>
+<title>OwnCity v14 — Road + Footpath only, 5-tile wide road</title>
 <style>
   :root {
     --bar-ivory: rgba(245, 242, 235, 0.94);
@@ -1042,7 +1042,7 @@ const icon=k=>{const ic=IC[k]||IC.inspect;return `<svg viewBox="0 0 24 24" fill=
 const CATS=[['City','c'],['All',null],['Roads & River','r'],['Housing','h'],['Offices','o'],['Industry & Farm','i'],['Services','s'],['Transport','t'],['Civic & Leisure','l'],['Utilities','u'],['Parks','p']];
 const TOOLS=[
  {id:'wall',n:'Boundary',cost:40,k:'c'},{id:'gate',n:'Entry Gate',cost:600,k:'c'},
- {id:'inspect',n:'Inspect',cost:0,k:'r',c:1},{id:'road',n:'Road (1 lane)',cost:50,k:'r'},{id:'road2',n:'Double Road',cost:90,k:'r'},{id:'road3',n:'Triple Road',cost:130,k:'r'},{id:'nh',n:'NH Highway',cost:260,k:'r'},{id:'overbridge',n:'Overbridge',cost:2400,k:'r'},{id:'oneway',n:'One-Way Road',cost:60,k:'r'},{id:'highway',n:'Highway',cost:220,k:'r'},{id:'path',n:'Footpath',cost:25,k:'r'},{id:'river',n:'River Canal',cost:120,k:'r'},{id:'clear',n:'Bulldoze',cost:0,k:'r',c:1},{id:'signal',n:'Traffic Signal',cost:180,k:'r'},{id:'cutter',n:'Rock Cutter',cost:250,k:'r'},{id:'rotate',n:'Rotate',cost:0,k:'r',c:1},
+ {id:'inspect',n:'Inspect',cost:0,k:'r',c:1},{id:'road',n:'Road (1 lane)',cost:50,k:'r'},{id:'overbridge',n:'Overbridge',cost:2400,k:'r'},{id:'path',n:'Footpath',cost:25,k:'r'},{id:'river',n:'River Canal',cost:120,k:'r'},{id:'clear',n:'Bulldoze',cost:0,k:'r',c:1},{id:'signal',n:'Traffic Signal',cost:180,k:'r'},{id:'cutter',n:'Rock Cutter',cost:250,k:'r'},{id:'rotate',n:'Rotate',cost:0,k:'r',c:1},
  {id:'house',n:'House',cost:800,k:'h'},{id:'villa',n:'Villa',cost:1800,k:'h'},{id:'apartment',n:'Apartment',cost:3200,k:'h'},
  {id:'office',n:'Office',cost:4500,k:'o'},{id:'tower',n:'Clock Tower',cost:6000,k:'o'},{id:'dome',n:'Dome Hall',cost:5000,k:'o'},
  {id:'factory',n:'Factory',cost:3500,k:'i'},{id:'godown',n:'Sand & Cement Godown',cost:4200,k:'i'},{id:'cement',n:'Cement Factory',cost:9500,k:'i'},{id:'tractorshow',n:'Tractor Showroom',cost:6800,k:'t'},{id:'turbine',n:'Wind Turbine',cost:2800,k:'i'},{id:'farm',n:'Farmland',cost:150,k:'i'},{id:'barn',n:'Red Barn',cost:900,k:'i'},{id:'silo',n:'Grain Silo',cost:700,k:'i'},
@@ -4908,8 +4908,24 @@ function applyOne(id,gx,gz){
  }
  if(id==='tree'){if(c.b||(c.t!==0&&c.t!==4)){toast('Cannot plant here');return false}if(!spend(30))return false;const th=THEMES[themeName(gx,gz)];for(let k=0;k<3;k++)addTreeC(c,Math.random,th);touch(c);return true}
  if(id==='road'){
-  if(c.b){toast('Demolish it first');return false}if(c.t===1||c.t===5)return true;
-  const br=c.t===2;if(!spend(br?400:50))return false;c.t=br?5:1;c.trees=[];touch(c);if(br)toast('Stone arch bridge built');return true;
+  if(c.b){toast('Demolish it first');return false}
+  const ax=(placeRot!==null?(Math.abs(Math.sin(placeRot))>0.5?'x':'z'):((isRoadT(tPeek(gx-1,gz))||isRoadT(tPeek(gx+1,gz)))?'x':((isRoadT(tPeek(gx,gz-1))||isRoadT(tPeek(gx,gz+1)))?'z':'z')));
+  const plan=[];
+  for(let k=-2;k<=2;k++){
+   const qx=ax==='x'?gx:gx+k, qz=ax==='x'?gz+k:gz;
+   const cc2=ensureCell(qx,qz);
+   if(cc2.b)continue;
+   if(cc2.t===1||cc2.t===5||cc2.t===9)continue;
+   plan.push({cell:cc2,water:cc2.t===2});
+  }
+  if(!plan.length){toast('Already road here');return true}
+  const total=plan.reduce((a,p)=>a+(p.water?400:50),0);
+  if(cash<total){toast('Need \u00a4'+total.toLocaleString('en-US')+' for this wide road');return false}
+  cash-=total;updateHud();
+  for(const p of plan){p.cell.t=p.water?5:1;p.cell.trees=[];touch(p.cell);markDirty(p.cell.gx,p.cell.gz)}
+  instDirty=true;
+  toast('Road laid \u2014 5 tiles wide');
+  return true;
  }
  if(id==='path'){
   if(c.b){toast('Demolish it first');return false}if(c.t===8)return true;
