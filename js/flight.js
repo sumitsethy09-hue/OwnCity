@@ -12,81 +12,103 @@
   // ---------------- detailed model ----------------------------------
   function buildHeli() {
     const mb = new MB();
-    const body = 0x2f6fb0, body2 = 0x275f9a, dark = 0x22303f, glass = 0x9fd0e8,
-          metal = 0x8f959c, white = 0xf2f2ec, red = 0xc0342c, gold = 0xd8b24a;
-    // ---- fuselage: cabin, tapered nose, belly fairing
-    mb.add('box', 0, 0.52, -0.05, 1.06, 0.92, 2.05, body);
-    mb.add('taper', 0, 0.52, 1.00, 0.53, 0.58, 0.53, body, { rx: Math.PI / 2, noEdge: true });
-    mb.add('dome', 0, 0.74, 1.50, 0.28, 0.26, 0.30, body, { noEdge: true });
-    mb.add('box', 0, 0.40, 0.30, 0.92, 0.20, 1.60, body2, { noEdge: true });   // belly
-    mb.add('box', 0, 1.44, -0.05, 1.02, 0.06, 1.95, body2, { noEdge: true });  // roof cap
-    // ---- glazing: chin bubble, windscreen, door windows
-    mb.add('box', 0, 0.86, 1.16, 0.80, 0.50, 0.05, glass, { glass: true, rx: -0.24 });
-    mb.add('box', 0, 0.56, 1.52, 0.52, 0.22, 0.04, glass, { glass: true, rx: 0.55 });
+    const body = 0x2f6fb0, body2 = 0x24588c, dark = 0x1e2731, glass = 0x9fd0e8,
+          metal = 0x9aa0a7, white = 0xf4f4ee, red = 0xc0342c, gold = 0xd8b24a, grn = 0x2fbf6a;
+    // back(): tube placed at zFront that grows toward the TAIL (-z)
+    const back = (n, x, y, z0, len, sx, sy, sz, col, o) =>
+      mb.add(n, x, y, z0, sx, sy, sz, col, Object.assign({ rx: -Math.PI / 2, noEdge: true }, o || {}));
+    // fwd(): grows toward the NOSE (+z)
+    const fwd = (n, x, y, z0, len, sx, sy, sz, col, o) =>
+      mb.add(n, x, y, z0, sx, sy, sz, col, Object.assign({ rx: Math.PI / 2, noEdge: true }, o || {}));
+
+    // ---- cabin shell -------------------------------------------------
+    mb.add('box', 0, 0.50, -0.05, 1.06, 0.94, 2.05, body);
+    mb.add('box', 0, 0.36, 0.10, 0.94, 0.18, 1.75, body2, { noEdge: true });   // belly
+    mb.add('box', 0, 1.44, -0.10, 1.00, 0.06, 1.90, body2, { noEdge: true });  // roof cap
+    // nose + chin
+    fwd('taper', 0, 0.50, 0.97, 0.56, 0.53, 0.53, 0.53, body);
+    mb.add('dome', 0, 0.72, 1.44, 0.28, 0.24, 0.28, body, { noEdge: true });
+    mb.add('box', 0, 0.40, 1.34, 0.62, 0.18, 0.24, body2, { noEdge: true });
+    // glazing
+    mb.add('box', 0, 0.86, 1.14, 0.80, 0.50, 0.05, glass, { glass: true, rx: -0.26 });
+    mb.add('box', 0, 0.54, 1.50, 0.50, 0.20, 0.04, glass, { glass: true, rx: 0.6 });
     for (const s of [-1, 1]) {
-      mb.add('box', s * 0.43, 0.92, 0.52, 0.04, 0.40, 0.92, glass, { glass: true });
-      mb.add('box', s * 0.43, 0.92, -0.42, 0.04, 0.36, 0.62, glass, { glass: true });
-      mb.add('box', s * 0.545, 0.60, -0.15, 0.02, 0.70, 0.03, dark, { noEdge: true });
-      mb.add('box', s * 0.555, 0.86, -0.05, 0.03, 0.05, 0.13, metal, { noEdge: true });
-      mb.add('box', s * 0.545, 0.44, 0.42, 0.02, 0.03, 0.30, gold, { noEdge: true }); // stripe
-      // skid legs + skids
-      mb.add('cyl', s * 0.62, 0.06, 0.40, 0.052, 2.10, 0.052, metal, { rx: Math.PI / 2, noEdge: true });
-      mb.add('cyl', s * 0.62, 0.06, -0.62, 0.05, 0.30, 0.05, metal, { rx: Math.PI / 2, noEdge: true });
-      for (const z of [0.90, -0.40]) mb.add('box', s * 0.44, 0.10, z, 0.28, 0.42, 0.07, metal, { noEdge: true, rz: s * 0.16 });
-      mb.add('box', s * 0.62, 0.06, 0.10, 0.09, 0.04, 0.26, 0x2a2f36, { noEdge: true }); // skid step
+      mb.add('box', s * 0.44, 0.92, 0.50, 0.04, 0.40, 0.90, glass, { glass: true });
+      mb.add('box', s * 0.44, 0.92, -0.45, 0.04, 0.34, 0.60, glass, { glass: true });
+      mb.add('box', s * 0.545, 0.58, -0.10, 0.02, 0.74, 0.03, dark, { noEdge: true });   // door seam
+      mb.add('box', s * 0.555, 0.86, 0.02, 0.03, 0.05, 0.12, metal, { noEdge: true });   // handle
+      mb.add('box', s * 0.545, 0.42, 0.55, 0.02, 0.03, 0.34, gold, { noEdge: true });    // stripe
+      mb.add('box', s * 0.50, 0.30, 0.30, 0.10, 0.06, 0.30, metal, { noEdge: true });    // step
       // nav lights
-      mb.add('box', s * 0.54, 1.06, 0.18, 0.05, 0.08, 0.12, s < 0 ? red : 0x2fbf6a, { noEdge: true });
+      mb.add('box', s * 0.54, 1.06, 0.22, 0.05, 0.08, 0.12, s < 0 ? red : grn, { noEdge: true });
     }
-    // ---- engine deck, intakes, exhausts, transmission
-    mb.add('box', 0, 1.50, -0.10, 0.64, 0.26, 1.10, body, { noEdge: true });
-    mb.add('box', 0, 1.76, -0.15, 0.42, 0.10, 0.66, dark, { noEdge: true });
-    mb.add('box', 0.24, 1.56, -0.30, 0.12, 0.16, 0.30, 0x1a222c, { noEdge: true });   // intake
-    mb.add('box', -0.24, 1.56, -0.30, 0.12, 0.16, 0.30, 0x1a222c, { noEdge: true });
-    mb.add('cyl', 0.20, 1.44, -0.66, 0.085, 0.30, 0.085, metal, { rx: Math.PI / 2, noEdge: true });
-    mb.add('cyl', -0.20, 1.44, -0.66, 0.085, 0.30, 0.085, metal, { rx: Math.PI / 2, noEdge: true });
-    mb.add('cyl', 0, 1.74, -0.02, 0.10, 0.16, 0.10, metal, { noEdge: true });          // mast base
-    // ---- tail boom, fin, stabiliser, tail rotor guard
-    mb.add('taper', 0, 0.84, -1.02, 0.21, 1.55, 0.21, body, { rx: Math.PI / 2, noEdge: true });
-    mb.add('box', 0, 0.76, -2.62, 0.10, 0.74, 0.44, body, { noEdge: true });
-    mb.add('box', 0, 0.50, -2.55, 0.64, 0.06, 0.24, body, { noEdge: true });
-    mb.add('box', 0, 1.34, -2.56, 0.06, 0.30, 0.30, body2, { noEdge: true });
-    mb.add('box', 0, 0.16, -2.30, 0.05, 0.30, 0.60, metal, { noEdge: true });          // tail skid
-    mb.add('cyl', 0, 0.86, -1.70, 0.02, 0.24, 0.02, metal, { noEdge: true });          // antenna
-    mb.add('cyl', 0.28, 1.10, 1.10, 0.012, 0.26, 0.012, 0x2a2f36, { noEdge: true });   // pitot
-    // ---- searchlight + landing lamp + beacon
-    mb.add('box', 0, 0.36, 1.28, 0.16, 0.12, 0.10, white, { noEdge: true });
-    mb.add('dome', 0, 0.36, 1.36, 0.075, 0.06, 0.05, 0xfff4d0, { rx: Math.PI / 2, glass: true });
-    mb.add('box', 0, 1.86, -2.36, 0.05, 0.14, 0.09, red, { noEdge: true });
+    // ---- engine deck, intakes, exhausts, gearbox ---------------------
+    mb.add('box', 0, 1.50, -0.10, 0.66, 0.26, 1.15, body, { noEdge: true });
+    mb.add('box', 0, 1.76, -0.18, 0.44, 0.10, 0.70, dark, { noEdge: true });
+    mb.add('box', 0, 1.50, -0.78, 0.50, 0.20, 0.16, body2, { noEdge: true });          // aft fairing
+    for (const s of [-1, 1]) {
+      mb.add('box', s * 0.25, 1.54, -0.34, 0.12, 0.16, 0.32, 0x161d26, { noEdge: true }); // intake
+      mb.add('cyl', s * 0.20, 1.42, -0.86, 0.085, 0.34, 0.085, metal, { rx: Math.PI / 2, noEdge: true }); // exhaust
+      mb.add('cyl', s * 0.20, 1.42, -0.90, 0.10, 0.05, 0.10, 0x2a2f36, { rx: Math.PI / 2, noEdge: true });
+    }
+    mb.add('cyl', 0, 1.74, -0.02, 0.10, 0.18, 0.10, metal, { noEdge: true });          // mast
+    mb.add('box', 0, 1.44, 0.42, 0.30, 0.10, 0.26, metal, { noEdge: true });           // oil cooler
+    // ---- tail boom, fin, stabiliser ----------------------------------
+    back('taper', 0, 0.80, -1.02, 1.58, 0.22, 0.22, 0.22, body);                        // boom
+    mb.add('box', 0, 0.80, -2.02, 0.16, 0.10, 0.30, body2, { noEdge: true });           // boom joint
+    mb.add('box', 0, 0.62, -2.58, 0.10, 0.80, 0.42, body, { noEdge: true });            // fin
+    mb.add('box', 0, 1.36, -2.50, 0.06, 0.26, 0.26, body2, { noEdge: true });           // fin cap
+    mb.add('box', 0, 0.60, -2.28, 0.72, 0.05, 0.20, body, { noEdge: true });            // stabiliser
+    mb.add('box', 0, 0.20, -2.20, 0.05, 0.26, 0.50, metal, { noEdge: true });           // tail skid
+    mb.add('box', 0, 0.60, -2.60, 0.04, 0.10, 0.20, red, { noEdge: true });             // strobe
+    mb.add('cyl', 0, 0.86, -1.70, 0.018, 0.26, 0.018, metal, { noEdge: true });         // antenna
+    mb.add('cyl', 0.28, 1.06, 1.02, 0.012, 0.24, 0.012, dark, { noEdge: true });        // pitot
+    // ---- skids: tubes run from the nose back to the tail -------------
+    for (const s of [-1, 1]) {
+      back('cyl', s * 0.64, 0.05, 1.02, 2.20, 0.05, 0.05, 0.05, metal);
+      mb.add('cyl', s * 0.64, 0.05, -1.18, 0.05, 0.16, 0.05, metal, { rx: Math.PI / 2, noEdge: true });
+      for (const z of [0.80, -0.55]) {
+        mb.add('box', s * 0.44, 0.09, z, 0.30, 0.44, 0.07, metal, { noEdge: true, rz: s * 0.16 });
+        mb.add('box', s * 0.50, 0.09, z, 0.16, 0.05, 0.07, 0x6f757c, { noEdge: true });
+      }
+      mb.add('box', s * 0.64, 0.05, 0.10, 0.10, 0.04, 0.28, 0x2a2f36, { noEdge: true });
+    }
+    // ---- lamps, hook, fuel cap ---------------------------------------
+    mb.add('box', 0, 0.34, 1.20, 0.18, 0.12, 0.12, white, { noEdge: true });
+    mb.add('dome', 0, 0.34, 1.30, 0.08, 0.06, 0.05, 0xfff4d0, { rx: Math.PI / 2, glass: true });
+    mb.add('box', 0, 1.84, -2.32, 0.05, 0.14, 0.09, red, { noEdge: true });
+    mb.add('box', 0, 0.24, 0.10, 0.10, 0.12, 0.16, metal, { noEdge: true });            // cargo hook
+    mb.add('cyl', 0.34, 0.86, -0.70, 0.05, 0.03, 0.05, gold, { noEdge: true });         // fuel cap
 
     const g = mb.build();
 
-    // ---- tail rotor
+    // ---- tail rotor ---------------------------------------------------
     const tr = new T.Group();
-    tr.position.set(0.11, 0.98, -2.62);
+    tr.position.set(0.11, 0.92, -2.58);
     const tmb = new MB();
     tmb.add('cyl', 0, -0.05, 0, 0.05, 0.10, 0.05, dark, { rz: Math.PI / 2, noEdge: true });
-    for (let i = 0; i < 2; i++) tmb.add('box', 0, -0.02, -0.02, 0.03, 0.64, 0.07, dark, { rx: i * Math.PI / 2, noEdge: true });
+    for (let i = 0; i < 2; i++) tmb.add('box', 0, -0.02, -0.02, 0.03, 0.66, 0.07, dark, { rx: i * Math.PI / 2, noEdge: true });
     tr.add(tmb.build());
 
-    // ---- main rotor: hub, grips, four tapered blades
+    // ---- main rotor: hub, swashplate, grips, four tapered blades ------
     const rotor = new T.Group();
-    rotor.position.set(0, 1.90, -0.02);
+    rotor.position.set(0, 1.92, -0.02);
     const rmb = new MB();
-    rmb.add('cyl24', 0, 0, 0, 0.12, 0.14, 0.12, dark, { noEdge: true });
-    rmb.add('cyl24', 0, 0.14, 0, 0.06, 0.06, 0.06, metal, { noEdge: true });
+    rmb.add('cyl24', 0, 0, 0, 0.13, 0.13, 0.13, dark, { noEdge: true });
+    rmb.add('cyl24', 0, 0.13, 0, 0.07, 0.06, 0.07, metal, { noEdge: true });
+    rmb.add('cyl24', 0, 0.02, 0, 0.17, 0.03, 0.17, 0x3a3f45, { noEdge: true });
     for (let i = 0; i < 4; i++) {
-      const a = i * Math.PI / 2;
-      const cx = Math.cos(a), cz = Math.sin(a);
-      rmb.add('box', cx * 0.16, 0.09, cz * 0.16, 0.22, 0.05, 0.09, metal, { ry: a, noEdge: true });      // grip
-      rmb.add('box', cx * 0.78, 0.10, cz * 0.78, 1.10, 0.028, 0.14, 0x2a2f36, { ry: a, noEdge: true }); // blade
-      rmb.add('box', cx * 1.30, 0.10, cz * 1.30, 0.16, 0.028, 0.10, 0x2a2f36, { ry: a, noEdge: true }); // tip
+      const a = i * Math.PI / 2, cx = Math.cos(a), cz = Math.sin(a);
+      rmb.add('box', cx * 0.18, 0.08, cz * 0.18, 0.26, 0.06, 0.10, metal, { ry: a, noEdge: true });
+      rmb.add('box', cx * 0.85, 0.09, cz * 0.85, 1.12, 0.03, 0.15, 0x2a2f36, { ry: a, noEdge: true });
+      rmb.add('box', cx * 1.42, 0.09, cz * 1.42, 0.18, 0.028, 0.10, 0x2a2f36, { ry: a, noEdge: true });
     }
     rotor.add(rmb.build());
     g.add(rotor, tr);
     g.userData.rotor = rotor;
     g.userData.tail = tr;
     g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    g.scale.setScalar(0.62);
+    g.scale.setScalar(0.66);
     return g;
   }
 
