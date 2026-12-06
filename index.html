@@ -833,6 +833,8 @@
         <div class="fleet-buy-card"><div style="font-weight:800;font-size:13px;color:#dc2626;">Emergency Ambulance</div><div style="font-size:11px;color:#57606a;">Cab + medical box, red cross and flashing red/blue lightbar.</div><button class="ui-btn primary" onclick="buyVehicle('ambulance')">Buy Ambulance (¤24,000)</button></div>
         <div class="fleet-buy-card"><div style="font-weight:800;font-size:13px;color:#d97706;">Heavy Fire Rescue Truck</div><div style="font-size:11px;color:#57606a;">6-wheel engine, crew cab, roller shutters and roof ladder.</div><button class="ui-btn primary" onclick="buyVehicle('firetruck')">Buy Fire Truck (¤32,000)</button></div>
         <div class="fleet-buy-card"><div style="font-weight:800;font-size:13px;color:#1d4ed8;">Police Patrol Car</div><div style="font-size:11px;color:#57606a;">White cruiser with blue livery and lightbar. Answers crime calls and makes arrests.</div><button class="ui-btn primary" onclick="buyVehicle('police')">Buy Police Car (¤22,000)</button></div>
+        <div class="fleet-buy-card"><div style="font-weight:800;font-size:13px;color:#0f766e;">Overland 4x4 SUV</div><div style="font-size:11px;color:#57606a;">Two-tone off-roader: roof rack with slats, snorkel, spare wheel on the tailgate, chunky all-terrain tyres and black wheel arches.</div><button class="ui-btn primary" onclick="buyVehicle('suv4x4')">Buy 4x4 SUV (¤26,000)</button></div>
+        <div class="fleet-buy-card"><div style="font-weight:800;font-size:13px;color:#c2410c;">Monster SUV</div><div style="font-size:11px;color:#57606a;">Lifted body on huge lugged tyres, solid axles, bull bar, roll cage, twin stacks and a four-lamp roof bar.</div><button class="ui-btn primary" onclick="buyVehicle('monster')">Buy Monster SUV (¤40,000)</button></div>
       </div>
       <div style="font-size:12px;font-weight:800;">Active Fleet &amp; Drivers</div>
       <div class="fleet-list" id="fleet-list"></div>
@@ -3588,7 +3590,7 @@ function rebuildInst(){
 }
 
 // ===== VEHICLES =====
-const VT={car:{speed:5.2},bus:{speed:4.2},ambulance:{speed:6},firetruck:{speed:5},police:{speed:6.6},train:{speed:7.4},metro:{speed:9.6},tractor:{speed:1.8},boat:{speed:1.6}},VS=.6;
+const VT={car:{speed:5.2},bus:{speed:4.2},ambulance:{speed:6},firetruck:{speed:5},police:{speed:6.6},suv4x4:{speed:6.4},monster:{speed:7.2},train:{speed:7.4},metro:{speed:9.6},tractor:{speed:1.8},boat:{speed:1.6}},VS=.6;
 let vehicles=[],peds=[],smoke=[],pops=[],vid=0,nameN={};
 function wheel(mb,x,r,z,wd){mb.add('cyl',x+wd*.52,r,z,r,wd*1.04,r,0x25262a,{rz:Math.PI/2,noEdge:true});mb.add('cyl',x+wd*.54,r,z,r*.5,wd*1.08,r*.5,0xb9bcc2,{rz:Math.PI/2,noEdge:true})}
 function lightbar(g,y,z,wd){const bg=new THREE.BoxGeometry(wd/2-.02,.12,.22);const a=new THREE.Mesh(bg,matRed),b=new THREE.Mesh(bg,matBlue);a.position.set(-wd/4,y,z);b.position.set(wd/4,y,z);g.add(a,b)}
@@ -3639,6 +3641,155 @@ function mkCar(mb,col,style){
  }
  return mb.build();
 }
+// ===== OFF-ROAD VEHICLES (SUV 4x4 + Monster SUV) =====
+// chunky off-road wheel: tyre, sidewall, rim, spokes, optional tread lugs
+function offWheel(mb,x,r,z,wd,rim,lugs){
+ const X=x+wd*.5,sg=x>=0?1:-1;
+ mb.add('cyl',X+wd*.5,r,z,r,wd,r,0x1c1e22,{rz:Math.PI/2,noEdge:true});
+ mb.add('cyl',X+wd*.45,r,z,r*.90,wd*.09,r*.90,0x272a2f,{rz:Math.PI/2,noEdge:true});
+ mb.add('cyl',X+sg*wd*.48,r,z,r*.54,wd*.06,r*.54,rim,{rz:Math.PI/2,noEdge:true});
+ mb.add('cyl',X+sg*wd*.44,r,z,r*.18,wd*.05,r*.18,0x8b9096,{rz:Math.PI/2,noEdge:true});
+ for(let i=0;i<5;i++){const a=i*Math.PI*2/5+.4;mb.add('box',X+sg*wd*.465,r,z,.026,r*.44,.028,rim,{rx:a,noEdge:true})}
+ if(lugs)for(let i=0;i<8;i++){const a=i*Math.PI/4;mb.add('box',X+wd*.02,r+Math.cos(a)*r*.82,z+Math.sin(a)*r*.82,.06,.05,.05,0x141619,{rx:a,noEdge:true})}
+}
+
+// ---- realistic overland 4x4 (boxy, two-tone, roof rack, spare wheel) ----
+function mkSuv4x4(mb,col){
+ const W=1.12,L=2.56,r=.235,wd=.20;
+ const dk=0x212429,cl=0x2a2d33,glass=0x2a4054,lamp=0xfff1cc,tail=0xc02b22,cop=0xa97a45,chr=0xb6babf,wh=0xf2f0e9;
+ const wx=W*.455,fz=.80,bz=-.84;
+ for(const s of[-1,1]){offWheel(mb,s*wx,r,fz,wd,0xa9adb3,1);offWheel(mb,s*wx,r,bz,wd,0xa9adb3,1)}
+ // ladder chassis, skid plates, side steps
+ mb.add('box',0,.23,0,W*.82,.11,L*.90,dk,{noEdge:true});
+ mb.add('box',0,.22,L*.40,W*.66,.06,.30,0x9aa1a8,{noEdge:true});
+ for(const s of[-1,1])mb.add('box',s*W*.47,.19,0,.10,.06,L*.56,cl,{noEdge:true});
+ // two-tone body: copper lower band, silver belt line
+ mb.add('box',0,.34,0,W*.92,.32,L*.94,cop);
+ mb.add('box',0,.66,0,W*.95,.10,L*.96,col,{noEdge:true});
+ // bonnet + boot decks
+ mb.add('box',0,.76,L*.38,W*.87,.08,L*.24,col,{noEdge:true});
+ mb.add('box',0,.84,L*.38,W*.54,.05,L*.18,0xbdb7a9,{noEdge:true});
+ mb.add('box',0,.76,-L*.45,W*.87,.08,L*.10,col,{noEdge:true});
+ // cabin shell + black roof
+ const cz=-.18,cL=1.70,cW=W*.84;
+ mb.add('box',0,.76,cz,cW,.46,cL,col);
+ mb.add('box',0,1.22,cz,cW+.03,.06,cL+.03,cl,{noEdge:true});
+ // glass: windscreen, rear screen, side windows, pillars
+ mb.add('box',0,.80,cz+cL*.5-.01,W*.78,.38,.035,glass,{rx:-.09,glass:true});
+ mb.add('box',0,.80,cz-cL*.5+.01,W*.78,.36,.035,glass,{rx:.05,glass:true});
+ for(const s of[-1,1]){
+  mb.add('box',s*(cW*.5+.012),.81,cz+cL*.30,.035,.28,cL*.32,glass,{glass:true});
+  mb.add('box',s*(cW*.5+.012),.81,cz-cL*.16,.035,.28,cL*.34,glass,{glass:true});
+  mb.add('box',s*(cW*.5+.014),.81,cz-cL*.42,.035,.24,cL*.14,glass,{glass:true});
+  mb.add('box',s*(cW*.5+.014),.76,cz+cL*.10,.04,.46,.05,dk,{noEdge:true});
+  // window frame rails
+  mb.add('box',s*(cW*.5+.012),1.09,cz,.04,.045,cL*.94,dk,{noEdge:true});
+  mb.add('box',s*(cW*.5+.012),.765,cz,.04,.045,cL*.94,dk,{noEdge:true});
+  // door handles, shut line, mirrors
+  mb.add('box',s*(W*.478),.64,cz+cL*.24,.03,.05,.12,chr,{noEdge:true});
+  mb.add('box',s*(W*.478),.64,cz-cL*.20,.03,.05,.12,chr,{noEdge:true});
+  mb.add('box',s*(W*.478),.55,cz+cL*.02,.02,.28,.02,dk,{noEdge:true});
+  mb.add('box',s*(W*.53),1.00,cz+cL*.44,.15,.05,.08,dk,{noEdge:true});
+  // black wheel arches + mud flaps
+  for(const zz of[fz,bz])mb.add('box',s*(W*.48),.50,zz,.15,.12,.62,cl,{noEdge:true});
+  mb.add('box',s*(W*.44),.28,bz-.32,.14,.16,.02,dk,{noEdge:true});
+ }
+ // roof rack with rails, slats, overland box and rear ladder
+ const ry=1.28;
+ for(const s of[-1,1])mb.add('box',s*(cW*.5+.05),ry,-.18,.05,.08,cL*.96,dk,{noEdge:true});
+ mb.add('box',0,ry+.04,cz+cL*.48,cW+.12,.05,.05,dk,{noEdge:true});
+ mb.add('box',0,ry+.04,cz-cL*.48,cW+.12,.05,.05,dk,{noEdge:true});
+ for(let i=0;i<6;i++)mb.add('box',0,ry+.04,cz-cL*.40+i*cL*.16,cW+.06,.03,.05,dk,{noEdge:true});
+ mb.add('box',-.26,ry+.06,-.10,.30,.18,.42,wh,{noEdge:true});
+ mb.add('box',-.26,ry+.24,-.10,.31,.02,.43,0xd8d6cd,{noEdge:true});
+ for(const s of[-1,1])mb.add('box',.40+s*.05,ry+.08,cz-.02,.03,.03,.86,dk,{noEdge:true});
+ for(let i=0;i<4;i++)mb.add('box',.40,ry+.10,cz-.36+i*.22,.13,.025,.03,dk,{noEdge:true});
+ // front: grille bars, bumper, skid, lamps, snorkel
+ mb.add('box',0,.66,L*.5+.02,W*.66,.16,.04,dk,{noEdge:true});
+ for(let i=0;i<3;i++)mb.add('box',0,.69+i*.045,L*.5+.045,W*.60,.02,.02,chr,{noEdge:true});
+ mb.add('box',0,.30,L*.5+.02,W*.97,.22,.10,cl);
+ mb.add('box',0,.24,L*.5+.07,W*.58,.06,.06,0x9aa1a8,{noEdge:true});
+ for(const s of[-1,1]){
+  mb.add('box',s*W*.34,.68,L*.5+.05,.22,.13,.035,lamp,{glass:true});
+  mb.add('box',s*W*.34,.60,L*.5+.05,.10,.05,.03,0xffb43a,{glass:true});
+  mb.add('box',s*W*.30,.33,L*.5+.08,.10,.06,.03,0x6e747b,{noEdge:true});
+ }
+ mb.add('cyl',W*.485,.56,cz+cL*.46,.032,.60,.032,cl,{noEdge:true});
+ mb.add('box',W*.485,1.14,cz+cL*.46,.08,.05,.11,cl,{noEdge:true});
+ // rear: bumper, lights, spare wheel on the door, exhaust
+ mb.add('box',0,.34,-L*.5-.03,W*.95,.20,.10,cl);
+ for(const s of[-1,1]){
+  mb.add('box',s*W*.42,.58,-L*.5-.03,.13,.18,.035,tail,{glass:true});
+  mb.add('box',s*W*.42,.46,-L*.5-.03,.09,.07,.03,0xd9a13a,{glass:true});
+ }
+ mb.add('cyl',0,.60,-L*.5-.18,r*.98,.16,r*.98,0x1c1e22,{rx:Math.PI/2,noEdge:true});
+ mb.add('cyl',0,.60,-L*.5-.20,r*.52,.03,r*.52,0xa9adb3,{rx:Math.PI/2,noEdge:true});
+ mb.add('box',.36,.20,-L*.5+.04,.07,.07,.14,0x6e747b,{noEdge:true});
+ return mb.build();
+}
+
+// ---- monster SUV: lifted body, huge tyres, cage, bull bar, stacks ----
+function mkMonster(mb,col){
+ const W=1.26,L=2.52,r=.40,wd=.30;
+ const dk=0x1d2024,cl=0x2b2f34,glass=0x263a4c,lamp=0xfff2c8,tail=0xc42a20,chr=0x9ea4ab;
+ const wx=W*.50,fz=.78,bz=-.80;
+ for(const s of[-1,1]){offWheel(mb,s*wx,r,fz,wd,0x8f959c,1);offWheel(mb,s*wx,r,bz,wd,0x8f959c,1)}
+ // solid axles, coil springs, ladder frame
+ for(const z of[fz,bz]){
+  mb.add('cyl',W*.47,r,z,.075,W*.94,.075,0x3d4248,{rz:Math.PI/2,noEdge:true});
+  for(const s of[-1,1])mb.add('cyl',s*W*.30,.42,z,.075,.24,.075,0x777d84,{noEdge:true});
+ }
+ for(const s of[-1,1])mb.add('box',s*W*.26,.62,0,.10,.12,L*.90,dk,{noEdge:true});
+ // body tub, main body, bonnet, scoop
+ mb.add('box',0,.66,0,W*.90,.16,L*.92,dk);
+ mb.add('box',0,.82,0,W*.86,.40,L*.90,col);
+ mb.add('box',0,1.22,L*.33,W*.80,.06,L*.24,col,{noEdge:true});
+ mb.add('box',0,1.28,L*.30,W*.40,.10,.30,cl,{noEdge:true});
+ mb.add('box',0,1.38,L*.30,W*.34,.03,.24,0x3a3f45,{noEdge:true});
+ // cabin, black roof, glass
+ const cz=-.10,cL=1.24,cW=W*.80;
+ mb.add('box',0,1.22,cz,cW,.40,cL,col);
+ mb.add('box',0,1.62,cz,cW+.03,.06,cL+.03,cl,{noEdge:true});
+ mb.add('box',0,1.26,cz+cL*.5-.01,W*.72,.32,.035,glass,{rx:-.08,glass:true});
+ mb.add('box',0,1.26,cz-cL*.5+.01,W*.72,.30,.035,glass,{rx:.05,glass:true});
+ for(const s of[-1,1]){
+  mb.add('box',s*(cW*.5+.012),1.28,cz,.035,.28,cL*.86,glass,{glass:true});
+  mb.add('box',s*(cW*.5+.014),1.22,cz,.04,.40,.05,dk,{noEdge:true});
+  // big black fender flares over each tyre
+  for(const zz of[fz,bz])mb.add('box',s*(W*.47),.80,zz,.28,.12,.66,cl,{noEdge:true});
+  // mirrors
+  mb.add('box',s*(W*.50),1.42,cz+cL*.42,.14,.05,.08,dk,{noEdge:true});
+ }
+ // roll cage over the bed
+ for(const s of[-1,1])mb.add('cyl',s*.38,1.22,-.78,.05,.52,.05,dk,{noEdge:true});
+ mb.add('cyl',.38,1.72,-.78,.05,.76,.05,dk,{rz:Math.PI/2,noEdge:true});
+ for(const s of[-1,1])mb.add('cyl',s*.38,1.30,-.86,.045,.42,.045,dk,{noEdge:true});
+ mb.add('box',0,1.70,-.90,.80,.05,.16,dk,{noEdge:true});
+ // roof light bar with four lamps
+ mb.add('box',0,1.68,cz+cL*.34,.92,.06,.14,dk,{noEdge:true});
+ for(let i=0;i<4;i++)mb.add('cyl',-.33+i*.22,1.74,cz+cL*.34,.085,.06,.085,lamp,{rx:Math.PI/2,glass:true});
+ // chrome exhaust stacks behind the cab
+ for(const s of[-1,1]){
+  mb.add('cyl',s*.34,1.30,-.76,.05,.52,.05,chr,{noEdge:true});
+  mb.add('cyl',s*.34,1.82,-.76,.065,.04,.065,0x6e747b,{noEdge:true});
+ }
+ // bull bar with driving lamps
+ for(const s of[-1,1])mb.add('cyl',s*W*.34,.58,L*.45+.10,.055,.58,.055,chr,{noEdge:true});
+ mb.add('cyl',W*.34,1.12,L*.45+.10,.055,W*.68,.055,chr,{rz:Math.PI/2,noEdge:true});
+ mb.add('cyl',W*.34,.84,L*.45+.10,.05,W*.68,.05,chr,{rz:Math.PI/2,noEdge:true});
+ for(const s of[-1,1])mb.add('cyl',s*.26,.88,L*.45+.15,.10,.05,.10,lamp,{rx:Math.PI/2,glass:true});
+ // headlights, tail lights, bumpers, tow hook
+ for(const s of[-1,1]){
+  mb.add('box',s*W*.32,1.00,L*.45+.02,.22,.14,.04,lamp,{glass:true});
+  mb.add('box',s*W*.40,.92,-L*.45-.02,.16,.18,.04,tail,{glass:true});
+ }
+ mb.add('box',0,.72,L*.45+.04,W*.90,.20,.10,cl);
+ mb.add('box',0,.56,L*.45-.10,W*.70,.08,.34,0x9aa1a8,{noEdge:true});
+ mb.add('box',0,.70,-L*.45-.04,W*.90,.18,.10,cl);
+ mb.add('box',0,.62,-L*.45-.12,.10,.10,.10,0x6e747b,{noEdge:true});
+ return mb.build();
+}
+
 const CARSTYLES=['sedan','sedan','hatch','hatch','suv','taxi'];
 function vehicleMesh(type,col,style){
  const mb=new MB(),W=0x31485f;let g;
@@ -3668,6 +3819,10 @@ function vehicleMesh(type,col,style){
    mb.add('box',s*.28,1.7,-.9,.06,.08,3.4,0xc9ccd0,{noEdge:true})}
   for(let z=-2.4;z<=.6;z+=.4)mb.add('box',0,1.7,z,.6,.05,.05,0xc9ccd0,{noEdge:true});
   mb.add('box',0,1.95,1.6,1.2,.07,.28,0x333333);g=mb.build();lightbar(g,2.06,1.6,1.2);
+ }else if(type==='suv4x4'){
+  g=mkSuv4x4(mb,col);
+ }else if(type==='monster'){
+  g=mkMonster(mb,col);
  }else if(type==='police'){
   // patrol saloon in white with a blue band and a roof light bar
   mb.add('box',0,.20,0,1.00,.30,2.16,0xf7f8fa);
@@ -3870,7 +4025,7 @@ function stepPed(p,dt){
  const L=1.2*p.side;p.x=lerp(a.x,b.x,p.t)-Math.cos(p.h)*L;p.z=lerp(a.z,b.z,p.t)+Math.sin(p.h)*L;
 }
 let pendingFleet=[],fleetBadge=0;
-const FLEET_LABEL={bus:'City Coach Bus',ambulance:'Emergency Ambulance',firetruck:'Fire Rescue Truck',police:'Police Patrol Car',tractor:'Farm Tractor'},FLEET_COL={bus:0x2f7fc1,ambulance:0xffffff,firetruck:0xc8312a,police:0x1e3a8a,tractor:0x2f8f4a};
+const FLEET_LABEL={bus:'City Coach Bus',ambulance:'Emergency Ambulance',firetruck:'Fire Rescue Truck',police:'Police Patrol Car',tractor:'Farm Tractor',suv4x4:'Overland 4x4 SUV',monster:'Monster SUV'},FLEET_COL={bus:0x2f7fc1,ambulance:0xffffff,firetruck:0xc8312a,police:0x1e3a8a,tractor:0x2f8f4a,suv4x4:0xc9c3b6,monster:0xd8442a};
 function addFleet(type){
  const c=randomCellNear(c=>c.t===1,90);if(!c)return null;
  const v=newVehicleAt(type,FLEET_COL[type],true,c.gx,c.gz);v.label=FLEET_LABEL[type]+' #'+(nameN[type]=(nameN[type]||0)+1);return v;
@@ -3900,6 +4055,7 @@ function syncTraffic(){
  const spawn=(type,col,pred,target)=>{let n=cnt(type),tries=0,added=0;while(n<target&&tries++<6&&added<1){if(civ>=vehLimit)break;const c=randomCellNear(pred,130);if(!c)continue;newVehicleAt(type,col,false,c.gx,c.gz);n++;civ++;added++}};
  spawn('car',rp(Math.random,CARCOL),c=>c.t===1,Math.max(2,Math.round(Math.min(16,Math.floor(stats.road/22))*(1-Math.min(.55,transitN*.045)))));
  spawn('tractor',0x3e8a3f,c=>c.t===3,Math.min(3,Math.floor(stats.farm/8)));
+ spawn('suv4x4',rp(Math.random,[0xc9c3b6,0x6b7a5e,0x33414f,0x8d5a3b]),c=>c.t===1,Math.min(2,Math.floor(stats.road/60)));
  spawn('boat',0,c=>c.t===2,Math.min(4,Math.floor(stats.water/40)));
  // over the limit: stop spawning and quietly trim only cars far from the camera,
  // never the queue the player is looking at (that used to wipe whole jams)
@@ -5111,7 +5267,7 @@ function renderFleet(){
  $('fleet-list').innerHTML=f.length?f.map(v=>`<div class="fleet-row"><div><b>${v.label}</b><br><span style="color:#57606a;">Driver: ${v.driver} · ${v.mode==='parked'?'Parked':v.mode==='manual'?'Driving':'Patrolling'}</span></div><div style="display:flex;gap:6px;"><button class="ui-btn" onclick="fleetAct(${v.id},'toggle')">${v.mode==='parked'?'Patrol':'Park'}</button><button class="ui-btn primary" onclick="fleetAct(${v.id},'drive')">Drive</button></div></div>`).join(''):'<div style="font-size:12px;color:#57606a;">No fleet vehicles yet. Buy one above.</div>';
 }
 window.buyVehicle=type=>{
- const cost={bus:18000,ambulance:24000,firetruck:32000,police:22000}[type];if(cash<cost){toast('Not enough cash');return}
+ const cost={bus:18000,ambulance:24000,firetruck:32000,police:22000,suv4x4:26000,monster:40000}[type];if(cash<cost){toast('Not enough cash');return}
  const v=addFleet(type);if(!v){toast('Need a road nearby');return}
  cash-=cost;updateHud();renderFleet();toast(v.label+' ready — driver '+v.driver);
 };
