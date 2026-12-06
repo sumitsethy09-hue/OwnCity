@@ -503,19 +503,7 @@
         mb.add('box', i, 0.14, -1.50 + s * 0.86, 0.07, 0.02, 0.07, 0xffe9a8, { noEdge: true });
     };
   }
-  if (B.helipad) {
-    const base = B.helipad;
-    B.helipad = (mb, r, th, o) => {
-      base(mb, r, th, o);
-      for (let i = 0; i < 4; i++) {
-        const a = i * Math.PI / 2 + Math.PI / 4;
-        mb.add('box', Math.cos(a) * 1.55, 0.07, Math.sin(a) * 1.55, 0.09, 0.05, 0.09, 0x8fe0a0, { noEdge: true });
-      }
-      mb.add('cyl24', -0.35, 0.06, 1.05, 0.11, 0.26, 0.11, 0xc0392b);
-      mb.add('cyl24', -0.35, 0.32, 1.05, 0.115, 0.02, 0.115, 0x8a2a20, { noEdge: true });
-      mb.add('cyl', 0.05, 0.06, 1.05, 0.09, 0.14, 0.09, 0x9aa1a8, { noEdge: true });
-    };
-  }
+
 
 
 
