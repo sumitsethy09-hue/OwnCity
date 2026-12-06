@@ -519,40 +519,53 @@
 
 
 
-  // ================= HELIPAD (no aircraft parked) ==================
+  // ================= ROOFTOP HELIPAD (no aircraft parked) ==========
+  // A pad carried on a slim support structure, so it sits above the
+  // street like a pad on a building roof instead of lying on the grass.
   B.helipad = (mb, r, th, o) => {
-    o.wall = 0x8a8f96;
-    const pad = 0x3c4046, mark = 0xf2f2ec, conc = 0x9aa0a6;
-    mb.add('box', 0, 0, 0, 2.94, 0.06, 2.94, conc, { noEdge: true });
-    mb.add('cyl24', 0, 0.06, 0, 1.32, 0.03, 1.32, pad);
-    mb.add('cyl24', 0, 0.092, 0, 1.21, 0.006, 1.21, 0x4a4f56, { noEdge: true });
-    mb.add('cyl24', 0, 0.098, 0, 1.16, 0.005, 1.16, mark, { noEdge: true });
-    mb.add('cyl24', 0, 0.103, 0, 1.08, 0.005, 1.08, pad, { noEdge: true });
-    // H marking
-    mb.add('box', -0.27, 0.109, 0, 0.17, 0.005, 0.86, mark, { noEdge: true });
-    mb.add('box', 0.27, 0.109, 0, 0.17, 0.005, 0.86, mark, { noEdge: true });
-    mb.add('box', 0, 0.109, 0, 0.38, 0.005, 0.17, mark, { noEdge: true });
-    // touchdown circle lights
+    o.wall = 0xb9b2a4;
+    const pad = 0x3c4046, mark = 0xf2f2ec, conc = 0xa8aeb4, col = 0xc9c2b4, dark = 0x6f757c;
+    const H = 1.34;                                  // deck height
+    // support: four corner columns, cross beams and a lift core
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      mb.add('box', sx * 1.18, 0, sz * 1.18, 0.26, H, 0.26, col);
+      mb.add('box', sx * 1.18, 0, sz * 1.18, 0.32, 0.10, 0.32, 0xb0a998, { noEdge: true });
+    }
+    mb.add('box', 0, H - 0.24, 1.18, 2.60, 0.18, 0.22, col, { noEdge: true });
+    mb.add('box', 0, H - 0.24, -1.18, 2.60, 0.18, 0.22, col, { noEdge: true });
+    mb.add('box', 1.18, H - 0.24, 0, 0.22, 0.18, 2.60, col, { noEdge: true });
+    mb.add('box', -1.18, H - 0.24, 0, 0.22, 0.18, 2.60, col, { noEdge: true });
+    // lift / stair core at the back corner
+    mb.add('box', -0.96, 0, -0.96, 0.62, H + 0.46, 0.62, 0xd8d2c4);
+    mb.add('box', -0.96, H + 0.46, -0.96, 0.68, 0.06, 0.68, 0xb0a998, { noEdge: true });
+    mb.add('box', -0.96, 0.10, -0.64, 0.30, 0.72, 0.04, 0x2f4258, { noEdge: true });
+    // deck slab + parapet rail
+    mb.add('box', 0, H, 0, 2.86, 0.14, 2.86, conc);
+    mb.add('box', 0, H + 0.14, 0, 2.86, 0.03, 2.86, 0xb8bcc0, { noEdge: true });
+    for (const sz of [-1.40, 1.40]) mb.add('box', 0, H + 0.17, sz, 2.80, 0.06, 0.05, dark, { noEdge: true });
+    for (const sx of [-1.40, 1.40]) mb.add('box', sx, H + 0.17, 0, 0.05, 0.06, 2.80, dark, { noEdge: true });
+    // pad markings
+    const y0 = H + 0.17;
+    mb.add('cyl24', 0, y0, 0, 1.26, 0.02, 1.26, pad);
+    mb.add('cyl24', 0, y0 + 0.022, 0, 1.16, 0.005, 1.16, mark, { noEdge: true });
+    mb.add('cyl24', 0, y0 + 0.028, 0, 1.08, 0.005, 1.08, pad, { noEdge: true });
+    mb.add('box', -0.27, y0 + 0.034, 0, 0.17, 0.005, 0.84, mark, { noEdge: true });
+    mb.add('box', 0.27, y0 + 0.034, 0, 0.17, 0.005, 0.84, mark, { noEdge: true });
+    mb.add('box', 0, y0 + 0.034, 0, 0.38, 0.005, 0.17, mark, { noEdge: true });
     for (let i = 0; i < 8; i++) {
       const a = i / 8 * 6.2832 + 0.39;
-      mb.add('dome', Math.cos(a) * 1.27, 0.094, Math.sin(a) * 1.27, 0.055, 0.05, 0.055, 0xffd45a, { noEdge: true });
+      mb.add('dome', Math.cos(a) * 1.22, y0 + 0.02, Math.sin(a) * 1.22, 0.05, 0.045, 0.05, 0xffd45a, { noEdge: true });
     }
-    // perimeter + approach lights
+    // corner lights + windsock on the deck
     for (let i = 0; i < 4; i++) {
       const a = i * Math.PI / 2 + Math.PI / 4;
-      mb.add('box', Math.cos(a) * 1.56, 0.07, Math.sin(a) * 1.56, 0.10, 0.05, 0.10, 0x8fe0a0, { noEdge: true });
+      mb.add('box', Math.cos(a) * 1.36, y0 + 0.01, Math.sin(a) * 1.36, 0.09, 0.05, 0.09, 0x8fe0a0, { noEdge: true });
     }
-    // windsock + control hut + fuel
-    mb.add('cyl', 1.15, 0.06, -1.12, 0.03, 1.15, 0.03, 0xd8d4ca, { noEdge: true });
-    mb.add('cone', 1.15, 1.21, -1.12, 0.15, 0.44, 0.15, 0xe2602f, { rx: Math.PI / 2, noEdge: true });
-    mb.add('box', -1.10, 0.06, 0.98, 0.74, 0.52, 0.62, 0xe7e3d7);
-    mb.add('box', -1.10, 0.58, 0.98, 0.82, 0.07, 0.70, 0xb7b1a2, { noEdge: true });
-    mb.add('box', -1.10, 0.32, 1.29, 0.52, 0.18, 0.04, 0x7fb6d6, { glass: true });
-    mb.add('cyl24', -0.35, 0.06, 1.05, 0.11, 0.26, 0.11, 0xc0392b);
-    mb.add('cyl24', -0.35, 0.32, 1.05, 0.115, 0.02, 0.115, 0x8a2a20, { noEdge: true });
-    // tie-down rings so a visiting aircraft can be secured
-    for (const x of [-0.75, 0.75]) for (const z of [-0.75, 0.75])
-      mb.add('cyl24', x, 0.062, z, 0.035, 0.012, 0.035, 0x8a9096, { noEdge: true });
+    mb.add('cyl', 1.22, y0, -1.20, 0.025, 0.70, 0.025, 0xd8d4ca, { noEdge: true });
+    mb.add('cone', 1.22, y0 + 0.70, -1.20, 0.11, 0.34, 0.11, 0xe2602f, { rx: Math.PI / 2, noEdge: true });
+    // tie-down rings
+    for (const x of [-0.72, 0.72]) for (const z of [-0.72, 0.72])
+      mb.add('cyl24', x, y0 + 0.004, z, 0.032, 0.012, 0.032, 0x8a9096, { noEdge: true });
   };
 
   // ================= GRAND EVENT GROUND ============================
