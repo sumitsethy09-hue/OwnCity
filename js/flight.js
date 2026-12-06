@@ -79,6 +79,14 @@
     mb.add('box', 0, 1.84, -2.32, 0.05, 0.14, 0.09, red, { noEdge: true });
     mb.add('box', 0, 0.24, 0.10, 0.10, 0.12, 0.16, metal, { noEdge: true });            // cargo hook
     mb.add('cyl', 0.34, 0.86, -0.70, 0.05, 0.03, 0.05, gold, { noEdge: true });         // fuel cap
+    // centre-of-gravity mark + registration stripe on the belly
+    mb.add('box', 0, 0.335, 0.10, 0.16, 0.004, 0.03, 0xf2f2ec, { noEdge: true });
+    mb.add('box', 0, 0.335, 0.10, 0.03, 0.004, 0.16, 0xf2f2ec, { noEdge: true });
+    mb.add('box', 0, 0.335, -0.62, 0.34, 0.004, 0.05, gold, { noEdge: true });
+    for (const s2 of [-1, 1]) {
+      mb.add('box', s2 * 0.545, 0.60, -0.62, 0.015, 0.09, 0.34, 0xf2f2ec, { noEdge: true });
+      mb.add('box', s2 * 0.545, 0.60, -0.62, 0.017, 0.02, 0.30, 0x1e2731, { noEdge: true });
+    }
 
     const g = mb.build();
 
@@ -118,6 +126,16 @@
 
   const F = { on: false, x: 0, y: 0, z: 0, yaw: 0, speed: 0, lift: 0 };
 
+  // ---- ownership: bought separately from the driver fleet ----------
+  const HELI_COST = 45000;
+  const PILOTS = ['Arjun Das', 'Meera Nayak', 'Rakesh Patel', 'Sunita Rao', 'Vikram Sen'];
+  const own = { bought: false, pilot: '' };
+  try {
+    const saved = JSON.parse(localStorage.getItem('owncity_heli') || 'null');
+    if (saved && saved.bought) { own.bought = true; own.pilot = saved.pilot || PILOTS[0]; }
+  } catch (e) {}
+  const saveOwn = () => { try { localStorage.setItem('owncity_heli', JSON.stringify(own)); } catch (e) {} };
+
   // ---------------- UI: menu entry + panel ---------------------------
   const panel = document.createElement('div');
   panel.className = 'modal-backdrop';
@@ -126,19 +144,47 @@
     '<div class="modal-box">' +
     '<div class="modal-head"><h3>Air Charter</h3>' +
     '<button class="ui-btn" onclick="document.getElementById(\'modal-heli\').classList.remove(\'open\')">Close</button></div>' +
-    '<div class="modal-body">' +
-    '<div style="font-size:12px;color:#57606a;line-height:1.5;margin-bottom:10px;">' +
-    'A four-blade light helicopter is kept fuelled on the apron. Take off, fly over the city and set down anywhere flat.' +
-    '</div>' +
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;margin-bottom:12px;">' +
-    '<div style="background:#f6f4ee;border-radius:10px;padding:9px 11px;"><b>▲ / W</b><br>Climb</div>' +
-    '<div style="background:#f6f4ee;border-radius:10px;padding:9px 11px;"><b>▼ / S</b><br>Descend</div>' +
-    '<div style="background:#f6f4ee;border-radius:10px;padding:9px 11px;"><b>◀ ▶</b><br>Turn</div>' +
-    '<div style="background:#f6f4ee;border-radius:10px;padding:9px 11px;"><b>⤓ Land</b><br>Step out</div>' +
-    '</div>' +
-    '<button class="ui-btn primary" id="heli-go" style="width:100%;padding:12px;font-size:13px;">Board helicopter</button>' +
-    '</div></div>';
+    '<div class="modal-body" id="heli-body"></div></div>';
   document.body.appendChild(panel);
+
+  const body = panel.querySelector('#heli-body');
+  function render() {
+    if (!own.bought) {
+      body.innerHTML =
+        '<div style="font-size:12px;color:#57606a;line-height:1.55;margin-bottom:12px;">' +
+        'The helicopter is not part of the vehicle &amp; driver fleet — it is bought separately. ' +
+        'Once bought, a pilot is assigned and you can fly it yourself, and it can set down on any ' +
+        'helipad or rooftop pad in the city.</div>' +
+        '<div style="background:#f6f4ee;border-radius:10px;padding:11px;font-size:12px;margin-bottom:12px;">' +
+        '<b>Light helicopter</b><br>Four-blade rotor, twin engine deck, night lighting, skid gear.<br>' +
+        'Price <b>¤' + HELI_COST.toLocaleString('en-US') + '</b></div>' +
+        '<button class="ui-btn primary" id="heli-buy" style="width:100%;padding:12px;font-size:13px;">' +
+        'Buy helicopter (¤' + HELI_COST.toLocaleString('en-US') + ')</button>';
+      const buy = body.querySelector('#heli-buy');
+      if (buy) buy.onclick = () => {
+        if (!OC.spend || !OC.spend(HELI_COST)) { OC.toast && OC.toast('Not enough cash'); return; }
+        own.bought = true;
+        own.pilot = PILOTS[Math.floor(Math.random() * PILOTS.length)];
+        saveOwn(); render();
+        OC.toast && OC.toast('Helicopter bought — pilot ' + own.pilot + ' assigned');
+      };
+    } else {
+      body.innerHTML =
+        '<div style="font-size:12px;color:#57606a;line-height:1.55;margin-bottom:12px;">' +
+        'Your helicopter is fuelled and waiting. Pilot <b>' + own.pilot + '</b> will fly you.' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;margin-bottom:12px;">' +
+        '<div style="background:#f6f4ee;border-radius:10px;padding:9px 11px;"><b>▲ / W</b><br>Climb</div>' +
+        '<div style="background:#f6f4ee;border-radius:10px;padding:9px 11px;"><b>▼ / S</b><br>Descend</div>' +
+        '<div style="background:#f6f4ee;border-radius:10px;padding:9px 11px;"><b>◀ ▶</b><br>Turn</div>' +
+        '<div style="background:#f6f4ee;border-radius:10px;padding:9px 11px;"><b>⤓ Land</b><br>Set down</div>' +
+        '</div>' +
+        '<button class="ui-btn primary" id="heli-go" style="width:100%;padding:12px;font-size:13px;">Board helicopter</button>';
+      const go = body.querySelector('#heli-go');
+      if (go) go.onclick = board;
+    }
+  }
+  render();
 
   const pad = document.createElement('div');
   pad.style.cssText = 'position:fixed;right:14px;bottom:110px;z-index:30;display:none;grid-template-columns:repeat(3,54px);' +
@@ -170,7 +216,7 @@
   document.body.appendChild(landBtn);
 
   function board() {
-    if (F.on) return;
+    if (F.on || !own.bought) return;
     const f = OC.where ? OC.where() : { tx: 0, tz: 0 };
     F.on = true; F.x = f.tx; F.z = f.tz; F.y = 0.6; F.yaw = 0; F.speed = 0; F.lift = 0;
     heli.visible = true;
@@ -187,7 +233,6 @@
     heli.visible = false;
   }
   landBtn.addEventListener('click', land);
-  panel.querySelector('#heli-go').addEventListener('click', board);
 
   // menu entry
   (function addMenu() {

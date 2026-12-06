@@ -518,6 +518,107 @@
   }
 
 
+
+  // ================= HELIPAD (no aircraft parked) ==================
+  B.helipad = (mb, r, th, o) => {
+    o.wall = 0x8a8f96;
+    const pad = 0x3c4046, mark = 0xf2f2ec, conc = 0x9aa0a6;
+    mb.add('box', 0, 0, 0, 2.94, 0.06, 2.94, conc, { noEdge: true });
+    mb.add('cyl24', 0, 0.06, 0, 1.32, 0.03, 1.32, pad);
+    mb.add('cyl24', 0, 0.092, 0, 1.21, 0.006, 1.21, 0x4a4f56, { noEdge: true });
+    mb.add('cyl24', 0, 0.098, 0, 1.16, 0.005, 1.16, mark, { noEdge: true });
+    mb.add('cyl24', 0, 0.103, 0, 1.08, 0.005, 1.08, pad, { noEdge: true });
+    // H marking
+    mb.add('box', -0.27, 0.109, 0, 0.17, 0.005, 0.86, mark, { noEdge: true });
+    mb.add('box', 0.27, 0.109, 0, 0.17, 0.005, 0.86, mark, { noEdge: true });
+    mb.add('box', 0, 0.109, 0, 0.38, 0.005, 0.17, mark, { noEdge: true });
+    // touchdown circle lights
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * 6.2832 + 0.39;
+      mb.add('dome', Math.cos(a) * 1.27, 0.094, Math.sin(a) * 1.27, 0.055, 0.05, 0.055, 0xffd45a, { noEdge: true });
+    }
+    // perimeter + approach lights
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + Math.PI / 4;
+      mb.add('box', Math.cos(a) * 1.56, 0.07, Math.sin(a) * 1.56, 0.10, 0.05, 0.10, 0x8fe0a0, { noEdge: true });
+    }
+    // windsock + control hut + fuel
+    mb.add('cyl', 1.15, 0.06, -1.12, 0.03, 1.15, 0.03, 0xd8d4ca, { noEdge: true });
+    mb.add('cone', 1.15, 1.21, -1.12, 0.15, 0.44, 0.15, 0xe2602f, { rx: Math.PI / 2, noEdge: true });
+    mb.add('box', -1.10, 0.06, 0.98, 0.74, 0.52, 0.62, 0xe7e3d7);
+    mb.add('box', -1.10, 0.58, 0.98, 0.82, 0.07, 0.70, 0xb7b1a2, { noEdge: true });
+    mb.add('box', -1.10, 0.32, 1.29, 0.52, 0.18, 0.04, 0x7fb6d6, { glass: true });
+    mb.add('cyl24', -0.35, 0.06, 1.05, 0.11, 0.26, 0.11, 0xc0392b);
+    mb.add('cyl24', -0.35, 0.32, 1.05, 0.115, 0.02, 0.115, 0x8a2a20, { noEdge: true });
+    // tie-down rings so a visiting aircraft can be secured
+    for (const x of [-0.75, 0.75]) for (const z of [-0.75, 0.75])
+      mb.add('cyl24', x, 0.062, z, 0.035, 0.012, 0.035, 0x8a9096, { noEdge: true });
+  };
+
+  // ================= GRAND EVENT GROUND ============================
+  // Stage with pandal, rows of chairs, bunting and a ministerial
+  // convoy parked at the side.
+  B.event = (mb, r, th, o) => {
+    o.wall = 0xd8d2c4;
+    const lawn = 0x6f9a4e, pave = 0xb9b2a4, chair = 0xe8e2d4,
+          stage = 0xc4a35a, red = 0xb03a2e, white = 0xf4f2ea;
+    // ground + paved apron
+    mb.add('box', 0, 0, 0, 2.94, 0.05, 2.94, lawn, { noEdge: true });
+    mb.add('box', 0, 0.05, 0, 2.60, 0.03, 2.60, pave, { noEdge: true });
+    // stage platform + backdrop + podium
+    mb.add('box', 0, 0.08, -1.02, 1.90, 0.26, 0.72, stage);
+    mb.add('box', 0, 0.34, -1.30, 1.94, 0.62, 0.10, red, { noEdge: true });
+    mb.add('box', 0, 0.50, -1.24, 0.70, 0.22, 0.03, white, { noEdge: true });
+    mb.add('box', 0, 0.34, -0.86, 0.26, 0.34, 0.18, 0x8a5a2a, { noEdge: true });   // podium
+    // pandal roof over the stage on four poles
+    for (const sx of [-0.95, 0.95]) for (const sz of [-1.30, -0.72])
+      mb.add('cyl', sx, 0.34, sz, 0.035, 0.86, 0.035, white, { noEdge: true });
+    mb.add('box', 0, 1.20, -1.01, 2.02, 0.07, 0.92, red, { noEdge: true });
+    mb.add('box', 0, 1.27, -1.01, 2.06, 0.05, 0.96, white, { noEdge: true });
+    // bunting line
+    for (let i = 0; i < 7; i++)
+      mb.add('box', -0.90 + i * 0.30, 1.13, -1.01, 0.10, 0.10, 0.02,
+        [0xf2c14e, 0x2f6b5a, 0xc0392b, 0xf4f2ea][i % 4], { noEdge: true, rz: 0.78 });
+    // chairs: four rows of six
+    for (let row = 0; row < 4; row++) for (let c = 0; c < 6; c++) {
+      const x = -0.75 + c * 0.30, z = -0.34 + row * 0.26;
+      mb.add('box', x, 0.08, z, 0.20, 0.05, 0.18, chair, { noEdge: true });
+      mb.add('box', x, 0.13, z - 0.08, 0.20, 0.16, 0.03, chair, { noEdge: true });
+    }
+    // aisle carpet
+    mb.add('box', 0, 0.081, 0.40, 0.34, 0.004, 1.30, red, { noEdge: true });
+    // barrier posts along the front
+    for (let i = 0; i < 7; i++) mb.add('cyl', -0.90 + i * 0.30, 0.08, 1.06, 0.02, 0.30, 0.02, 0x8f959c, { noEdge: true });
+    mb.add('box', 0, 0.34, 1.06, 1.86, 0.02, 0.02, 0x8f959c, { noEdge: true });
+    // ministerial convoy: black cars with a police escort
+    const car = (x, z, col, police) => {
+      mb.add('box', x, 0.08, z, 0.30, 0.16, 0.62, col);
+      mb.add('box', x, 0.24, z - 0.04, 0.26, 0.14, 0.34, col, { noEdge: true });
+      mb.add('box', x, 0.25, z - 0.04, 0.24, 0.09, 0.30, 0x9fc8e0, { glass: true });
+      if (police) mb.add('box', x, 0.38, z - 0.04, 0.16, 0.05, 0.10, 0x2a5aff, { noEdge: true });
+      for (const sx of [-1, 1]) for (const sz of [-0.18, 0.18])
+        mb.add('cyl', x + sx * 0.15, 0.06, z + sz, 0.06, 0.04, 0.06, 0x22262b, { rz: Math.PI / 2, noEdge: true });
+    };
+    car(-1.05, 0.75, 0x1b1f26, false);
+    car(-0.62, 0.78, 0x1b1f26, false);
+    car(-0.20, 0.75, 0xf2f2ec, true);
+    // flag poles at the entrance
+    for (const sx of [-1.20, 1.20]) {
+      mb.add('cyl', sx, 0.08, 1.20, 0.02, 0.90, 0.02, 0xcfcfcf, { noEdge: true });
+      mb.add('plane', sx + 0.14, 0.92, 1.20, 0.26, 0.16, 1, 0xe0702a);
+    }
+  };
+
+  // ---- rooftop helipad markings on tall buildings -----------------
+  const rooftopPad = (mb, w, d, y, col) => {
+    mb.add('cyl24', 0, y, 0, Math.min(w, d) * 0.34, 0.02, Math.min(w, d) * 0.34, 0x3c4046, { noEdge: true });
+    mb.add('cyl24', 0, y + 0.021, 0, Math.min(w, d) * 0.30, 0.004, Math.min(w, d) * 0.30, 0xf2f2ec, { noEdge: true });
+    mb.add('cyl24', 0, y + 0.026, 0, Math.min(w, d) * 0.27, 0.004, Math.min(w, d) * 0.27, 0x3c4046, { noEdge: true });
+    mb.add('box', -0.12, y + 0.03, 0, 0.08, 0.004, 0.34, 0xf2f2ec, { noEdge: true });
+    mb.add('box', 0.12, y + 0.03, 0, 0.08, 0.004, 0.34, 0xf2f2ec, { noEdge: true });
+    mb.add('box', 0, y + 0.03, 0, 0.16, 0.004, 0.08, 0xf2f2ec, { noEdge: true });
+  };
+
   // ================= STYLE PASS: banks, hospitals, city palette ====
   // A modern banking hall: stone base, glazed curtain front, canopy,
   // ATM kiosk and a lit sign band.
@@ -620,6 +721,23 @@
         mb.add('box', s * 0.95, 0.90, 1.02, 0.20, 0.07, 0.20, 0xd8d0bd, { noEdge: true });
       }
       mb.add('box', 0, 0, 1.12, 1.9, 0.06, 0.28, 0xc9bba2, { noEdge: true });
+    };
+  }
+
+  // tall buildings get a rooftop pad so a helicopter can set down on them
+  if (B.office) {
+    const bo = B.office;
+    B.office = (mb, r, th, o) => {
+      bo(mb, r, th, o);
+      const fl = 6, fh = 0.64;
+      if (r() < 0.55) rooftopPad(mb, 2.0, 2.0, fl * fh + 0.12, 0x3c4046);
+    };
+  }
+  if (B.tower) {
+    const bt = B.tower;
+    B.tower = (mb, r, th, o) => {
+      bt(mb, r, th, o);
+      rooftopPad(mb, 1.2, 1.2, 4.98, 0x3c4046);
     };
   }
 })();
