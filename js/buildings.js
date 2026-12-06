@@ -482,6 +482,41 @@
     drain(mb, 0.95, 0.72, 0.96, 0x8a8f94);
   };
 
+
+  // ================= AIRPORT / HELIPAD — extra finish ==============
+  if (B.airport) {
+    const base = B.airport;
+    B.airport = (mb, r, th, o) => {
+      base(mb, r, th, o);
+      mb.add('cyl', -2.30, 2.62, 1.55, 0.02, 0.16, 0.02, 0xa8aeb6, { noEdge: true });
+      mb.add('dome', -2.30, 2.80, 1.55, 0.22, 0.12, 0.22, 0xd8dde2, { noEdge: true });
+      mb.add('box', -0.55, 0.55, 1.62, 1.55, 0.22, 0.26, 0xc4cad2, { noEdge: true });
+      mb.add('box', -1.30, 0.55, 1.62, 0.18, 0.34, 0.34, 0xb0b7bf, { noEdge: true });
+      for (const x of [-1.05, -0.55, -0.05]) mb.add('cyl', x, 0.05, 1.62, 0.05, 0.52, 0.05, 0x9aa1a8, { noEdge: true });
+      mb.add('cyl24', 2.55, 0.05, 0.15, 0.26, 0.42, 0.26, 0xe8e2d4);
+      mb.add('cyl24', 2.55, 0.47, 0.15, 0.27, 0.04, 0.27, 0xb9b2a4, { noEdge: true });
+      mb.add('cyl24', 2.05, 0.05, 0.15, 0.20, 0.34, 0.20, 0xe8e2d4);
+      mb.add('box', 1.65, 0.05, -0.30, 0.30, 0.24, 0.62, 0xd9a13a, { noEdge: true });
+      mb.add('box', -0.5, 0.74, -1.55, 0.06, 0.62, 0.42, 0xd8463c, { noEdge: true });
+      for (const s of [-1, 1]) mb.add('cyl24', -0.5 + s * 0.62, 0.34, -0.55, 0.13, 0.42, 0.13, 0xdfe4e9, { rx: Math.PI / 2, noEdge: true });
+      for (let i = -2.6; i <= 2.6; i += 0.9) for (const s of [-1, 1])
+        mb.add('box', i, 0.14, -1.50 + s * 0.86, 0.07, 0.02, 0.07, 0xffe9a8, { noEdge: true });
+    };
+  }
+  if (B.helipad) {
+    const base = B.helipad;
+    B.helipad = (mb, r, th, o) => {
+      base(mb, r, th, o);
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2 + Math.PI / 4;
+        mb.add('box', Math.cos(a) * 1.55, 0.07, Math.sin(a) * 1.55, 0.09, 0.05, 0.09, 0x8fe0a0, { noEdge: true });
+      }
+      mb.add('cyl24', -0.35, 0.06, 1.05, 0.11, 0.26, 0.11, 0xc0392b);
+      mb.add('cyl24', -0.35, 0.32, 1.05, 0.115, 0.02, 0.115, 0x8a2a20, { noEdge: true });
+      mb.add('cyl', 0.05, 0.06, 1.05, 0.09, 0.14, 0.09, 0x9aa1a8, { noEdge: true });
+    };
+  }
+
   // ================= BAKED-IN detail for public buildings ==========
   if (B.court) {
     const base = B.court;

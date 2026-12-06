@@ -4804,6 +4804,7 @@ function frameBody(now){
  const ph=Math.floor(now/180)%2;matRed.emissiveIntensity=ph?2.6:.15;matBlue.emissiveIntensity=ph?.15:2.6;
  incT+=dt;if(incT>3){incT=0;cash+=pop*1.2*devBonus;updateHud()}
  lastFrameAt=now;
+ if(window.OC&&OC.tick){try{OC.tick(dt,now)}catch(e){if(!OC._terr){OC._terr=1;console.warn('tick',e)}}}
  renderer.render(scene,cam);requestAnimationFrame(frame);
 }
 
@@ -6265,7 +6266,7 @@ try{}catch(e){}
 
 requestAnimationFrame(frame);
 
-window.OC={THREE,scene,renderer,cam,MB,prim,lin,T,THEMES,B,rp,facade,striped,bench,lamp,
-  view:(d,p,y)=>{dist=d;pitch=p;yaw=y},where:()=>({tx,tz}),
-  mats:{matBody,matGlass,matLine,matRed,matBlue},sun,hemi};
+window.OC={THREE,scene,renderer,cam,MB,prim,lin,T,THEMES,B,rp,facade,striped,bench,lamp,FLORA,input,
+  mats:{matBody,matGlass,matLine,matRed,matBlue},sun,hemi,
+  view:(d,p,y)=>{dist=d;pitch=p;yaw=y},where:()=>({tx,tz})};
 })();
