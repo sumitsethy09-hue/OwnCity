@@ -517,6 +517,98 @@
     };
   }
 
+
+  // ================= STYLE PASS: banks, hospitals, city palette ====
+  // A modern banking hall: stone base, glazed curtain front, canopy,
+  // ATM kiosk and a lit sign band.
+  B.bank = (mb, r, th, o) => {
+    o.wall = 0xe8e4da;
+    const stone = 0xcfc8b8, wallc = 0xe8e4da, glass = 0x8fbcd6,
+          frame = 0xb8bcc2, green = 0x1f6f4a, gold = 0xd8b24a;
+    mb.add('box', 0, 0, 0, 2.45, 0.24, 2.05, stone);
+    mb.add('box', 0, 0.24, -0.06, 2.25, 1.28, 1.62, wallc);
+    // glazed front bays with mullions
+    for (let i = -1; i <= 1; i++) {
+      mb.add('box', i * 0.62, 0.34, 0.75, 0.54, 0.92, 0.05, glass, { glass: true });
+      mb.add('box', i * 0.62 + 0.29, 0.34, 0.78, 0.05, 0.98, 0.05, frame, { noEdge: true });
+    }
+    mb.add('box', 0, 0.34, 0.78, 1.98, 0.05, 0.05, frame, { noEdge: true });
+    mb.add('box', 0, 1.24, 0.78, 1.98, 0.05, 0.05, frame, { noEdge: true });
+    // entrance canopy on slim columns
+    mb.add('box', 0, 1.30, 1.00, 1.70, 0.07, 0.62, green, { noEdge: true });
+    for (const x of [-0.72, 0.72]) mb.add('cyl', x, 0.24, 1.22, 0.035, 1.02, 0.035, frame, { noEdge: true });
+    mb.add('box', 0, 0.24, 0.86, 0.62, 0.82, 0.05, 0x2f4258, { noEdge: true });
+    mb.add('box', 0, 0.24, 1.02, 0.90, 0.08, 0.34, 0xc9bba2, { noEdge: true });
+    // sign band + gold crest
+    mb.add('box', 0, 1.34, 0.82, 1.55, 0.24, 0.06, green, { noEdge: true });
+    mb.add('box', 0, 1.40, 0.86, 0.34, 0.12, 0.02, gold, { noEdge: true });
+    mb.add('cyl', 0, 1.72, -0.06, 0.10, 0.42, 0.10, gold, { noEdge: true });
+    // cornice + parapet + rooftop plant
+    band(mb, 2.25, 1.62, 1.50, 0.12, stone, 0.16);
+    parapet(mb, 2.30, 1.68, 1.62, 0.20, wallc, stone);
+    acUnit(mb, -0.62, 1.62, -0.35, 0xd7d9da);
+    // ATM kiosk at the corner
+    mb.add('box', 0.86, 0.24, 1.05, 0.44, 0.62, 0.36, 0x2f4258, { noEdge: true });
+    mb.add('box', 0.86, 0.24, 1.24, 0.30, 0.42, 0.02, glass, { glass: true });
+    mb.add('box', 0.86, 0.86, 1.05, 0.50, 0.05, 0.42, green, { noEdge: true });
+    // steps
+    for (let i = 0; i < 2; i++) mb.add('box', 0, 0.06 + i * 0.09, 1.30 - i * 0.10, 1.30 - i * 0.12, 0.09, 0.22, 0xc9bba2, { noEdge: true });
+  };
+
+  // A contemporary hospital: white body, teal band, glazed atrium,
+  // ambulance canopy and a rooftop helipad with an H.
+  B.hospital = (mb, r, th, o) => {
+    o.wall = 0xf2f3f0;
+    const wallc = 0xf2f3f0, teal = 0x2f8f8a, stone = 0xb7b2a6,
+          frame = 0xe9ebec, glass = 0x9fd0e8;
+    mb.add('box', 0, 0, 0, 2.55, 0.22, 1.85, stone);
+    mb.add('box', 0, 0.22, 0, 2.50, 1.78, 1.80, wallc);
+    // horizontal floor bands
+    for (let f = 1; f <= 2; f++) band(mb, 2.50, 1.80, 0.22 + f * 0.58, 0.07, teal, 0.10);
+    band(mb, 2.50, 1.80, 1.92, 0.10, stone, 0.14);
+    parapet(mb, 2.50, 1.80, 2.02, 0.18, wallc, stone);
+    // rooftop helipad with H
+    mb.add('cyl24', 0.62, 2.02, 0, 0.56, 0.04, 0.56, 0x3a3f46, { noEdge: true });
+    mb.add('cyl24', 0.62, 2.06, 0, 0.44, 0.012, 0.44, 0xf2f2ec, { noEdge: true });
+    mb.add('cyl24', 0.62, 2.072, 0, 0.40, 0.008, 0.40, 0x3a3f46, { noEdge: true });
+    mb.add('box', 0.52, 2.08, 0, 0.06, 0.008, 0.30, 0xf2f2ec, { noEdge: true });
+    mb.add('box', 0.72, 2.08, 0, 0.06, 0.008, 0.30, 0xf2f2ec, { noEdge: true });
+    mb.add('box', 0.62, 2.08, 0, 0.20, 0.008, 0.06, 0xf2f2ec, { noEdge: true });
+    // red cross sign
+    mb.add('box', 0, 1.28, 0.915, 0.13, 0.44, 0.04, 0xd43a34, { noEdge: true });
+    mb.add('box', 0, 1.43, 0.915, 0.44, 0.13, 0.04, 0xd43a34, { noEdge: true });
+    // window bands
+    for (let f = 0; f < 2; f++) {
+      const y = 0.46 + f * 0.58;
+      for (const x of [-0.95, -0.48, 0.48, 0.95])
+        win(mb, x, y, 0.915, 0.32, 0.36, 0, glass, frame, { mullion: true, sill: stone });
+      win(mb, -1.265, y, 0, 0.32, 0.36, 3, glass, frame, { sill: stone });
+      win(mb, 1.265, y, 0, 0.32, 0.36, 2, glass, frame, { sill: stone });
+    }
+    // glazed atrium entrance + ambulance canopy
+    mb.add('box', 0, 0.22, 0.92, 0.92, 0.72, 0.05, glass, { glass: true });
+    mb.add('box', 0, 0.94, 0.92, 0.96, 0.06, 0.08, teal, { noEdge: true });
+    mb.add('box', 0, 1.00, 1.16, 1.30, 0.07, 0.50, teal, { noEdge: true });
+    for (const x of [-0.58, 0.58]) mb.add('cyl', x, 0.22, 1.34, 0.03, 0.78, 0.03, frame, { noEdge: true });
+    mb.add('box', 0, 0, 1.24, 1.34, 0.08, 0.34, 0xc9bba2, { noEdge: true });
+    // ambulance bay marking
+    mb.add('box', 1.02, 0.23, 1.20, 0.42, 0.005, 0.28, 0xd43a34, { noEdge: true });
+    drain(mb, -1.28, -0.30, 1.85, 0x8a8f94);
+  };
+
+  // ---- softer, more modern city palette ----------------------------
+  if (OC.THEMES) {
+    const P = OC.THEMES;
+    if (P.temperate) { P.temperate.wall = [0xf3efe4, 0xe9e2d2, 0xdfd7c4, 0xf6f2e8, 0xe4dccb, 0xd6dde0, 0xcfd8dc, 0xefe4d0];
+      P.temperate.roof = [0xb85a3c, 0xa8503a, 0x9c4a38, 0xc06a44, 0x8f4a3c]; }
+    if (P.lush) { P.lush.wall = [0xf6f3e8, 0xf0e6cf, 0xe8d9c4, 0xdfe8dc, 0xf2ece0, 0xe6dcc4];
+      P.lush.roof = [0xa8503a, 0x94473a, 0xb85a3c, 0x5f7f5a]; }
+    if (P.arid) { P.arid.wall = [0xefe3c8, 0xe6d6b4, 0xf4ecd8, 0xdcc9a4, 0xf0e6cc];
+      P.arid.roof = [0xbc5f3f]; }
+    if (P.cold) { P.cold.wall = [0xe0dbd0, 0xd2ccc0, 0xe8e3d8, 0xc4ccd0, 0xe4d8c0];
+      P.cold.roof = [0x5a626c, 0x6a5a52, 0x7a4a40]; }
+  }
+
   // ================= BAKED-IN detail for public buildings ==========
   if (B.court) {
     const base = B.court;
