@@ -590,6 +590,18 @@
     // barrier posts along the front
     for (let i = 0; i < 7; i++) mb.add('cyl', -0.90 + i * 0.30, 0.08, 1.06, 0.02, 0.30, 0.02, 0x8f959c, { noEdge: true });
     mb.add('box', 0, 0.34, 1.06, 1.86, 0.02, 0.02, 0x8f959c, { noEdge: true });
+
+    // extra event detail: LED screen, speakers, garlands
+    mb.add('box', 0, 0.44, -1.34, 0.92, 0.44, 0.05, 0x1c2430, { noEdge: true });
+    mb.add('box', 0, 0.50, -1.32, 0.80, 0.32, 0.02, 0x2f6b8a, { glass: true });
+    for (const sx of [-1.02, 1.02]) {
+      mb.add('box', sx, 0.08, -0.98, 0.16, 0.42, 0.16, 0x2a2f36, { noEdge: true });
+      mb.add('cyl', sx, 0.20, -0.98, 0.06, 0.06, 0.06, 0x141a20, { rz: Math.PI / 2, noEdge: true });
+      mb.add('cyl', sx, 0.34, -0.98, 0.05, 0.05, 0.05, 0x141a20, { rz: Math.PI / 2, noEdge: true });
+    }
+    for (let i = 0; i < 9; i++)
+      mb.add('dome', -1.00 + i * 0.25, 1.10, -1.44, 0.05, 0.05, 0.03, 0xe8a33a, { noEdge: true });
+
     // ministerial convoy: black cars with a police escort
     const car = (x, z, col, police) => {
       mb.add('box', x, 0.08, z, 0.30, 0.16, 0.62, col);
