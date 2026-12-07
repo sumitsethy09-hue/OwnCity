@@ -13,7 +13,9 @@
   // 1. no self-shadow speckles from the leaf clusters
   (F.iLeaf || []).forEach(m => {
     if (!m) return;
-    m.castShadow = false;
+    m.castShadow = true;
+    m.material.shadowSide = T.DoubleSide;
+    m.material.alphaTest = 0.4;
     m.customDepthMaterial = null;
     m.material.shadowSide = T.FrontSide;
     if ('roughness' in m.material) m.material.roughness = 0.92;

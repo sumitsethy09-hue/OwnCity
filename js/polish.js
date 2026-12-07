@@ -27,7 +27,20 @@
     OC.hemi.color.setHex(0xbcd8ee);
     OC.hemi.groundColor.setHex(0x6a7048);
   }
-  renderer.toneMappingExposure = 1.05;
+  // ---- deeper shadows: strong key, low fill ----------------------
+  if (OC.sun) {
+    OC.sun.intensity = 1.95;
+    OC.sun.shadow.mapSize.set(4096, 4096);
+    if (OC.sun.shadow.map) { OC.sun.shadow.map.dispose(); OC.sun.shadow.map = null; }
+    OC.sun.shadow.bias = -0.00025;
+    OC.sun.shadow.normalBias = 0.022;
+    OC.sun.shadow.radius = 1.4;
+    const sc = OC.sun.shadow.camera;
+    sc.left = -80; sc.right = 80; sc.top = 80; sc.bottom = -80;
+    sc.updateProjectionMatrix();
+  }
+  if (OC.hemi) OC.hemi.intensity = 0.30;
+  renderer.toneMappingExposure = 1.0;
 
   // ---- 3. materials: a little richer, less chalky ------------------
   const m = OC.mats || {};
