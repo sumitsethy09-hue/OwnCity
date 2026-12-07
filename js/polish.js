@@ -55,7 +55,7 @@
   // ---- build badge: tells you which build the browser actually loaded --
   const badge = document.createElement('div');
   badge.id = 'build-badge';
-  badge.textContent = 'build v11';
+  badge.textContent = 'build v12';
   badge.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:26;font:700 10px ui-monospace,monospace;' +
     'color:rgba(30,36,43,.55);background:rgba(255,255,255,.62);padding:3px 7px;border-radius:6px;pointer-events:none';
   document.body.appendChild(badge);
