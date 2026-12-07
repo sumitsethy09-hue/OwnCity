@@ -1,109 +1,129 @@
 /* ============================================================
-   signals.js — working four-way traffic lights
-   Reads the game's own signal phase for each junction and drives
-   real emissive lamps on every traffic post, so traffic and the
-   player both see red / amber / green from any direction.
+   signals.js — one clean, realistic signal per junction
+   A single mast-arm assembly per traffic post: slim pole, arm over
+   the carriageway, three-lens head with visors and a yellow
+   backplate, pedestrian box on the pole. Lamps are emissive and
+   follow the game's own junction phase.
    ============================================================ */
 (function () {
   const OC = window.OC;
   if (!OC || !OC.getChunks || !OC.sigPhaseAt) return;
   const T = OC.THREE, scene = OC.scene, TILE = OC.T;
 
-  const housingGeo = new T.BoxGeometry(0.26, 0.78, 0.22);
-  const lampGeo = new T.SphereGeometry(0.085, 10, 8);
-  const hoodGeo = new T.BoxGeometry(0.20, 0.04, 0.10);
-  const matHousing = new T.MeshStandardMaterial({ color: 0x191d21, roughness: 0.92, metalness: 0.1 });
-
   const RED = 0xd2352a, AMB = 0xe8a53a, GRN = 0x2fae5a;
+  const matDark = new T.MeshStandardMaterial({ color: 0x23282d, roughness: 0.88, metalness: 0.15 });
+  const matBack = new T.MeshStandardMaterial({ color: 0xd8b23a, roughness: 0.8 });
+  const geoPole = new T.CylinderGeometry(0.055, 0.065, 2.7, 8);
+  const geoArm = new T.CylinderGeometry(0.04, 0.045, 1.25, 8);
+  const geoHead = new T.BoxGeometry(0.28, 0.80, 0.20);
+  const geoLens = new T.SphereGeometry(0.075, 10, 8);
+  const geoVisor = new T.BoxGeometry(0.19, 0.03, 0.11);
+  const geoPlate = new T.BoxGeometry(0.40, 0.94, 0.03);
+  const geoPed = new T.BoxGeometry(0.20, 0.34, 0.16);
 
-  const heads = new Map();          // key -> {group, lamps:{ns:[],ew:[]}}
-  const live = new Set();
+  const heads = new Map(), live = new Set();
 
-  function makeHead(gx, gz, angle) {
+  function makeSignal(gx, gz, yaw) {
     const g = new T.Group();
-    const h = new T.Mesh(housingGeo, matHousing);
-    h.position.y = 2.05; h.castShadow = true;
-    g.add(h);
-    const lamps = { ns: [], ew: [] };
+    // pole on the kerb
+    const pole = new T.Mesh(geoPole, matDark);
+    pole.position.y = 1.35; pole.castShadow = true; g.add(pole);
+    // arm reaching over the lane
+    const arm = new T.Mesh(geoArm, matDark);
+    arm.rotation.z = Math.PI / 2; arm.position.set(-0.62, 2.58, 0); g.add(arm);
+    // head hanging at the arm end
+    const head = new T.Group();
+    head.position.set(-1.18, 2.10, 0);
+    const plate = new T.Mesh(geoPlate, matBack);
+    plate.position.z = -0.02; head.add(plate);
+    const box = new T.Mesh(geoHead, matDark); box.castShadow = true; head.add(box);
+    const lamps = [];
     [0.26, 0, -0.26].forEach((dy, i) => {
-      const m = new T.Mesh(lampGeo, new T.MeshStandardMaterial({
-        color: 0x1a1a1a, emissive: 0x000000, emissiveIntensity: 0, roughness: 0.35
+      const m = new T.Mesh(geoLens, new T.MeshStandardMaterial({
+        color: 0x1a1a1a, emissive: 0x000000, emissiveIntensity: 0, roughness: 0.3
       }));
-      m.position.set(0, 2.05 + dy, 0.115);
-      g.add(m);
-      const hd = new T.Mesh(hoodGeo, matHousing);
-      hd.position.set(0, 2.05 + dy + 0.10, 0.16);
-      g.add(hd);
-      lamps.ns.push(m); lamps.ew.push(m);
+      m.position.set(0, dy, 0.11); head.add(m); lamps.push(m);
+      const v = new T.Mesh(geoVisor, matDark);
+      v.position.set(0, dy + 0.085, 0.155); head.add(v);
     });
-    // pole + arm so it reads as a real mast from any side
-    const pole = new T.Mesh(new T.CylinderGeometry(0.055, 0.055, 2.9, 8), matHousing);
-    pole.position.y = 1.45; g.add(pole);
-    const arm = new T.Mesh(new T.CylinderGeometry(0.042, 0.042, 0.62, 8), matHousing);
-    arm.rotation.z = Math.PI / 2; arm.position.set(-0.30, 2.62, 0); g.add(arm);
+    g.add(head);
+    // pedestrian box lower on the pole
+    const ped = new T.Mesh(geoPed, matDark);
+    ped.position.set(0.16, 1.30, 0); g.add(ped);
+    const pl = new T.Mesh(geoLens, new T.MeshStandardMaterial({ color: 0x1a1a1a, emissive: 0x000000, emissiveIntensity: 0 }));
+    pl.position.set(0.16, 1.40, 0.09); pl.scale.setScalar(0.7); g.add(pl);
 
-    const x = (gx + 0.5) * TILE, z = (gz + 0.5) * TILE;
-    const r = TILE * 0.44;
-    g.position.set(x + Math.sin(angle) * r, 0, z + Math.cos(angle) * r);
-    g.rotation.y = angle;
+    g.position.set((gx + 0.5) * TILE, 0, (gz + 0.5) * TILE);
+    g.rotation.y = yaw;
     scene.add(g);
-    return { group: g, lamps };
+    return { group: g, lamps, ped: pl, head };
   }
 
   function scan() {
     const chunks = OC.getChunks() || [];
-    live.clear();
+    const posts = [];
     for (const ch of chunks) {
       const cells = ch && ch.cells; if (!cells) continue;
-      for (const c of cells) {
-        if (!c || !c.b || c.b.kind !== 'trafficpost') continue;
-        live.add(c.gx + ',' + c.gz);
-      }
+      for (const c of cells) if (c && c.b && c.b.kind === 'trafficpost') posts.push(c);
     }
-    // create missing heads: one facing each of the four approaches
+    // keep a single signal per junction: drop posts sitting next to another
+    live.clear();
+    for (let i = 0; i < posts.length; i++) {
+      const a = posts[i];
+      let keep = true;
+      for (let j = 0; j < posts.length; j++) {
+        if (i === j) continue;
+        const b = posts[j];
+        const d = Math.abs(a.gx - b.gx) + Math.abs(a.gz - b.gz);
+        if (d === 0) { if (j < i) keep = false; }
+        else if (d <= 2) { if (j < i) keep = false; }
+      }
+      if (keep) live.add(a.gx + ',' + a.gz);
+    }
     for (const key of live) {
       if (heads.has(key)) continue;
       const [gx, gz] = key.split(',').map(Number);
-      const set = [];
-      for (let i = 0; i < 4; i++) set.push(makeHead(gx, gz, i * Math.PI / 2));
-      heads.set(key, set);
+      // face the arm across the road
+      const yaw = (Math.abs(gx * 7 + gz * 13) % 2) ? Math.PI / 2 : 0;
+      heads.set(key, makeSignal(gx, gz, yaw));
     }
-    // drop heads whose post is gone
-    for (const [key, set] of heads) {
+    for (const [key, h] of heads) {
       if (live.has(key)) continue;
-      set.forEach(h => { scene.remove(h.group); h.group.traverse(o => { if (o.material && o.material.dispose && o !== matHousing) o.material.dispose(); }); });
+      scene.remove(h.group);
+      h.group.traverse(o => { if (o.material && o.material !== matDark && o.material !== matBack && o.material.dispose) o.material.dispose(); });
       heads.delete(key);
     }
   }
 
-  function paint(lamps, state) {
+  function paint(lamps, st) {
     const order = ['r', 'y', 'g'];
     lamps.forEach((m, i) => {
-      const on = order[i] === state;
+      const on = order[i] === st;
       const col = i === 0 ? RED : i === 1 ? AMB : GRN;
       m.material.emissive.setHex(on ? col : 0x000000);
-      m.material.emissiveIntensity = on ? 1.6 : 0;
-      m.material.color.setHex(on ? col : 0x1a1a1a);
+      m.material.emissiveIntensity = on ? 1.8 : 0;
+      m.material.color.setHex(on ? col : 0x181818);
     });
   }
 
-  let t0 = performance.now(), lastScan = 0;
+  let lastScan = 0;
   OC.tick = (function (prev) {
     return function (dt, now) {
       if (prev) prev(dt, now);
       const ts = now || performance.now();
-      if (ts - lastScan > 1200) { lastScan = ts; scan(); }
-      for (const [key, set] of heads) {
+      if (ts - lastScan > 1500) { lastScan = ts; scan(); }
+      for (const [key, h] of heads) {
         const [gx, gz] = key.split(',').map(Number);
         const ph = OC.sigPhaseAt(gx, gz);
-        set.forEach((h, i) => {
-          // heads facing N/S follow the north-south phase, E/W the other
-          const st = (i % 2 === 0) ? ph.ns : ph.ew;
-          paint(h.lamps.ns, st);
-        });
+        const facingNS = Math.abs(h.group.rotation.y) < 0.1;
+        paint(h.lamps, facingNS ? ph.ns : ph.ew);
+        const walk = (facingNS ? ph.ns : ph.ew) === 'r';
+        h.ped.material.emissive.setHex(walk ? GRN : RED);
+        h.ped.material.emissiveIntensity = 1.2;
+        h.ped.material.color.setHex(walk ? GRN : RED);
       }
     };
   })(OC.tick);
 
-  console.info('[signals] four-way lights active');
+  console.info('[signals] one mast-arm signal per junction');
 })();
