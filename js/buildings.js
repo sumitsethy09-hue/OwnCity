@@ -753,4 +753,42 @@
       rooftopPad(mb, 1.2, 1.2, 4.98, 0x3c4046);
     };
   }
+
+  // ================= TRAFFIC POST (real mast-arm signal) ===========
+  // Slim kerbside pole with a mast arm over the carriageway and a
+  // compact three-lens head, so the road stays clear for traffic.
+  B.trafficpost = (mb, r, th, o) => {
+    o.wall = 0x2f3438;
+    const pole = 0x8a9096, dark = 0x22272c, head = 0x1b2024,
+          red = 0xd2352a, amb = 0xe8a53a, grn = 0x2fae5a;
+    const X = 1.30;                       // kerb line
+    // foundation + pole
+    mb.add('box', X, 0, 0, 0.26, 0.07, 0.26, 0x9aa0a6, { noEdge: true });
+    mb.add('cyl', X, 0.07, 0, 0.058, 2.30, 0.058, pole);
+    mb.add('cyl24', X, 2.34, 0, 0.065, 0.05, 0.065, dark, { noEdge: true });
+    // mast arm reaching over the road
+    mb.add('cyl24', X - 0.62, 2.22, 0, 0.048, 1.24, 0.048, pole, { rz: Math.PI / 2, noEdge: true });
+    mb.add('box', X - 0.02, 2.12, 0, 0.10, 0.16, 0.10, dark, { noEdge: true });
+    // signal head hanging from the arm
+    const hx = X - 1.16, hy = 1.62;
+    mb.add('box', hx, hy, 0, 0.30, 0.80, 0.24, head);
+    mb.add('box', hx, hy + 0.80, 0, 0.34, 0.05, 0.28, dark, { noEdge: true });
+    mb.add('box', hx, hy - 0.04, 0, 0.26, 0.03, 0.20, dark, { noEdge: true });
+    mb.add('cyl24', hx, hy + 0.62, 0.10, 0.085, 0.03, 0.085, red, { rx: Math.PI / 2, glass: true });
+    mb.add('cyl24', hx, hy + 0.38, 0.10, 0.085, 0.03, 0.085, amb, { rx: Math.PI / 2, glass: true });
+    mb.add('cyl24', hx, hy + 0.14, 0.10, 0.085, 0.03, 0.085, grn, { rx: Math.PI / 2, glass: true });
+    // hoods over each lens
+    for (const dy of [0.62, 0.38, 0.14])
+      mb.add('box', hx, hy + dy + 0.10, 0.13, 0.20, 0.03, 0.10, head, { noEdge: true });
+    // pedestrian signal + push button on the pole
+    mb.add('box', X - 0.16, 1.44, 0, 0.22, 0.30, 0.18, head);
+    mb.add('box', X - 0.16, 1.56, 0.09, 0.13, 0.10, 0.02, 0xd2352a, { glass: true });
+    mb.add('box', X - 0.16, 1.46, 0.09, 0.13, 0.07, 0.02, 0x2fae5a, { glass: true });
+    mb.add('box', X - 0.09, 1.02, 0, 0.10, 0.14, 0.10, 0xd8b24a, { noEdge: true });
+    // control cabinet at the kerb
+    mb.add('box', X + 0.34, 0, -0.30, 0.28, 0.52, 0.22, 0xb9bec4);
+    mb.add('box', X + 0.34, 0.52, -0.30, 0.32, 0.04, 0.26, 0x9aa0a6, { noEdge: true });
+    // reflective band + kerb bollard
+    mb.add('cyl24', X, 0.95, 0, 0.062, 0.12, 0.062, 0xe8c65a, { noEdge: true });
+  };
 })();
