@@ -18,14 +18,14 @@
     if (mobile) {
       // ---- low-memory profile -------------------------------------
       if (sun && sun.shadow) {
-        sun.shadow.mapSize.set(1024, 1024);
+        sun.shadow.mapSize.set(512, 512);
         if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
         const c = sun.shadow.camera;
         c.left = -55; c.right = 55; c.top = 55; c.bottom = -55;
         c.updateProjectionMatrix();
       }
       if (r) {
-        r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.15));
+        r.setPixelRatio(1);
         r.shadowMap.type = OC.THREE.PCFShadowMap;
       }
       // trees stop writing to the shadow map, but keep their own shading
@@ -35,7 +35,7 @@
     } else {
       // ---- desktop profile ----------------------------------------
       if (sun && sun.shadow) {
-        sun.shadow.mapSize.set(2048, 2048);
+        sun.shadow.mapSize.set(1024, 1024);
         if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
         const c = sun.shadow.camera;
         c.left = -80; c.right = 80; c.top = 80; c.bottom = -80;

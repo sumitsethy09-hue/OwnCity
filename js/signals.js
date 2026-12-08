@@ -8,6 +8,8 @@
 (function () {
   const OC = window.OC;
   if (!OC || !OC.getChunks || !OC.sigPhaseAt) return;
+  const LOW = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+  if (LOW) { console.info('[signals] skipped on mobile'); return; }
   const T = OC.THREE, scene = OC.scene, TILE = OC.T;
 
   const RED = 0xd2352a, AMB = 0xe8a53a, GRN = 0x2fae5a;
