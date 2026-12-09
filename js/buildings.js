@@ -503,134 +503,20 @@
         mb.add('box', i, 0.14, -1.50 + s * 0.86, 0.07, 0.02, 0.07, 0xffe9a8, { noEdge: true });
     };
   }
-
-
-
-
-  // ================= ROOFTOP HELIPAD (no aircraft parked) ==========
-  // A pad carried on a slim support structure, so it sits above the
-  // street like a pad on a building roof instead of lying on the grass.
-  B.helipad = (mb, r, th, o) => {
-    o.wall = 0xb9b2a4;
-    const pad = 0x3c4046, mark = 0xf2f2ec, conc = 0xa8aeb4, col = 0xc9c2b4, dark = 0x6f757c;
-    const H = 1.34;                                  // deck height
-    // support: four corner columns, cross beams and a lift core
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      mb.add('box', sx * 1.18, 0, sz * 1.18, 0.26, H, 0.26, col);
-      mb.add('box', sx * 1.18, 0, sz * 1.18, 0.32, 0.10, 0.32, 0xb0a998, { noEdge: true });
-    }
-    mb.add('box', 0, H - 0.24, 1.18, 2.60, 0.18, 0.22, col, { noEdge: true });
-    mb.add('box', 0, H - 0.24, -1.18, 2.60, 0.18, 0.22, col, { noEdge: true });
-    mb.add('box', 1.18, H - 0.24, 0, 0.22, 0.18, 2.60, col, { noEdge: true });
-    mb.add('box', -1.18, H - 0.24, 0, 0.22, 0.18, 2.60, col, { noEdge: true });
-    // lift / stair core at the back corner
-    mb.add('box', -0.96, 0, -0.96, 0.62, H + 0.46, 0.62, 0xd8d2c4);
-    mb.add('box', -0.96, H + 0.46, -0.96, 0.68, 0.06, 0.68, 0xb0a998, { noEdge: true });
-    mb.add('box', -0.96, 0.10, -0.64, 0.30, 0.72, 0.04, 0x2f4258, { noEdge: true });
-    // deck slab + parapet rail
-    mb.add('box', 0, H, 0, 2.86, 0.14, 2.86, conc);
-    mb.add('box', 0, H + 0.14, 0, 2.86, 0.03, 2.86, 0xb8bcc0, { noEdge: true });
-    for (const sz of [-1.40, 1.40]) mb.add('box', 0, H + 0.17, sz, 2.80, 0.06, 0.05, dark, { noEdge: true });
-    for (const sx of [-1.40, 1.40]) mb.add('box', sx, H + 0.17, 0, 0.05, 0.06, 2.80, dark, { noEdge: true });
-    // pad markings
-    const y0 = H + 0.17;
-    mb.add('cyl24', 0, y0, 0, 1.26, 0.02, 1.26, pad);
-    mb.add('cyl24', 0, y0 + 0.022, 0, 1.16, 0.005, 1.16, mark, { noEdge: true });
-    mb.add('cyl24', 0, y0 + 0.028, 0, 1.08, 0.005, 1.08, pad, { noEdge: true });
-    mb.add('box', -0.27, y0 + 0.034, 0, 0.17, 0.005, 0.84, mark, { noEdge: true });
-    mb.add('box', 0.27, y0 + 0.034, 0, 0.17, 0.005, 0.84, mark, { noEdge: true });
-    mb.add('box', 0, y0 + 0.034, 0, 0.38, 0.005, 0.17, mark, { noEdge: true });
-    for (let i = 0; i < 8; i++) {
-      const a = i / 8 * 6.2832 + 0.39;
-      mb.add('dome', Math.cos(a) * 1.22, y0 + 0.02, Math.sin(a) * 1.22, 0.05, 0.045, 0.05, 0xffd45a, { noEdge: true });
-    }
-    // corner lights + windsock on the deck
-    for (let i = 0; i < 4; i++) {
-      const a = i * Math.PI / 2 + Math.PI / 4;
-      mb.add('box', Math.cos(a) * 1.36, y0 + 0.01, Math.sin(a) * 1.36, 0.09, 0.05, 0.09, 0x8fe0a0, { noEdge: true });
-    }
-    mb.add('cyl', 1.22, y0, -1.20, 0.025, 0.70, 0.025, 0xd8d4ca, { noEdge: true });
-    mb.add('cone', 1.22, y0 + 0.70, -1.20, 0.11, 0.34, 0.11, 0xe2602f, { rx: Math.PI / 2, noEdge: true });
-    // tie-down rings
-    for (const x of [-0.72, 0.72]) for (const z of [-0.72, 0.72])
-      mb.add('cyl24', x, y0 + 0.004, z, 0.032, 0.012, 0.032, 0x8a9096, { noEdge: true });
-  };
-
-  // ================= GRAND EVENT GROUND ============================
-  // Stage with pandal, rows of chairs, bunting and a ministerial
-  // convoy parked at the side.
-  B.event = (mb, r, th, o) => {
-    o.wall = 0xd8d2c4;
-    const lawn = 0x6f9a4e, pave = 0xb9b2a4, chair = 0xe8e2d4,
-          stage = 0xc4a35a, red = 0xb03a2e, white = 0xf4f2ea;
-    // ground + paved apron
-    mb.add('box', 0, 0, 0, 2.94, 0.05, 2.94, lawn, { noEdge: true });
-    mb.add('box', 0, 0.05, 0, 2.60, 0.03, 2.60, pave, { noEdge: true });
-    // stage platform + backdrop + podium
-    mb.add('box', 0, 0.08, -1.02, 1.90, 0.26, 0.72, stage);
-    mb.add('box', 0, 0.34, -1.30, 1.94, 0.62, 0.10, red, { noEdge: true });
-    mb.add('box', 0, 0.50, -1.24, 0.70, 0.22, 0.03, white, { noEdge: true });
-    mb.add('box', 0, 0.34, -0.86, 0.26, 0.34, 0.18, 0x8a5a2a, { noEdge: true });   // podium
-    // pandal roof over the stage on four poles
-    for (const sx of [-0.95, 0.95]) for (const sz of [-1.30, -0.72])
-      mb.add('cyl', sx, 0.34, sz, 0.035, 0.86, 0.035, white, { noEdge: true });
-    mb.add('box', 0, 1.20, -1.01, 2.02, 0.07, 0.92, red, { noEdge: true });
-    mb.add('box', 0, 1.27, -1.01, 2.06, 0.05, 0.96, white, { noEdge: true });
-    // bunting line
-    for (let i = 0; i < 7; i++)
-      mb.add('box', -0.90 + i * 0.30, 1.13, -1.01, 0.10, 0.10, 0.02,
-        [0xf2c14e, 0x2f6b5a, 0xc0392b, 0xf4f2ea][i % 4], { noEdge: true, rz: 0.78 });
-    // chairs: four rows of six
-    for (let row = 0; row < 4; row++) for (let c = 0; c < 6; c++) {
-      const x = -0.75 + c * 0.30, z = -0.34 + row * 0.26;
-      mb.add('box', x, 0.08, z, 0.20, 0.05, 0.18, chair, { noEdge: true });
-      mb.add('box', x, 0.13, z - 0.08, 0.20, 0.16, 0.03, chair, { noEdge: true });
-    }
-    // aisle carpet
-    mb.add('box', 0, 0.081, 0.40, 0.34, 0.004, 1.30, red, { noEdge: true });
-    // barrier posts along the front
-    for (let i = 0; i < 7; i++) mb.add('cyl', -0.90 + i * 0.30, 0.08, 1.06, 0.02, 0.30, 0.02, 0x8f959c, { noEdge: true });
-    mb.add('box', 0, 0.34, 1.06, 1.86, 0.02, 0.02, 0x8f959c, { noEdge: true });
-
-    // extra event detail: LED screen, speakers, garlands
-    mb.add('box', 0, 0.44, -1.34, 0.92, 0.44, 0.05, 0x1c2430, { noEdge: true });
-    mb.add('box', 0, 0.50, -1.32, 0.80, 0.32, 0.02, 0x2f6b8a, { glass: true });
-    for (const sx of [-1.02, 1.02]) {
-      mb.add('box', sx, 0.08, -0.98, 0.16, 0.42, 0.16, 0x2a2f36, { noEdge: true });
-      mb.add('cyl', sx, 0.20, -0.98, 0.06, 0.06, 0.06, 0x141a20, { rz: Math.PI / 2, noEdge: true });
-      mb.add('cyl', sx, 0.34, -0.98, 0.05, 0.05, 0.05, 0x141a20, { rz: Math.PI / 2, noEdge: true });
-    }
-    for (let i = 0; i < 9; i++)
-      mb.add('dome', -1.00 + i * 0.25, 1.10, -1.44, 0.05, 0.05, 0.03, 0xe8a33a, { noEdge: true });
-
-    // ministerial convoy: black cars with a police escort
-    const car = (x, z, col, police) => {
-      mb.add('box', x, 0.08, z, 0.30, 0.16, 0.62, col);
-      mb.add('box', x, 0.24, z - 0.04, 0.26, 0.14, 0.34, col, { noEdge: true });
-      mb.add('box', x, 0.25, z - 0.04, 0.24, 0.09, 0.30, 0x9fc8e0, { glass: true });
-      if (police) mb.add('box', x, 0.38, z - 0.04, 0.16, 0.05, 0.10, 0x2a5aff, { noEdge: true });
-      for (const sx of [-1, 1]) for (const sz of [-0.18, 0.18])
-        mb.add('cyl', x + sx * 0.15, 0.06, z + sz, 0.06, 0.04, 0.06, 0x22262b, { rz: Math.PI / 2, noEdge: true });
+  if (B.helipad) {
+    const base = B.helipad;
+    B.helipad = (mb, r, th, o) => {
+      base(mb, r, th, o);
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2 + Math.PI / 4;
+        mb.add('box', Math.cos(a) * 1.55, 0.07, Math.sin(a) * 1.55, 0.09, 0.05, 0.09, 0x8fe0a0, { noEdge: true });
+      }
+      mb.add('cyl24', -0.35, 0.06, 1.05, 0.11, 0.26, 0.11, 0xc0392b);
+      mb.add('cyl24', -0.35, 0.32, 1.05, 0.115, 0.02, 0.115, 0x8a2a20, { noEdge: true });
+      mb.add('cyl', 0.05, 0.06, 1.05, 0.09, 0.14, 0.09, 0x9aa1a8, { noEdge: true });
     };
-    car(-1.05, 0.75, 0x1b1f26, false);
-    car(-0.62, 0.78, 0x1b1f26, false);
-    car(-0.20, 0.75, 0xf2f2ec, true);
-    // flag poles at the entrance
-    for (const sx of [-1.20, 1.20]) {
-      mb.add('cyl', sx, 0.08, 1.20, 0.02, 0.90, 0.02, 0xcfcfcf, { noEdge: true });
-      mb.add('plane', sx + 0.14, 0.92, 1.20, 0.26, 0.16, 1, 0xe0702a);
-    }
-  };
+  }
 
-  // ---- rooftop helipad markings on tall buildings -----------------
-  const rooftopPad = (mb, w, d, y, col) => {
-    mb.add('cyl24', 0, y, 0, Math.min(w, d) * 0.34, 0.02, Math.min(w, d) * 0.34, 0x3c4046, { noEdge: true });
-    mb.add('cyl24', 0, y + 0.021, 0, Math.min(w, d) * 0.30, 0.004, Math.min(w, d) * 0.30, 0xf2f2ec, { noEdge: true });
-    mb.add('cyl24', 0, y + 0.026, 0, Math.min(w, d) * 0.27, 0.004, Math.min(w, d) * 0.27, 0x3c4046, { noEdge: true });
-    mb.add('box', -0.12, y + 0.03, 0, 0.08, 0.004, 0.34, 0xf2f2ec, { noEdge: true });
-    mb.add('box', 0.12, y + 0.03, 0, 0.08, 0.004, 0.34, 0xf2f2ec, { noEdge: true });
-    mb.add('box', 0, y + 0.03, 0, 0.16, 0.004, 0.08, 0xf2f2ec, { noEdge: true });
-  };
 
   // ================= STYLE PASS: banks, hospitals, city palette ====
   // A modern banking hall: stone base, glazed curtain front, canopy,
@@ -736,59 +622,4 @@
       mb.add('box', 0, 0, 1.12, 1.9, 0.06, 0.28, 0xc9bba2, { noEdge: true });
     };
   }
-
-  // tall buildings get a rooftop pad so a helicopter can set down on them
-  if (B.office) {
-    const bo = B.office;
-    B.office = (mb, r, th, o) => {
-      bo(mb, r, th, o);
-      const fl = 6, fh = 0.64;
-      if (r() < 0.55) rooftopPad(mb, 2.0, 2.0, fl * fh + 0.12, 0x3c4046);
-    };
-  }
-  if (B.tower) {
-    const bt = B.tower;
-    B.tower = (mb, r, th, o) => {
-      bt(mb, r, th, o);
-      rooftopPad(mb, 1.2, 1.2, 4.98, 0x3c4046);
-    };
-  }
-
-  // ================= TRAFFIC POST (real mast-arm signal) ===========
-  // Slim kerbside pole with a mast arm over the carriageway and a
-  // compact three-lens head, so the road stays clear for traffic.
-  B.trafficpost = (mb, r, th, o) => {
-    o.wall = 0x2f3438;
-    const pole = 0x8a9096, dark = 0x22272c, head = 0x1b2024,
-          red = 0xd2352a, amb = 0xe8a53a, grn = 0x2fae5a;
-    const X = 1.30;                       // kerb line
-    // foundation + pole
-    mb.add('box', X, 0, 0, 0.26, 0.07, 0.26, 0x9aa0a6, { noEdge: true });
-    mb.add('cyl', X, 0.07, 0, 0.058, 2.30, 0.058, pole);
-    mb.add('cyl24', X, 2.34, 0, 0.065, 0.05, 0.065, dark, { noEdge: true });
-    // mast arm reaching over the road
-    mb.add('cyl24', X - 0.62, 2.22, 0, 0.048, 1.24, 0.048, pole, { rz: Math.PI / 2, noEdge: true });
-    mb.add('box', X - 0.02, 2.12, 0, 0.10, 0.16, 0.10, dark, { noEdge: true });
-    // signal head hanging from the arm
-    const hx = X - 1.16, hy = 1.62;
-    mb.add('box', hx, hy, 0, 0.30, 0.80, 0.24, head);
-    mb.add('box', hx, hy + 0.80, 0, 0.34, 0.05, 0.28, dark, { noEdge: true });
-    mb.add('box', hx, hy - 0.04, 0, 0.26, 0.03, 0.20, dark, { noEdge: true });
-    mb.add('cyl24', hx, hy + 0.62, 0.10, 0.085, 0.03, 0.085, red, { rx: Math.PI / 2, glass: true });
-    mb.add('cyl24', hx, hy + 0.38, 0.10, 0.085, 0.03, 0.085, amb, { rx: Math.PI / 2, glass: true });
-    mb.add('cyl24', hx, hy + 0.14, 0.10, 0.085, 0.03, 0.085, grn, { rx: Math.PI / 2, glass: true });
-    // hoods over each lens
-    for (const dy of [0.62, 0.38, 0.14])
-      mb.add('box', hx, hy + dy + 0.10, 0.13, 0.20, 0.03, 0.10, head, { noEdge: true });
-    // pedestrian signal + push button on the pole
-    mb.add('box', X - 0.16, 1.44, 0, 0.22, 0.30, 0.18, head);
-    mb.add('box', X - 0.16, 1.56, 0.09, 0.13, 0.10, 0.02, 0xd2352a, { glass: true });
-    mb.add('box', X - 0.16, 1.46, 0.09, 0.13, 0.07, 0.02, 0x2fae5a, { glass: true });
-    mb.add('box', X - 0.09, 1.02, 0, 0.10, 0.14, 0.10, 0xd8b24a, { noEdge: true });
-    // control cabinet at the kerb
-    mb.add('box', X + 0.34, 0, -0.30, 0.28, 0.52, 0.22, 0xb9bec4);
-    mb.add('box', X + 0.34, 0.52, -0.30, 0.32, 0.04, 0.26, 0x9aa0a6, { noEdge: true });
-    // reflective band + kerb bollard
-    mb.add('cyl24', X, 0.95, 0, 0.062, 0.12, 0.062, 0xe8c65a, { noEdge: true });
-  };
 })();
