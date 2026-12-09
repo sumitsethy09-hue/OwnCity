@@ -82,7 +82,7 @@ const icon=k=>{const ic=IC[k]||IC.inspect;return `<svg viewBox="0 0 24 24" fill=
 const CATS=[['City','c'],['All',null],['Roads & River','r'],['Housing','h'],['Offices','o'],['Industry & Farm','i'],['Services','s'],['Transport','t'],['Civic & Leisure','l'],['Utilities','u'],['Parks','p']];
 const TOOLS=[
  {id:'wall',n:'Boundary',cost:40,k:'c'},{id:'gate',n:'Entry Gate',cost:600,k:'c'},
- {id:'inspect',n:'Inspect',cost:0,k:'r',c:1},{id:'road',n:'Road (1 lane)',cost:50,k:'r'},{id:'path',n:'Footpath',cost:25,k:'r'},{id:'unroad',n:'Clear Roads (area)',cost:0,k:'r'},{id:'river',n:'River Canal',cost:120,k:'r'},{id:'clear',n:'Bulldoze',cost:0,k:'r',c:1},{id:'signal',n:'Traffic Signal',cost:180,k:'r'},{id:'cutter',n:'Rock Cutter',cost:250,k:'r'},{id:'rotate',n:'Rotate',cost:0,k:'r',c:1},
+ {id:'inspect',n:'Inspect',cost:0,k:'r',c:1},{id:'road',n:'Road (1 lane)',cost:50,k:'r'},{id:'overbridge',n:'Overbridge',cost:2400,k:'r'},{id:'path',n:'Footpath',cost:25,k:'r'},{id:'unroad',n:'Clear Roads (area)',cost:0,k:'r'},{id:'river',n:'River Canal',cost:120,k:'r'},{id:'clear',n:'Bulldoze',cost:0,k:'r',c:1},{id:'signal',n:'Traffic Signal',cost:180,k:'r'},{id:'cutter',n:'Rock Cutter',cost:250,k:'r'},{id:'rotate',n:'Rotate',cost:0,k:'r',c:1},
  {id:'house',n:'House',cost:800,k:'h'},{id:'villa',n:'Villa',cost:1800,k:'h'},{id:'apartment',n:'Apartment',cost:3200,k:'h'},
  {id:'office',n:'Office',cost:4500,k:'o'},{id:'tower',n:'Clock Tower',cost:6000,k:'o'},{id:'dome',n:'Dome Hall',cost:5000,k:'o'},
  {id:'factory',n:'Factory',cost:3500,k:'i'},{id:'godown',n:'Sand & Cement Godown',cost:4200,k:'i'},{id:'cement',n:'Cement Factory',cost:9500,k:'i'},{id:'tractorshow',n:'Tractor Showroom',cost:6800,k:'t'},{id:'turbine',n:'Wind Turbine',cost:2800,k:'i'},{id:'farm',n:'Farmland',cost:150,k:'i'},{id:'barn',n:'Red Barn',cost:900,k:'i'},{id:'silo',n:'Grain Silo',cost:700,k:'i'},
@@ -6269,6 +6269,5 @@ requestAnimationFrame(frame);
 window.OC={THREE,scene,renderer,cam,MB,prim,lin,T,THEMES,B,rp,facade,striped,bench,lamp,FLORA,input,
   mats:{matBody,matGlass,matLine,matRed,matBlue},sun,hemi,
   view:(d,p,y)=>{dist=d;pitch=p;yaw=y},where:()=>({tx,tz}),
-  getChunks:()=>chunkArr,sigPhaseAt:(gx,gz)=>sigPhaseAt(gx,gz),
   getCash:()=>cash,spend:n=>{if(cash<n)return false;cash-=n;updateHud();return true},toast:m=>{try{toast(m)}catch(e){}}};
 })();

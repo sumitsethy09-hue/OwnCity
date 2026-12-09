@@ -27,20 +27,7 @@
     OC.hemi.color.setHex(0xbcd8ee);
     OC.hemi.groundColor.setHex(0x6a7048);
   }
-  // ---- deeper shadows: strong key, low fill ----------------------
-  if (OC.sun) {
-    OC.sun.intensity = 1.95;
-    OC.sun.shadow.mapSize.set(4096, 4096);
-    if (OC.sun.shadow.map) { OC.sun.shadow.map.dispose(); OC.sun.shadow.map = null; }
-    OC.sun.shadow.bias = -0.00025;
-    OC.sun.shadow.normalBias = 0.022;
-    OC.sun.shadow.radius = 1.4;
-    const sc = OC.sun.shadow.camera;
-    sc.left = -80; sc.right = 80; sc.top = 80; sc.bottom = -80;
-    sc.updateProjectionMatrix();
-  }
-  if (OC.hemi) OC.hemi.intensity = 0.30;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 1.05;
 
   // ---- 3. materials: a little richer, less chalky ------------------
   const m = OC.mats || {};
@@ -68,7 +55,7 @@
   // ---- build badge: tells you which build the browser actually loaded --
   const badge = document.createElement('div');
   badge.id = 'build-badge';
-  badge.textContent = 'build v17';
+  badge.textContent = 'build v11';
   badge.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:26;font:700 10px ui-monospace,monospace;' +
     'color:rgba(30,36,43,.55);background:rgba(255,255,255,.62);padding:3px 7px;border-radius:6px;pointer-events:none';
   document.body.appendChild(badge);
