@@ -1413,19 +1413,56 @@ B.party=(mb,r,th,o)=>{
 B.railline=(mb,r,th,o)=>{o.wall=0x6b655c};
 B.metroline=(mb,r,th,o)=>{o.wall=0xc4cad0};
 function bGeo(b,gx,gz){
- if(b.mb)return b.mb;const mb=new MB(),o={wall:b.wall};
+ if(b.mb)return b.mb;
+ if(b.stack&&b.stack.length){b.mb=floorMB(b,gx,gz);return b.mb}   // a house that grew upwards
+ const mb=new MB(),o={wall:b.wall};
  const th=THEMES[themeName(gx,gz)];
  B[b.kind](mb,rng32(b.seed),th,o);b.wall=o.wall;
- if(b.stack&&b.stack.length){                    // construction added on top
-  let top=0;for(let i=1;i<mb.p.length;i+=3)if(mb.p[i]>top)top=mb.p[i];
-  for(const k of b.stack){
-   if(!B[k])continue;
-   const sb=new MB();B[k](sb,rng32(b.seed+7),th,{wall:b.wall});sb.freeze();
-   let h=0;for(let i=1;i<sb.p.length;i+=3)if(sb.p[i]>h)h=sb.p[i];
-   appendMB(mb,sb,0,top,0,0,1);top+=h;
-  }
- }
  b.mb=mb.freeze();return b.mb;
+}
+// A floor added on top rebuilds the house as one taller building: the same
+// footprint, one more storey, and the roof moved up to the new top. Nothing
+// of the old roof is left poking out under the new floor.
+function floorMB(b,gx,gz){
+ const mb=new MB(),th=THEMES[themeName(gx,gz)];
+ const probe=new MB();B[b.kind](probe,rng32(b.seed),th,{wall:b.wall});probe.freeze();
+ let mnx=1e9,mxx=-1e9,mnz=1e9,mxz=-1e9;
+ for(let i=0;i<probe.p.length;i+=3){const x=probe.p[i],z=probe.p[i+2];
+  if(x<mnx)mnx=x;if(x>mxx)mxx=x;if(z<mnz)mnz=z;if(z>mxz)mxz=z}
+ const w=Math.max(1.6,(mxx-mnx)*.92),d=Math.max(1.5,(mxz-mnz)*.92);
+ const wall=b.wall||0xe8d9b5,trim=0xd8cdb5,stone=0xb9ab92;
+ const base=b.kind==='apartment'?4+((rng32(b.seed)()*3)|0):1;   // the storeys the house already had
+ const floors=base+(b.stack?b.stack.length:0),FH=b.kind==='apartment'?.88:.98;
+ const G=.18+FH*1.12,top=G+(floors-1)*FH;
+ mb.add('box',0,0,0,w+.12,.18,d+.12,stone);
+ mb.add('box',0,.18,0,w,G-.18,d,wall);
+ mb.add('box',0,.18,d/2+.012,.44,.8,.05,0x5a3a2a,{noEdge:true});
+ mb.add('box',0,1.02,d/2+.12,.95,.07,.34,0x6b4a34,{noEdge:true});
+ for(const s of[-1,1]){
+  mb.win(s*w*.28,.18+FH*.5,d/2+.012,.36,.4,0);
+  mb.win(s*w*.28,.18+FH*.5,-d/2-.012,.36,.4,1);
+  mb.win(w/2+.012,.18+FH*.5,s*d*.24,.36,.4,2);
+  mb.win(-w/2-.012,.18+FH*.5,s*d*.24,.36,.4,3);
+ }
+ for(let f=1;f<floors;f++){
+  const y=G+(f-1)*FH,wy=y+FH*.52;
+  mb.add('box',0,y,0,w,FH,d,wall);
+  mb.add('box',0,y+FH,0,w+.09,.08,d+.09,trim,{noEdge:true});
+  const n=Math.max(1,Math.round(w/.95)),m=Math.max(1,Math.round(d/.95));
+  for(let i=0;i<n;i++){const x=-w/2+(i+.5)*w/n;
+   mb.win(x,wy,d/2+.012,.36,.4,0);mb.win(x,wy,-d/2-.012,.36,.4,1)}
+  for(let i=0;i<m;i++){const z=-d/2+(i+.5)*d/m;
+   mb.win(w/2+.012,wy,z,.36,.4,2);mb.win(-w/2-.012,wy,z,.36,.4,3)}
+ }
+ mb.add('box',0,top,0,w+.14,.1,d+.14,trim,{noEdge:true});
+ for(const s of[-1,1]){
+  mb.add('box',s*(w/2-.05),top+.1,0,.1,.3,d+.14,wall,{noEdge:true});
+  mb.add('box',0,top+.1,s*(d/2-.05),w+.14,.3,.1,wall,{noEdge:true});
+ }
+ mb.add('box',-w*.2,top+.1,-d*.16,.5,.42,.5,trim,{noEdge:true});
+ mb.add('cyl',w*.24,top+.1,d*.18,.2,.32,.2,0x3a8fb0);
+ b.wall=wall;
+ return mb.freeze();
 }
 // ===== BLOCK-BY-BLOCK HOUSE BUILDING =====
 // A house is built one block at a time, the way a real house grows: put a
@@ -2027,7 +2064,7 @@ function rebuildChunk(ch){
     if(m&&m.gx===gx&&m.gz===gz)appendMB(d,hblockMB(cells,b),px,0,pz,0);
    }
    else{const sc=(k==='stadium'?1.14:1)*(1+0.12*((b.lvl||1)-1));appendMB(d,bGeo(b,gx,gz),px,0,pz,(k==='park'||k==='plaza')?0:b.rot,sc);
-    if(window.__snowCaps){const cap=snowCapMB(k,sc);if(cap)appendMB(d,cap,px,0,pz,(k==='park'||k==='plaza')?0:b.rot,1)}}
+    if(window.__snowCaps&&!(b.stack&&b.stack.length)){const cap=snowCapMB(k,sc);if(cap)appendMB(d,cap,px,0,pz,(k==='park'||k==='plaza')?0:b.rot,1)}}
   }
   if(c.t===3){const fm=fenceMB(gx,gz);if(fm)appendMB(d,fm,px,0,pz,0)}
   else if(c.t===5){const bi=bridgeInfo(gx,gz);appendMB(d,bridgeMB(bi.rL,bi.rR,bi.junction),px,0,pz,bi.axis==='z'?-Math.PI/2:0);const ab=abutMB(gx,gz,bi);if(ab)appendMB(d,ab,px,0,pz,bi.axis==='z'?-Math.PI/2:0)}
@@ -4437,16 +4474,17 @@ function applyOne(id,gx,gz){
   const HOME={house:1,villa:1,apartment:1,hblock:1};
   if(!c.b||!HOME[c.b.kind]){toast('Add Floor sirf kisi ghar ke upar hi chadhta hai');return false}
   const st=c.b.stack||[];
-  if(st.length>=3){toast('Ye ghar already 3 level ka hai');return false}
+  if(st.length>=3){toast('Is ghar par 3 floor already chadh chuke hain');return false}
   if(!spend(2600))return false;
-  const next=st.concat([rng32(c.b.seed+st.length*13)()<.5?'house':'apartment']);
+  const next=st.concat(['floor']);
   if(c.b.kind==='hblock'){
    for(const q of grpCells(gx,gz)){q.c.b.stack=next.slice();q.c.b.pop=(q.c.b.pop||0)+2;touch(q.c);markDirty(q.gx,q.gz)}
   }else{
    c.b.stack=next;c.b.mb=null;c.b.pop=(c.b.pop||0)+2;touch(c);
   }
   recalcPop();
-  toast('Upar naya floor chadh gaya — ghar ab '+(next.length+1)+' level ka hai');
+  const lvl=(c.b.kind==='apartment'?4+((rng32(c.b.seed)()*3)|0):1)+next.length;
+  toast('Upar naya floor chadh gaya — ghar ab '+lvl+' level ka hai');
   return true;
  }
 
