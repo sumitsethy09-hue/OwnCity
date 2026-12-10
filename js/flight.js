@@ -218,7 +218,9 @@
   function board() {
     if (F.on || !own.bought) return;
     const f = OC.where ? OC.where() : { tx: 0, tz: 0 };
-    F.on = true; F.x = f.tx; F.z = f.tz; F.y = 0.6; F.yaw = 0; F.speed = 0; F.lift = 0;
+    // board from wherever it is parked, otherwise appear at the camera
+    if (!heli.visible) { F.x = f.tx; F.z = f.tz; F.yaw = 0; }
+    F.on = true; F.y = Math.max(F.y, 0.62); F.speed = 0; F.lift = 0;
     heli.visible = true;
     panel.classList.remove('open');
     pad.style.display = 'grid';
@@ -230,7 +232,11 @@
     pad.style.display = 'none';
     hud.style.display = 'none';
     landBtn.style.display = 'none';
-    heli.visible = false;
+    // stay parked on the ground where it touched down, still visible
+    F.y = 0.62; F.speed = 0; F.lift = 0;
+    heli.position.set(F.x, F.y, F.z);
+    heli.rotation.set(0, F.yaw, 0);
+    heli.visible = true;
   }
   landBtn.addEventListener('click', land);
 

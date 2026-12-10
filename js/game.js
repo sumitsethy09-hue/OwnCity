@@ -103,11 +103,14 @@ const THEMES={
 };
 // 35 cities in a 7 x 5 grid. name, country, theme, size, river(0 none,1..4 rivers,5 canals), seed
 const CITIES=[
-['New Delhi','India','arid',11,2,101],['Mumbai','India','lush',12,3,102],['Bhubaneswar','India','lush',9,1,103],['Kolkata','India','lush',11,2,104],['Chennai','India','lush',10,3,105],['Bengaluru','India','temperate',10,4,106],['Hyderabad','India','arid',10,4,107],
-['Jaipur','India','arid',9,0,108],['Varanasi','India','arid',8,1,109],['Puri','India','lush',7,3,110],['Kochi','India','lush',9,5,112],['London','UK','temperate',12,1,113],['Paris','France','temperate',12,1,114],['Rome','Italy','temperate',11,2,115],
-['Berlin','Germany','temperate',11,1,116],['Amsterdam','Netherlands','temperate',10,5,117],['Prague','Czechia','temperate',9,2,118],['Vienna','Austria','temperate',10,3,119],['Madrid','Spain','arid',10,4,120],['Venice','Italy','temperate',8,5,122],['Istanbul','Turkey','temperate',12,3,125],
-['Edinburgh','UK','cold',9,4,124],['Cairo','Egypt','arid',11,2,126],['Dubai','UAE','arid',11,0,127],['Cape Town','S. Africa','temperate',9,4,129],['Tokyo','Japan','temperate',13,1,131],['Seoul','S. Korea','temperate',12,1,133],
-['Singapore','Singapore','lush',10,4,134],['Bangkok','Thailand','lush',11,5,135],['Sydney','Australia','temperate',11,3,136],['New York','USA','temperate',13,3,137],['San Francisco','USA','cold',10,4,138],['Mexico City','Mexico','arid',11,4,140],['Rio de Janeiro','Brazil','lush',10,3,141],['Buenos Aires','Argentina','temperate',11,1,142]
+['New Delhi','India','arid',11,2,101],['Mumbai','India','lush',12,3,102],['Bhubaneswar','India','lush',9,1,103],
+['Kolkata','India','lush',11,2,104],['Chennai','India','lush',10,3,105],['Bengaluru','India','temperate',10,4,106],
+['Hyderabad','India','arid',10,4,107],['Jaipur','India','arid',9,0,108],['Varanasi','India','arid',8,1,109],
+['Puri','India','lush',7,3,110],['Kochi','India','lush',9,5,112],['London','UK','temperate',12,1,113],
+['Paris','France','temperate',12,1,114],['Rome','Italy','temperate',11,2,115],['Berlin','Germany','temperate',11,1,116],
+['Amsterdam','Netherlands','temperate',10,5,117],['Prague','Czechia','temperate',9,2,118],['Vienna','Austria','temperate',10,3,119],
+['Madrid','Spain','arid',10,4,120],['Venice','Italy','temperate',8,5,122],['Istanbul','Turkey','temperate',12,3,125],
+['Edinburgh','UK','cold',9,4,124],['Cairo','Egypt','arid',11,2,126],['Dubai','UAE','arid',11,0,127]
 ];
 const NAMES=['Arjun','Priya','Lipsa','Subhra','Biswajit','Smruti','Pradeep','Meera','Ravi','Sneha','Kiran','Anita','Dev','Rohit','Sana','Jagan'];
 const CARCOL=[0xd9534f,0x3b82c4,0xf2c14e,0xf5f5f0,0x2f3e46,0x5aa469,0xe07a3f,0xb0b4ba];
@@ -120,7 +123,7 @@ const STARTER=['house','house','house','apartment','apartment','villa','house','
 
 // ===== CITIES / WORLD (pure, deterministic) =====
 const CI=[];
-const cityIdx=(rx,rz)=>(rx<-3||rx>3||rz<-2||rz>2)?-1:(rz+2)*7+(rx+3);
+const cityIdx=(rx,rz)=>{if(rx<-3||rx>3||rz<-2||rz>2)return -1;const i=(rz+2)*7+(rx+3);return i<CITIES.length?i:-1};
 function cityInfo(i){
  if(CI[i])return CI[i];const d=CITIES[i],rx=(i%7)-3,rz=Math.floor(i/7)-2;
  return CI[i]={i,name:d[0],country:d[1],theme:d[2],R:Math.round(d[3]*1.6),river:d[4],seed:d[5],rx,rz,mx:rx*REG+REG/2,mz:rz*REG+REG/2,S:h2(d[5],1,2)<.3?5:4,dens:.62+.25*h2(d[5],3,4),ia:h2(d[5],5,6)*6.28};
