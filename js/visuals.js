@@ -48,11 +48,12 @@
 
   // ---- 2. materials: let the surfaces read the sky ----------------
   if (mats.matBody) {
-    mats.matBody.envMapIntensity = 0.30;
+    mats.matBody.envMapIntensity = 0.22;
+    mats.matBody.roughness = 0.82;
     mats.matBody.needsUpdate = true;
   }
   if (mats.matGlass) {
-    mats.matGlass.envMapIntensity = 0.85;
+    mats.matGlass.envMapIntensity = 0.70;
     mats.matGlass.roughness = 0.22;
     mats.matGlass.metalness = 0.25;
     mats.matGlass.needsUpdate = true;
@@ -69,7 +70,8 @@
 
   // ---- 4. light balance + shadow quality -------------------------
   if (OC.sun) {
-    OC.sun.intensity = 1.30;
+    OC.sun.intensity = 1.80;
+    OC.sun.color.setHex(0xfff0cf);
     OC.sun.shadow.mapSize.set(3072, 3072);
     if (OC.sun.shadow.map) { OC.sun.shadow.map.dispose(); OC.sun.shadow.map = null; }
     OC.sun.shadow.bias = -0.0004;
@@ -77,12 +79,12 @@
     OC.sun.shadow.radius = 2.0;
   }
   if (OC.hemi) {
-    OC.hemi.intensity = 0.34;
-    OC.hemi.color.setHex(0xa8c8e4);
-    OC.hemi.groundColor.setHex(0x46502e);
+    OC.hemi.intensity = 0.22;
+    OC.hemi.color.setHex(0x8fb4d8);
+    OC.hemi.groundColor.setHex(0x3c4428);
   }
   if (renderer) {
-    renderer.toneMappingExposure = 0.90;
+    renderer.toneMappingExposure = 0.98;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   }
 
