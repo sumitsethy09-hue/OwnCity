@@ -76,23 +76,24 @@ const IC={
  metrotunnel:['#0f766e','<path d="M3 21V12a9 9 0 0 1 18 0v9"/><path d="M7 21v-8a5 5 0 0 1 10 0v8"/><path d="M10 21v-6h4v6"/>'],
  road2:['#0f766e','<path d="M2 9h20v6H2z"/><path d="M2 12h20M6 9v6M18 9v6"/>'],
  path:['#a16207','<path d="M4 20l4-16M16 20l4-16"/><path d="M6 14h12M7 8h11"/>'],
+ block:['#b45309','<path d="M3 21V9l9-6 9 6v12H3z"/><path d="M9 21v-6h6v6"/><path d="M3 9h18"/>'],
  rotate:['#4338ca','<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>']
 };
 const icon=k=>{const ic=IC[k]||IC.inspect;return `<svg viewBox="0 0 24 24" fill="none" stroke="${ic[0]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic[1]}</svg>`};
 const CATS=[['City','c'],['All',null],['Roads & River','r'],['Housing','h'],['Offices','o'],['Industry & Farm','i'],['Services','s'],['Transport','t'],['Civic & Leisure','l'],['Utilities','u'],['Parks','p']];
 const TOOLS=[
  {id:'wall',n:'Boundary',cost:40,k:'c'},{id:'gate',n:'Entry Gate',cost:600,k:'c'},
- {id:'inspect',n:'Inspect',cost:0,k:'r',c:1},{id:'road',n:'Road (1 lane)',cost:50,k:'r'},{id:'overbridge',n:'Overbridge',cost:2400,k:'r'},{id:'path',n:'Footpath',cost:25,k:'r'},{id:'unroad',n:'Clear Roads (area)',cost:0,k:'r'},{id:'river',n:'River Canal',cost:120,k:'r'},{id:'clear',n:'Bulldoze',cost:0,k:'r',c:1},{id:'signal',n:'Traffic Signal',cost:180,k:'r'},{id:'cutter',n:'Rock Cutter',cost:250,k:'r'},{id:'rotate',n:'Rotate',cost:0,k:'r',c:1},
- {id:'house',n:'House',cost:800,k:'h'},{id:'villa',n:'Villa',cost:1800,k:'h'},{id:'apartment',n:'Apartment',cost:3200,k:'h'},
+ {id:'inspect',n:'Inspect',cost:0,k:'r',c:1},{id:'road',n:'Road (1 lane)',cost:50,k:'r'},{id:'path',n:'Footpath',cost:25,k:'r'},{id:'unroad',n:'Clear Roads (area)',cost:0,k:'r'},{id:'river',n:'River Canal',cost:120,k:'r'},{id:'clear',n:'Bulldoze',cost:0,k:'r',c:1},{id:'signal',n:'Traffic Signal',cost:180,k:'r'},{id:'cutter',n:'Rock Cutter',cost:250,k:'r'},{id:'rotate',n:'Rotate',cost:0,k:'r',c:1},
+ {id:'house',n:'House',cost:800,k:'h'},{id:'block',n:'House Block',cost:450,k:'h'},{id:'villa',n:'Villa',cost:1800,k:'h'},{id:'apartment',n:'Apartment',cost:3200,k:'h'},
  {id:'office',n:'Office',cost:4500,k:'o'},{id:'tower',n:'Clock Tower',cost:6000,k:'o'},{id:'dome',n:'Dome Hall',cost:5000,k:'o'},
  {id:'factory',n:'Factory',cost:3500,k:'i'},{id:'godown',n:'Sand & Cement Godown',cost:4200,k:'i'},{id:'cement',n:'Cement Factory',cost:9500,k:'i'},{id:'tractorshow',n:'Tractor Showroom',cost:6800,k:'t'},{id:'turbine',n:'Wind Turbine',cost:2800,k:'i'},{id:'farm',n:'Farmland',cost:150,k:'i'},{id:'barn',n:'Red Barn',cost:900,k:'i'},{id:'silo',n:'Grain Silo',cost:700,k:'i'},
  {id:'hospital',n:'Hospital',cost:7000,k:'s'},{id:'fire',n:'Fire Station',cost:4500,k:'s'},{id:'school',n:'School',cost:3800,k:'s'},{id:'police',n:'Police Station',cost:6500,k:'s'},{id:'court',n:'Court House',cost:9000,k:'s'},{id:'busstand',n:'Bus Stand',cost:2600,k:'t'},{id:'busstop',n:'Bus Stop',cost:250,k:'t'},{id:'railway',n:'Railway Station',cost:12000,k:'t'},{id:'rail',n:'Railway Track',cost:90,k:'t'},
  {id:'metro',n:'Metro Station',cost:9000,k:'t'},{id:'metroline',n:'Metro Viaduct',cost:320,k:'t'},
- {id:'trafficpost',n:'Traffic Post',cost:400,k:'t'},{id:'addhouse',n:'Add House (on top)',cost:2600,k:'t'},{id:'railtunnel',n:'Railway Tunnel',cost:600,k:'t'},{id:'metrotunnel',n:'Metro Tunnel',cost:900,k:'t'},{id:'parking',n:'Parking Lot',cost:900,k:'t'},{id:'petrol',n:'Petrol Pump',cost:1400,k:'t'},{id:'ev',n:'EV Charging',cost:2200,k:'t'},{id:'stadium',n:'Stadium',cost:18000,k:'l'},{id:'helipad',n:'Helipad',cost:5200,k:'t'},{id:'event',n:'Grand Event Ground',cost:14000,k:'l'},{id:'airport',n:'Airport',cost:48000,k:'t'},{id:'mall',n:'Shopping Mall',cost:9500,k:'l'},{id:'cinema',n:'Cinema Hall',cost:6000,k:'l'},{id:'library',n:'Library',cost:3400,k:'l'},{id:'museum',n:'Museum',cost:6500,k:'l'},{id:'playground',n:'Playground',cost:700,k:'l'},{id:'post',n:'Post Office',cost:1800,k:'l'},{id:'bank',n:'Bank',cost:3000,k:'l'},{id:'temple',n:'Temple',cost:2400,k:'l'},{id:'mosque',n:'Mosque',cost:3200,k:'l'},{id:'church',n:'Church',cost:3200,k:'l'},{id:'parliament',n:'Government House',cost:25000,k:'l'},{id:'party',n:'Party Office',cost:4000,k:'l'},{id:'business',n:'Business House',cost:3500,k:'l'},{id:'bikeshowroom',n:'Bike Showroom',cost:4200,k:'l'},{id:'carshowroom',n:'Car Showroom',cost:7500,k:'l'},
+ {id:'trafficpost',n:'Traffic Post',cost:400,k:'t'},{id:'addhouse',n:'Add Floor (on house)',cost:2600,k:'h'},{id:'railtunnel',n:'Railway Tunnel',cost:600,k:'t'},{id:'metrotunnel',n:'Metro Tunnel',cost:900,k:'t'},{id:'parking',n:'Parking Lot',cost:900,k:'t'},{id:'petrol',n:'Petrol Pump',cost:1400,k:'t'},{id:'ev',n:'EV Charging',cost:2200,k:'t'},{id:'stadium',n:'Stadium',cost:18000,k:'l'},{id:'helipad',n:'Helipad',cost:5200,k:'t'},{id:'event',n:'Grand Event Ground',cost:14000,k:'l'},{id:'airport',n:'Airport',cost:48000,k:'t'},{id:'mall',n:'Shopping Mall',cost:9500,k:'l'},{id:'cinema',n:'Cinema Hall',cost:6000,k:'l'},{id:'library',n:'Library',cost:3400,k:'l'},{id:'museum',n:'Museum',cost:6500,k:'l'},{id:'playground',n:'Playground',cost:700,k:'l'},{id:'post',n:'Post Office',cost:1800,k:'l'},{id:'bank',n:'Bank',cost:3000,k:'l'},{id:'temple',n:'Temple',cost:2400,k:'l'},{id:'mosque',n:'Mosque',cost:3200,k:'l'},{id:'church',n:'Church',cost:3200,k:'l'},{id:'parliament',n:'Government House',cost:25000,k:'l'},{id:'party',n:'Party Office',cost:4000,k:'l'},{id:'business',n:'Business House',cost:3500,k:'l'},{id:'bikeshowroom',n:'Bike Showroom',cost:4200,k:'l'},{id:'carshowroom',n:'Car Showroom',cost:7500,k:'l'},
  {id:'water',n:'Water Tower',cost:2800,k:'u'},{id:'power',n:'Power Substation',cost:4200,k:'u'},{id:'waste',n:'Waste Plant',cost:3600,k:'u'},
  {id:'tree',n:'Trees',cost:30,k:'p'},{id:'park',n:'Park',cost:400,k:'p'},{id:'plaza',n:'Fountain Plaza',cost:600,k:'p'}
 ];
-const LABEL={house:'House',villa:'Villa',apartment:'Apartment block',office:'Limestone office',tower:'Clock tower',dome:'Dome hall',factory:'Factory',godown:'Sand & Cement Godown',overbridge:'Overbridge',obramp:'Overbridge Ramp',cement:'Cement Factory',tractorshow:'Tractor Showroom',turbine:'Wind turbine',barn:'Red barn',silo:'Grain silo',hospital:'Hospital',fire:'Fire station',school:'School',park:'Park',plaza:'Fountain plaza',wall:'Boundary wall',gate:'Entry gate',signal:'Traffic signal',police:'Police station',court:'Court house',busstand:'Bus stand',busstop:'Bus stop',railway:'Railway station',rail:'Railway track',metro:'Metro station',metroline:'Metro viaduct',trafficpost:'Traffic post',railtunnel:'Railway tunnel',metrotunnel:'Metro tunnel',
+const LABEL={house:'House',hblock:'Block house',villa:'Villa',apartment:'Apartment block',office:'Limestone office',tower:'Clock tower',dome:'Dome hall',factory:'Factory',godown:'Sand & Cement Godown',cement:'Cement Factory',tractorshow:'Tractor Showroom',turbine:'Wind turbine',barn:'Red barn',silo:'Grain silo',hospital:'Hospital',fire:'Fire station',school:'School',park:'Park',plaza:'Fountain plaza',wall:'Boundary wall',gate:'Entry gate',signal:'Traffic signal',police:'Police station',court:'Court house',busstand:'Bus stand',busstop:'Bus stop',railway:'Railway station',rail:'Railway track',metro:'Metro station',metroline:'Metro viaduct',trafficpost:'Traffic post',railtunnel:'Railway tunnel',metrotunnel:'Metro tunnel',
  parliament:'Government house',party:'Party office',business:'Business house',bikeshowroom:'Bike showroom',carshowroom:'Car showroom',cutter:'Rock cutter',hill:'Rocky hill',parking:'Parking lot',petrol:'Petrol pump',ev:'EV charging hub',stadium:'Stadium',helipad:'Helipad',airport:'Airport terminal',mall:'Shopping mall',cinema:'Cinema hall',library:'Library',museum:'Museum',playground:'Playground',post:'Post office',bank:'Bank',temple:'Temple',mosque:'Mosque',church:'Church',water:'Water tower',power:'Power substation',waste:'Waste plant'};
 const POP={house:4,villa:7,apartment:20};
 const THEMES={
@@ -304,6 +305,8 @@ const chunkAtT=(gx,gz)=>chunks.get(ckey(Math.floor(gx/CH),Math.floor(gz/CH)));
 const loadedCell=(gx,gz)=>{const ch=chunkAtT(gx,gz);return ch?ch.cells[(gz-ch.cz*CH)*CH+(gx-ch.cx*CH)]:null};
 function applyEdit(c,e){
  c.t=e.t;c.crop=e.crop;c.b=e.kind?mkB(e.kind,c.gx,c.gz,e.rot,e.text):null;
+ if(c.b&&e.grp!=null)c.b.grp=e.grp;
+ if(c.b&&e.stk>0)c.b.stack=Array.from({length:e.stk},()=>'house');
  if(c.b&&c.b.kind==='board')c.b=null;   // name boards are gone from the game
  if(c.b&&FRONT[c.b.kind]){const r=roadTouchRot(c.gx,c.gz);if(r!==null&&r!==c.b.rot)c.b.rot=r}c.trees=(e.trees||[]).map(a=>({x:a[0],z:a[1],s:a[2],k:a[3],r:a[4],c:a[5]}));return c}
 function peekCell(gx,gz){const c=loadedCell(gx,gz);if(c)return c;const e=edits.get(ekey(gx,gz)),b=baseCell(gx,gz,false);return e?applyEdit(b,e):b}
@@ -879,26 +882,6 @@ B.barn=(mb,r,th,o)=>{
  mb.add('box',0,.93,1.24,1.1,.05,.03,0xf1ece0,{noEdge:true});mb.add('box',-.52,0,1.24,.05,.95,.03,0xf1ece0,{noEdge:true});mb.add('box',.52,0,1.24,.05,.95,.03,0xf1ece0,{noEdge:true});mb.add('box',0,0,1.24,.04,.95,.03,0xf1ece0,{noEdge:true});
  mb.add('box',0,1.35,1.2,.45,.3,.04,0xf1ece0);mb.win(1.012,.7,0,.4,.3,2);mb.win(-1.012,.7,0,.4,.3,3);
 };
-B.obramp=(mb,r,th,o)=>{
- o.wall=0xb9bec4;
- const ang=-0.878;
- mb.add('box',0,2.05,0,2.95,.26,3.9,0x3a3d43,{rx:ang});
- mb.add('box',0,2.2,0,2.95,.05,3.9,0x2f3238,{rx:ang,noEdge:true});
- for(const sx of[-1.42,1.42]){mb.add('box',sx,2.42,0,.12,.5,3.9,0xd8dce0,{rx:ang});mb.add('box',sx,2.92,0,.16,.08,3.9,0xc2c7cc,{rx:ang,noEdge:true})}
- for(let i=-1;i<=1;i++)mb.add('box',0,2.28,i*.9,.1,.02,.45,0xf2f2ef,{rx:ang,noEdge:true});
- mb.add('box',0,.05,-1.1,2.9,.1,1.2,0x4a4d53,{noEdge:true});
- for(const sx of[-1.1,1.1])mb.add('box',sx,0,.9,.3,1.2,.3,0xc4c8cc);
-};
-B.overbridge=(mb,r,th,o)=>{
- o.wall=0xb9bec4;
- for(const sx of[-1.15,1.15]){mb.add('box',sx,0,0,.36,4.1,.36,0xc4c8cc);mb.add('box',sx,4.1,0,.5,.16,.5,0xa8adb2)}
- mb.add('box',0,3.9,0,2.95,.28,3.0,0x3a3d43);
- mb.add('box',0,4.18,0,2.95,.05,3.0,0x2f3238,{noEdge:true});
- for(const sx of[-1.42,1.42]){mb.add('box',sx,4.18,0,.12,.52,3.0,0xd8dce0);mb.add('box',sx,4.7,0,.16,.08,3.0,0xc2c7cc,{noEdge:true})}
- for(let i=-1;i<=1;i++)mb.add('box',0,4.22,i*.95,.1,.02,.5,0xf2f2ef,{noEdge:true});
- mb.add('box',0,4.22,0,2.95,.02,.1,0xf2f2ef,{noEdge:true});
-
-};
 B.godown=(mb,r,th,o)=>{
  o.wall=0xd9d2c2;
  mb.add('box',0,0,0,2.4,1.9,2.1,0xd9d2c2);
@@ -1444,6 +1427,95 @@ function bGeo(b,gx,gz){
  }
  b.mb=mb.freeze();return b.mb;
 }
+// ===== BLOCK-BY-BLOCK HOUSE BUILDING =====
+// A house is built one block at a time, the way a real house grows: put a
+// block down, put the next block right beside it and the two become one
+// bigger house. Every block that touches a block house joins that house.
+const GRPKEY=b=>b&&b.kind==='hblock'?(b.grp||0):null;
+function grpCells(gx,gz){
+ const seed=peekCell(gx,gz),g=GRPKEY(seed.b);
+ if(g===null)return [];
+ const seen=new Set([ekey(gx,gz)]),out=[{gx,gz,c:seed}],q=[[gx,gz]];
+ while(q.length){
+  const p=q.pop();
+  for(const d of DIRS){
+   const nx=p[0]+d[0],nz=p[1]+d[1],k=ekey(nx,nz);
+   if(seen.has(k))continue;seen.add(k);
+   const c=peekCell(nx,nz);
+   if(GRPKEY(c.b)!==g)continue;
+   out.push({gx:nx,gz:nz,c});q.push([nx,nz]);
+  }
+ }
+ return out;
+}
+function grpMaster(cells){
+ let m=null;for(const q of cells)if(!m||q.gz<m.gz||(q.gz===m.gz&&q.gx<m.gx))m=q;
+ return m;
+}
+const GRPFACE=[[0,1,0],[0,-1,1],[1,0,2],[-1,0,3]];
+function hblockMB(cells,b){
+ const m=grpMaster(cells),th=THEMES[themeName(m.gx,m.gz)],r=rng32(b.seed);
+ const wall=b.wall||rp(r,th.wall),roof=rp(r,th.roof);
+ const floors=1+((b.stack&&b.stack.length)||0),FH=1.15,H=floors*FH;
+ let minx=1e9,maxx=-1e9,minz=1e9,maxz=-1e9;
+ for(const q of cells){if(q.gx<minx)minx=q.gx;if(q.gx>maxx)maxx=q.gx;if(q.gz<minz)minz=q.gz;if(q.gz>maxz)maxz=q.gz}
+ const longZ=(maxz-minz)>=(maxx-minx),set=new Set(cells.map(q=>ekey(q.gx,q.gz))),mb=new MB();
+ // a full rectangle of blocks gets one roof over the whole house, an L-shaped
+ // house gets a roof over every block, so no roof ever floats over bare ground
+ const rect=cells.length===((maxx-minx+1)*(maxz-minz+1));
+ for(const q of cells){
+  const x=(q.gx-m.gx)*T,z=(q.gz-m.gz)*T;
+  mb.add('box',x,0,z,T+.02,.18,T+.02,0xb9ab92,{noEdge:true});
+  mb.add('box',x,.18,z,T+.02,H-.18,T+.02,wall);
+  for(let f=1;f<floors;f++)mb.add('box',x,f*FH,z,T+.05,.07,T+.05,0xd8cdb5,{noEdge:true});
+  if(!rect){
+   if(th.flat)mb.add('box',x,H,z,T+.08,.12,T+.08,0xe3d9c3,{noEdge:true});
+   else mb.add('prism',x,H,z,T+.14,.72+.2*r(),T+.14,roof,{ry:longZ?0:Math.PI/2});
+  }
+ }
+ {
+  const W=(maxx-minx+1)*T,D=(maxz-minz+1)*T,cx=((minx+maxx)/2-m.gx)*T,cz=((minz+maxz)/2-m.gz)*T,rh=.78+.24*r();
+  if(rect){
+   if(th.flat)mb.add('box',cx,H,cz,W+.1,.14,D+.1,0xe3d9c3,{noEdge:true});
+   else if(longZ)mb.add('prism',cx,H,cz,W+.18,rh,D+.18,roof,{});
+   else mb.add('prism',cx,H,cz,D+.18,rh,W+.18,roof,{ry:Math.PI/2});
+  }
+ }
+ let door=null;
+ for(const q of cells){for(const d of DIRS){
+  if(set.has(ekey(q.gx+d[0],q.gz+d[1])))continue;
+  if(!isRoadT(tPeek(q.gx+d[0],q.gz+d[1])))continue;
+  door={q,d};break}
+  if(door)break}
+ if(!door)for(const q of cells){for(const d of DIRS){
+  if(set.has(ekey(q.gx+d[0],q.gz+d[1])))continue;
+  door={q,d};break}
+  if(door)break}
+ for(const q of cells){
+  const x=(q.gx-m.gx)*T,z=(q.gz-m.gz)*T;
+  for(const f of GRPFACE){
+   const dx=f[0],dz=f[1],side=f[2];
+   if(set.has(ekey(q.gx+dx,q.gz+dz)))continue;
+   for(let l=0;l<floors;l++){
+    if(l===0&&door&&door.q===q&&door.d[0]===dx&&door.d[1]===dz)continue;
+    const y=l*FH+FH*.55;
+    if(side<2)mb.win(x,y,z+dz*(T/2+.04),.5,.5,side);
+    else mb.win(x+dx*(T/2+.04),y,z,.5,.5,side);
+   }
+  }
+ }
+ if(door){
+  const x=(door.q.gx-m.gx)*T,z=(door.q.gz-m.gz)*T,dx=door.d[0],dz=door.d[1];
+  if(dz){
+   mb.add('box',x,.18,z+dz*(T/2+.01),.44,.8,.05,0x5a3a2a,{noEdge:true});
+   mb.add('box',x,.02,z+dz*(T/2+.3),1,.12,.45,0xa8a292,{noEdge:true});
+  }else{
+   mb.add('box',x+dx*(T/2+.01),.18,z,.05,.8,.44,0x5a3a2a,{noEdge:true});
+   mb.add('box',x+dx*(T/2+.3),.02,z,.45,.12,1,0xa8a292,{noEdge:true});
+  }
+ }
+ return mb.freeze();
+}
 // boundary wall, entry gate, name board, bridge, fence
 function wallMB(arms){
  const mb=new MB(),S=0xcfc3a8,D=0xa89c80;
@@ -1949,6 +2021,10 @@ function rebuildChunk(ch){
      }
      appendMB(d,wallMB(arms),px,0,pz,0);
     }else if(b.text==='gate')appendMB(d,GATE,px,0,pz,b.rot);
+   }
+   else if(k==='hblock'){
+    const cells=grpCells(gx,gz),m=cells.length?grpMaster(cells):null;
+    if(m&&m.gx===gx&&m.gz===gz)appendMB(d,hblockMB(cells,b),px,0,pz,0);
    }
    else{const sc=(k==='stadium'?1.14:1)*(1+0.12*((b.lvl||1)-1));appendMB(d,bGeo(b,gx,gz),px,0,pz,(k==='park'||k==='plaza')?0:b.rot,sc);
     if(window.__snowCaps){const cap=snowCapMB(k,sc);if(cap)appendMB(d,cap,px,0,pz,(k==='park'||k==='plaza')?0:b.rot,1)}}
@@ -3877,7 +3953,7 @@ window.__setPlaceRot=function(deg){
 function ensureCell(gx,gz){let ch=chunkAtT(gx,gz);if(!ch){ch=makeChunk(Math.floor(gx/CH),Math.floor(gz/CH))}return ch.cells[(gz-ch.cz*CH)*CH+(gx-ch.cx*CH)]}
 function touch(c){
  popDirty=true;
- edits.set(ekey(c.gx,c.gz),{t:c.t,crop:c.crop,kind:c.b?c.b.kind:'',rot:c.b?c.b.rot:0,text:c.b?c.b.text:'',trees:c.trees.map(t=>[+t.x.toFixed(2),+t.z.toFixed(2),+t.s.toFixed(2),t.k,+t.r.toFixed(2),t.c])});
+ edits.set(ekey(c.gx,c.gz),{t:c.t,crop:c.crop,kind:c.b?c.b.kind:'',rot:c.b?c.b.rot:0,text:c.b?c.b.text:'',grp:c.b&&c.b.grp!=null?c.b.grp:0,stk:c.b&&c.b.stack?c.b.stack.length:0,trees:c.trees.map(t=>[+t.x.toFixed(2),+t.z.toFixed(2),+t.s.toFixed(2),t.k,+t.r.toFixed(2),t.c])});
  markDirty(c.gx,c.gz);instDirty=true;scheduleSave();
 }
 let popDirty=true,lastPop=0;
@@ -3885,7 +3961,7 @@ function recalcPop(){popDirty=false;lastPop=performance.now();let p=0;for(const 
 function spend(n){if(cash<n){toast('Not enough cash');return false}cash-=n;updateHud();return true}
 const hasRoadNear=(gx,gz)=>{for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(isRoadT(tPeek(gx+a,gz+b)))return true;return false};
 // ===== REAL CONSTRUCTION: a building grows in four stages, with machines on site =====
-const DUR={house:8,villa:9,apartment:13,office:13,tower:16,dome:12,factory:17,godown:10,overbridge:14,obramp:9,cement:16,tractorshow:11,hospital:16,fire:12,
+const DUR={house:8,villa:9,apartment:13,office:13,tower:16,dome:12,factory:17,godown:10,cement:16,tractorshow:11,hospital:16,fire:12,
  school:13,police:13,court:17,business:12,bikeshowroom:12,carshowroom:14,mall:16,cinema:14,library:12,
  museum:15,parliament:22,party:10,temple:12,mosque:13,church:13,water:10,power:12,waste:12,busstand:12,
  busstop:4,railway:18,metro:16,petrol:8,ev:8,stadium:22,helipad:1,airport:8,parking:6,playground:5,barn:6,silo:6,turbine:8,helipad:7,event:16,airport:26};
@@ -4219,7 +4295,7 @@ function applyOne(id,gx,gz){
  }
  const c=ensureCell(gx,gz);
  if(id==='clear'){
-  if(c.b){if(c.b.kind==='signal')sigDirty=true;c.b=null;if(c.t===4||c.t===6)c.t=0;cash+=200;touch(c);recalcPop();if(RW.delete(ekey(gx,gz))){c.rw=0;instDirty=true;markDirty(gx,gz)}return true}
+  if(c.b){if(c.b.kind==='signal')sigDirty=true;const grp=GRPKEY(c.b)!==null?grpCells(gx,gz):[];c.b=null;if(c.t===4||c.t===6)c.t=0;cash+=200;touch(c);recalcPop();for(const q of grp)markDirty(q.gx,q.gz);if(RW.delete(ekey(gx,gz))){c.rw=0;instDirty=true;markDirty(gx,gz)}return true}
   if(c.trees.length){c.trees=[];touch(c);return true}
   if(c.t===5){c.t=2;touch(c);return true}if(c.t===1){c.t=0;touch(c);return true}
   if(c.t===2||c.t===3||c.t===8){c.t=0;touch(c);return true}
@@ -4251,25 +4327,6 @@ function applyOne(id,gx,gz){
   if(c.b){toast('Demolish it first');return false}if(c.t===8)return true;
   if(c.t!==0&&c.t!==4&&c.t!==6){toast('Footpaths go on grass, park or plaza');return false}
   if(!spend(25))return false;c.t=8;c.trees=[];touch(c);return true;
- }
- if(id==='overbridge'){
-  if(c.b){toast('Already built here');return false}
-  if(c.t!==1&&c.t!==5){toast('Overbridge road ke upar banta hai');return false}
-  if(!spend(2400))return false;
-  const rot=placeRot!==null?placeRot:faceRotG(gx,gz);
-  c.b=mkB('overbridge',gx,gz,rot,'');
-  beginBuild(c,'overbridge');touch(c);markDirty(gx,gz);
-  const alongX=Math.abs(Math.sin(rot))>0.5;
-  const slots=alongX?[[gx-1,gz,Math.PI/2],[gx+1,gz,-Math.PI/2]]:[[gx,gz-1,0],[gx,gz+1,Math.PI]];
-  let made=0;
-  for(const sl of slots){
-   const q=loadedCell(sl[0],sl[1]);
-   if(!q||q.b||(q.t!==1&&q.t!==5))continue;
-   q.b=mkB('obramp',sl[0],sl[1],sl[2],'');
-   beginBuild(q,'obramp');touch(q);markDirty(sl[0],sl[1]);made++;
-  }
-  toast('Overbridge ban raha hai — '+made+' ramp ke saath');
-  return true;
  }
  if(id==='road2'||id==='road3'||id==='nh'||id==='oneway'){
   if(c.b){toast('Demolish it first');return false}
@@ -4343,7 +4400,7 @@ function applyOne(id,gx,gz){
   return true;
  }
  if(id==='rotate'){
-  if(!c.b||c.b.kind==='wall'||c.b.kind==='signal'){toast('Nothing to turn here');return false}
+  if(!c.b||c.b.kind==='wall'||c.b.kind==='signal'||c.b.kind==='hblock'){toast(c.b&&c.b.kind==='hblock'?'Block house apne aap shape leta hai':'Nothing to turn here');return false}
   c.b.rot=(c.b.rot+Math.PI/2)%(Math.PI*2);
   touch(c);
   toast((LABEL[c.b.kind]||c.b.kind)+' turned to face '+['north','east','south','west'][Math.round(c.b.rot/(Math.PI/2))%4]);
@@ -4356,16 +4413,43 @@ function applyOne(id,gx,gz){
  }
  if(id==='park'||id==='plaza'){if(c.t!==0||c.b){toast('Needs empty grass');return false}if(!spend(id==='park'?400:600))return false;
   c.t=id==='park'?4:6;c.trees=[];c.b=mkB(id,gx,gz,0,'');if(id==='park'){const th=THEMES[themeName(gx,gz)];for(let k=0;k<3;k++)addTreeC(c,Math.random,th)}startPop(c);touch(c);return true}
- if(id==='addhouse'){
-  if(!c.b){toast('Tap an existing house or building');return false}
-  const st=c.b.stack||[];
-  if(st.length>=3){toast('This building is already 3 levels high');return false}
-  if(!spend(2600))return false;
-  c.b.stack=st;c.b.stack.push(rng32(c.b.seed+st.length*13)()<.5?'house':'apartment');
-  c.b.mb=null;c.b.pop=(c.b.pop||0)+2;touch(c);recalcPop();
-  toast('New construction added on top of the building');
+ if(id==='block'){
+  if(c.t!==0||c.b){toast('Block sirf khali ghaas par lagta hai');return false}
+  const tl=TOOLS.find(t=>t.id==='block');if(!tl||!spend(tl.cost))return false;
+  const touched=[];
+  for(const d of DIRS){
+   if(GRPKEY(peekCell(gx+d[0],gz+d[1]).b)===null)continue;
+   for(const q of grpCells(gx+d[0],gz+d[1]))if(!touched.some(u=>u.gx===q.gx&&u.gz===q.gz))touched.push(q);
+  }
+  const b=mkB('hblock',gx,gz,0,'');b.pop=2;c.b=b;c.trees=[];
+  const gm=touched.length?grpMaster(touched):null;
+  b.wall=gm?gm.c.b.wall:rp(rng32(b.seed),THEMES[themeName(gx,gz)].wall);
+  if(gm){b.seed=gm.c.b.seed;b.stack=(gm.c.b.stack||[]).slice()}
+  b.grp=gm?(gm.c.b.grp||0):ekey(gx,gz);
+  for(const q of touched){if((q.c.b.grp||0)!==b.grp){q.c.b.grp=b.grp;touch(q.c)}}
+  touch(c);popDirty=true;recalcPop();
+  for(const q of touched)markDirty(q.gx,q.gz);
+  const n=touched.length+1;
+  toast(n>1?('Block jud gaya — ghar ab '+n+' blocks ka ek hi ghar hai'):'Pehla block rakha — ab bilkul paas mein dusra block lagao');
   return true;
  }
+ if(id==='addhouse'){
+  const HOME={house:1,villa:1,apartment:1,hblock:1};
+  if(!c.b||!HOME[c.b.kind]){toast('Add Floor sirf kisi ghar ke upar hi chadhta hai');return false}
+  const st=c.b.stack||[];
+  if(st.length>=3){toast('Ye ghar already 3 level ka hai');return false}
+  if(!spend(2600))return false;
+  const next=st.concat([rng32(c.b.seed+st.length*13)()<.5?'house':'apartment']);
+  if(c.b.kind==='hblock'){
+   for(const q of grpCells(gx,gz)){q.c.b.stack=next.slice();q.c.b.pop=(q.c.b.pop||0)+2;touch(q.c);markDirty(q.gx,q.gz)}
+  }else{
+   c.b.stack=next;c.b.mb=null;c.b.pop=(c.b.pop||0)+2;touch(c);
+  }
+  recalcPop();
+  toast('Upar naya floor chadh gaya — ghar ab '+(next.length+1)+' level ka hai');
+  return true;
+ }
+
  if(B[id]){
   if(c.t!==0||c.b){toast('Needs empty grass');return false}const tl=TOOLS.find(t=>t.id===id);if(!spend(tl.cost))return false;
   c.trees=[];c.b=mkB(id,gx,gz,id==='turbine'?0:(placeRot!==null?placeRot:faceRotG(gx,gz)),'');beginBuild(c,id);touch(c);recalcPop();if(!hasRoadNear(gx,gz))toast('No road within 2 tiles — it won\'t grow');return true;
@@ -6284,8 +6368,6 @@ setInterval(()=>{try{laneApply();econTick()}catch(e){}},2000);
 setInterval(()=>{try{laneSave()}catch(e){}},6000);
 }catch(e){try{console.warn('Metro module:',e)}catch(_){}}
 
-/* overbridge signs removed on request */
-try{}catch(e){}
 
 
 requestAnimationFrame(frame);
@@ -6293,5 +6375,6 @@ requestAnimationFrame(frame);
 window.OC={THREE,scene,renderer,cam,MB,prim,lin,T,THEMES,B,rp,facade,striped,bench,lamp,FLORA,input,
   mats:{matBody,matGlass,matLine,matRed,matBlue},sun,hemi,
   view:(d,p,y)=>{dist=d;pitch=p;yaw=y},where:()=>({tx,tz}),
+  cell:(gx,gz)=>peekCell(gx,gz),apply:(id,gx,gz)=>applyOne(id,gx,gz),focus:(x,z,d)=>{tx=x;tz=z;dist=d||24;},
   getCash:()=>cash,spend:n=>{if(cash<n)return false;cash-=n;updateHud();return true},toast:m=>{try{toast(m)}catch(e){}}};
 })();
