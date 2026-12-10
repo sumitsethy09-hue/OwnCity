@@ -88,7 +88,7 @@ const TOOLS=[
  {id:'factory',n:'Factory',cost:3500,k:'i'},{id:'godown',n:'Sand & Cement Godown',cost:4200,k:'i'},{id:'cement',n:'Cement Factory',cost:9500,k:'i'},{id:'tractorshow',n:'Tractor Showroom',cost:6800,k:'t'},{id:'turbine',n:'Wind Turbine',cost:2800,k:'i'},{id:'farm',n:'Farmland',cost:150,k:'i'},{id:'barn',n:'Red Barn',cost:900,k:'i'},{id:'silo',n:'Grain Silo',cost:700,k:'i'},
  {id:'hospital',n:'Hospital',cost:7000,k:'s'},{id:'fire',n:'Fire Station',cost:4500,k:'s'},{id:'school',n:'School',cost:3800,k:'s'},{id:'police',n:'Police Station',cost:6500,k:'s'},{id:'court',n:'Court House',cost:9000,k:'s'},{id:'busstand',n:'Bus Stand',cost:2600,k:'t'},{id:'busstop',n:'Bus Stop',cost:250,k:'t'},{id:'railway',n:'Railway Station',cost:12000,k:'t'},{id:'rail',n:'Railway Track',cost:90,k:'t'},
  {id:'metro',n:'Metro Station',cost:9000,k:'t'},{id:'metroline',n:'Metro Viaduct',cost:320,k:'t'},
- {id:'trafficpost',n:'Traffic Post',cost:400,k:'t'},{id:'railtunnel',n:'Railway Tunnel',cost:600,k:'t'},{id:'metrotunnel',n:'Metro Tunnel',cost:900,k:'t'},{id:'parking',n:'Parking Lot',cost:900,k:'t'},{id:'petrol',n:'Petrol Pump',cost:1400,k:'t'},{id:'ev',n:'EV Charging',cost:2200,k:'t'},{id:'stadium',n:'Stadium',cost:18000,k:'l'},{id:'helipad',n:'Helipad',cost:5200,k:'t'},{id:'event',n:'Grand Event Ground',cost:14000,k:'l'},{id:'airport',n:'Airport',cost:48000,k:'t'},{id:'mall',n:'Shopping Mall',cost:9500,k:'l'},{id:'cinema',n:'Cinema Hall',cost:6000,k:'l'},{id:'library',n:'Library',cost:3400,k:'l'},{id:'museum',n:'Museum',cost:6500,k:'l'},{id:'playground',n:'Playground',cost:700,k:'l'},{id:'post',n:'Post Office',cost:1800,k:'l'},{id:'bank',n:'Bank',cost:3000,k:'l'},{id:'temple',n:'Temple',cost:2400,k:'l'},{id:'mosque',n:'Mosque',cost:3200,k:'l'},{id:'church',n:'Church',cost:3200,k:'l'},{id:'parliament',n:'Government House',cost:25000,k:'l'},{id:'party',n:'Party Office',cost:4000,k:'l'},{id:'business',n:'Business House',cost:3500,k:'l'},{id:'bikeshowroom',n:'Bike Showroom',cost:4200,k:'l'},{id:'carshowroom',n:'Car Showroom',cost:7500,k:'l'},
+ {id:'trafficpost',n:'Traffic Post',cost:400,k:'t'},{id:'addhouse',n:'Add House (on top)',cost:2600,k:'t'},{id:'railtunnel',n:'Railway Tunnel',cost:600,k:'t'},{id:'metrotunnel',n:'Metro Tunnel',cost:900,k:'t'},{id:'parking',n:'Parking Lot',cost:900,k:'t'},{id:'petrol',n:'Petrol Pump',cost:1400,k:'t'},{id:'ev',n:'EV Charging',cost:2200,k:'t'},{id:'stadium',n:'Stadium',cost:18000,k:'l'},{id:'helipad',n:'Helipad',cost:5200,k:'t'},{id:'event',n:'Grand Event Ground',cost:14000,k:'l'},{id:'airport',n:'Airport',cost:48000,k:'t'},{id:'mall',n:'Shopping Mall',cost:9500,k:'l'},{id:'cinema',n:'Cinema Hall',cost:6000,k:'l'},{id:'library',n:'Library',cost:3400,k:'l'},{id:'museum',n:'Museum',cost:6500,k:'l'},{id:'playground',n:'Playground',cost:700,k:'l'},{id:'post',n:'Post Office',cost:1800,k:'l'},{id:'bank',n:'Bank',cost:3000,k:'l'},{id:'temple',n:'Temple',cost:2400,k:'l'},{id:'mosque',n:'Mosque',cost:3200,k:'l'},{id:'church',n:'Church',cost:3200,k:'l'},{id:'parliament',n:'Government House',cost:25000,k:'l'},{id:'party',n:'Party Office',cost:4000,k:'l'},{id:'business',n:'Business House',cost:3500,k:'l'},{id:'bikeshowroom',n:'Bike Showroom',cost:4200,k:'l'},{id:'carshowroom',n:'Car Showroom',cost:7500,k:'l'},
  {id:'water',n:'Water Tower',cost:2800,k:'u'},{id:'power',n:'Power Substation',cost:4200,k:'u'},{id:'waste',n:'Waste Plant',cost:3600,k:'u'},
  {id:'tree',n:'Trees',cost:30,k:'p'},{id:'park',n:'Park',cost:400,k:'p'},{id:'plaza',n:'Fountain Plaza',cost:600,k:'p'}
 ];
@@ -1428,7 +1428,18 @@ B.railline=(mb,r,th,o)=>{o.wall=0x6b655c};
 B.metroline=(mb,r,th,o)=>{o.wall=0xc4cad0};
 function bGeo(b,gx,gz){
  if(b.mb)return b.mb;const mb=new MB(),o={wall:b.wall};
- B[b.kind](mb,rng32(b.seed),THEMES[themeName(gx,gz)],o);b.wall=o.wall;b.mb=mb.freeze();return b.mb;
+ const th=THEMES[themeName(gx,gz)];
+ B[b.kind](mb,rng32(b.seed),th,o);b.wall=o.wall;
+ if(b.stack&&b.stack.length){                    // construction added on top
+  let top=0;for(let i=1;i<mb.p.length;i+=3)if(mb.p[i]>top)top=mb.p[i];
+  for(const k of b.stack){
+   if(!B[k])continue;
+   const sb=new MB();B[k](sb,rng32(b.seed+7),th,{wall:b.wall});sb.freeze();
+   let h=0;for(let i=1;i<sb.p.length;i+=3)if(sb.p[i]>h)h=sb.p[i];
+   appendMB(mb,sb,0,top,0,0,1);top+=h;
+  }
+ }
+ b.mb=mb.freeze();return b.mb;
 }
 // boundary wall, entry gate, name board, bridge, fence
 function wallMB(arms){
@@ -4342,6 +4353,16 @@ function applyOne(id,gx,gz){
  }
  if(id==='park'||id==='plaza'){if(c.t!==0||c.b){toast('Needs empty grass');return false}if(!spend(id==='park'?400:600))return false;
   c.t=id==='park'?4:6;c.trees=[];c.b=mkB(id,gx,gz,0,'');if(id==='park'){const th=THEMES[themeName(gx,gz)];for(let k=0;k<3;k++)addTreeC(c,Math.random,th)}startPop(c);touch(c);return true}
+ if(id==='addhouse'){
+  if(!c.b){toast('Tap an existing house or building');return false}
+  const st=c.b.stack||[];
+  if(st.length>=3){toast('This building is already 3 levels high');return false}
+  if(!spend(2600))return false;
+  c.b.stack=st;c.b.stack.push(rng32(c.b.seed+st.length*13)()<.5?'house':'apartment');
+  c.b.mb=null;c.b.pop=(c.b.pop||0)+2;touch(c);recalcPop();
+  toast('New construction added on top of the building');
+  return true;
+ }
  if(B[id]){
   if(c.t!==0||c.b){toast('Needs empty grass');return false}const tl=TOOLS.find(t=>t.id===id);if(!spend(tl.cost))return false;
   c.trees=[];c.b=mkB(id,gx,gz,id==='turbine'?0:(placeRot!==null?placeRot:faceRotG(gx,gz)),'');beginBuild(c,id);touch(c);recalcPop();if(!hasRoadNear(gx,gz))toast('No road within 2 tiles — it won\'t grow');return true;
