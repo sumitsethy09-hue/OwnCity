@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>OwnCity v16 — Road + Footpath + Clear Roads</title>
+<title>OwnCity — build your own city</title>
 
 
 <!-- ==================== PWA ==================== -->
-<meta name="theme-color" content="#0f766e" />
+<meta name="theme-color" content="#0b1c23" />
+<meta name="color-scheme" content="dark" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -41,8 +42,8 @@
       display: "standalone",
       display_override: ["standalone", "fullscreen", "minimal-ui"],
       orientation: "any",
-      background_color: "#7b9c59",
-      theme_color: "#0f766e",
+      background_color: "#0b1418",
+      theme_color: "#0b1c23",
       lang: "en-IN",
       dir: "ltr",
       categories: ["games", "productivity", "entertainment"],
@@ -201,7 +202,7 @@
 })();
 </script>
 <!-- ================== /PWA ================== -->
-<link rel="stylesheet" href="css/style.css?v=11">
+<link rel="stylesheet" href="css/style.css?v=12">
 </head>
 <body>
 <div id="canvas-container"></div>
@@ -290,13 +291,13 @@
       <div class="dd-label">System</div>
       <button class="dd-item" id="menu-quality">
         <span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Graphics Quality</span></span>
-        <span class="dd-tag" id="q-badge">HIGH</span>
+        <span class="dd-tag" id="q-badge">MID</span>
       </button>
       <button class="dd-item" id="menu-reset">
         <span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg><span>Reset Whole World</span></span>
         <span class="dd-tag">NEW</span>
       </button>
-      <div id="build-stamp">OwnCity 2.0 &middot; build 2026.12.01</div>
+      <div id="build-stamp">OwnCity 2.1 &middot; build 2026.12.15 &middot; mid quality</div>
     </div>
   </div>
 </div>
@@ -411,14 +412,14 @@
 </div>
 
 <!-- three.js r128 (MIT) inlined for offline use; original: https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -->
-<script src="js/three.min.js?v=11"></script>
+<script src="js/three.min.js?v=12"></script>
 
-<script src="js/game.js?v=11"></script>
-<script src="js/buildings.js?v=11"></script>
-<script src="js/visuals.js?v=11"></script>
-<script src="js/flora.js?v=11"></script>
-<script src="js/flight.js?v=11"></script>
-<script src="js/polish.js?v=11"></script>
+<script src="js/game.js?v=12"></script>
+<script src="js/buildings.js?v=12"></script>
+<script src="js/visuals.js?v=12"></script>
+<script src="js/flora.js?v=12"></script>
+<script src="js/flight.js?v=12"></script>
+<script src="js/polish.js?v=12"></script>
 <script src="js/filters.js?v=1"></script>
 <script id="settings-panel-js">
 (function () {

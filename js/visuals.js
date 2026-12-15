@@ -70,9 +70,10 @@
 
   // ---- 4. light balance + shadow quality -------------------------
   if (OC.sun) {
-    OC.sun.intensity = 1.80;
+    OC.sun.intensity = 1.50;
     OC.sun.color.setHex(0xfff0cf);
-    OC.sun.shadow.mapSize.set(3072, 3072);
+    const __t = (OC.tier && OC.tier()) || { shadow: 1024 };
+    OC.sun.shadow.mapSize.set(__t.shadow, __t.shadow);
     if (OC.sun.shadow.map) { OC.sun.shadow.map.dispose(); OC.sun.shadow.map = null; }
     OC.sun.shadow.bias = -0.0004;
     OC.sun.shadow.normalBias = 0.05;
@@ -84,8 +85,8 @@
     OC.hemi.groundColor.setHex(0x3c4428);
   }
   if (renderer) {
-    renderer.toneMappingExposure = 0.98;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.toneMappingExposure = 0.88;
+    if (OC.setQuality) OC.setQuality(OC.quality(), false);   // keeps the tier's pixel ratio
   }
 
   // ---- 5. keep the shadow frustum tight around the action --------

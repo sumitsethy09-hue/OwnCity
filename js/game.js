@@ -330,35 +330,72 @@ var RW=new Map();   // wide road tiles
 var RL=new Map();   // lane count / one-way per road tile
 
 // ===== THREE SETUP =====
-let QL=1;
+// Graphics tiers.  MID is the default: every tree, building and shadow stays,
+// the GPU just works on a smaller buffer so phones keep their WebGL context.
+const QTIER={
+ high:{ql:1,   pr:1.5, shadow:2048, shadows:true,  label:'HIGH'},
+ mid: {ql:.85, pr:1.25,shadow:1024, shadows:true,  label:'MID'},
+ low: {ql:.7,  pr:1,   shadow:512,  shadows:false, label:'LOW'}
+};
+let QLEVEL='mid';
+let QL=QTIER[QLEVEL].ql;
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,QTIER[QLEVEL].pr));
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputEncoding=THREE.sRGBEncoding;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.92;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.84;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('canvas-container').appendChild(renderer.domElement);
 const cv=renderer.domElement;
 
 // ---- resilience: never leave the player on a black or frozen screen ----
-let lastFrameAt=performance.now(),lastSoftReload=-1e9;
+let lastFrameAt=performance.now(),lastSoftReload=-1e9,frameErrs=0;
+// A lost WebGL context is what turns the whole screen black on phones.  Show
+// what is happening, save, step one graphics tier down and reload once.
+function gpuOverlay(msg,btn){
+ let el=document.getElementById('gpu-overlay');
+ if(!el){
+  el=document.createElement('div');el.id='gpu-overlay';
+  el.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;gap:14px;'+
+   'align-items:center;justify-content:center;text-align:center;padding:26px;background:#0b1418;'+
+   'color:#dbe8ec;font:600 13px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+  document.body.appendChild(el);
+ }
+ el.innerHTML='<div style="font-size:15px;font-weight:800">'+(msg||'Restoring your city…')+'</div>'+
+  (btn?'<button id="gpu-reload" type="button" style="padding:10px 20px;border-radius:11px;'+
+   'border:1px solid rgba(255,255,255,.22);background:#0f766e;color:#fff;font:800 13px system-ui,sans-serif">'+
+   'Reload</button>':'');
+ const b=document.getElementById('gpu-reload');
+ if(b)b.onclick=function(){try{location.reload()}catch(e){}};
+ return el;
+}
+function qTierNow(){try{return localStorage.getItem('owncity_quality')||'mid'}catch(e){return 'mid'}}
+function qTierStep(t){const o=['high','mid','low'],i=o.indexOf(t);return i<0||i>=o.length-1?'low':o[i+1]}
 function softReload(why){
  const now=performance.now();
- if(now-lastSoftReload<25000)return;      // never loop
+ if(now-lastSoftReload<20000)return;       // never loop
  lastSoftReload=now;
  try{saveNow()}catch(e){}
- try{toast('Refreshing the view…')}catch(e){}
- setTimeout(function(){try{location.reload()}catch(e){}},350);
+ let n=0;try{n=Number(sessionStorage.getItem('owncity_reloads')||0)||0}catch(e){}
+ if(n>=3&&qTierNow()==='low'){             // already at the safest tier: stop reloading
+  gpuOverlay('This device stopped the 3D view. Tap reload to try again.',true);
+  return;
+ }
+ try{sessionStorage.setItem('owncity_reloads',String(n+1))}catch(e){}
+ if(n>0){try{localStorage.setItem('owncity_quality',qTierStep(qTierNow()))}catch(e){}}
+ gpuOverlay(n>0?'Lowering graphics and restoring your city…':'Restoring your city…');
+ setTimeout(function(){try{location.reload()}catch(e){}},500);
 }
 cv.addEventListener('webglcontextlost',function(e){e.preventDefault();softReload('gpu lost')},false);
 cv.addEventListener('webglcontextrestored',function(){softReload('gpu back')},false);
 function healthCheck(){
+ if(document.visibilityState!=='visible')return;
  let lost=false;
  try{const gl=renderer.getContext();lost=!!(gl&&gl.isContextLost&&gl.isContextLost())}catch(e){}
  const stalled=performance.now()-lastFrameAt>14000;
  if(lost||stalled)softReload(lost?'gpu':'frozen');
 }
-setInterval(healthCheck,90000);            // health sweep every 90 s
+setInterval(healthCheck,45000);            // health sweep
 let hiddenAt=0;
 document.addEventListener('visibilitychange',function(){
  if(document.visibilityState==='hidden'){
@@ -372,10 +409,10 @@ document.addEventListener('visibilitychange',function(){
   else setTimeout(healthCheck,1500);
  }
 });
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xaed6f0);scene.fog=new THREE.Fog(0xaed6f0,100,320);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9dbcd6);scene.fog=new THREE.Fog(0x9dbcd6,100,320);
 const cam=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.5,2000);
 const hemi=new THREE.HemisphereLight(0xb4d2ea,0x47552a,.48);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff0d8,1.5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+const sun=new THREE.DirectionalLight(0xfff0d8,1.5);sun.castShadow=true;sun.shadow.mapSize.set(QTIER[QLEVEL].shadow,QTIER[QLEVEL].shadow);
 {const s=sun.shadow.camera;s.left=-125;s.right=125;s.top=125;s.bottom=-125;s.near=10;s.far=620}
 sun.shadow.bias=-.0005;sun.shadow.normalBias=.06;sun.shadow.radius=2.2;scene.add(sun);scene.add(sun.target);
 const moon=new THREE.DirectionalLight(0x8fa8ff,0);moon.position.set(-60,120,40);scene.add(moon);
@@ -2702,7 +2739,7 @@ function rebuildInst(){
  const MM=tileGeo.attributes.aM.array,MF=tileGeo.attributes.aF.array;
  const aR=iRound.geometry.attributes.iCol.array,aC=iCone.geometry.attributes.iCol.array,aP=iPop.geometry.attributes.iCol.array;
  const aK=[0,1,2,3].map(i=>FLORA.crops[i].geometry.attributes.iCol.array);
- let nTile=0,nR=0,nC=0,nP=0,nL=0,roads=0,farms=0,waters=0,skipOdd=QL<1,ti=0,crN=[0,0,0,0];ems=[];
+ let nTile=0,nR=0,nC=0,nP=0,nL=0,roads=0,farms=0,waters=0,skipOdd=QLEVEL==='low',ti=0,crN=[0,0,0,0];ems=[];
  for(const ch of chunkArr){
   for(let lz=0;lz<CH;lz++)for(let lx=0;lx<CH;lx++){
    const c=ch.cells[lz*CH+lx],t=c.t,px=(c.gx+.5)*T,pz=(c.gz+.5)*T;
@@ -4703,15 +4740,25 @@ if(popBtn)popBtn.onclick=()=>{
 };
 $('menu-zoom-in').onclick=()=>{dist=clamp(dist*.8,14,130)};$('menu-zoom-out').onclick=()=>{dist=clamp(dist*1.25,14,130)};
 $('menu-cam-reset').onclick=()=>{yaw=.6;pitch=.95;dist=75;topView=false;$('cam-mode-badge').textContent='3D VIEW'};
-function setQuality(hq){
- QL=hq?1:.7;sun.castShadow=hq;
- renderer.setPixelRatio(hq?Math.min(window.devicePixelRatio||1,1.5):1);
+function setQuality(level,save){
+ if(!QTIER[level])level='mid';
+ QLEVEL=level;const q=QTIER[level];QL=q.ql;
+ sun.castShadow=q.shadows;
+ if(sun.shadow.mapSize.x!==q.shadow){
+  sun.shadow.mapSize.set(q.shadow,q.shadow);
+  if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
+ }
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,q.pr));
  renderer.setSize(innerWidth,innerHeight);
- $('q-badge').textContent=hq?'HIGH':'LOW';instDirty=true;
+ $('q-badge').textContent=q.label;instDirty=true;
+ if(save!==false){try{localStorage.setItem('owncity_quality',level)}catch(e){}}
 }
 $('menu-quality').onclick=()=>{
- const hq=QL<1;setQuality(hq);
- toast(hq?'High quality: shadows on, full forests':'Low quality: faster, no shadows, thinner forests');
+ const o=['high','mid','low'],next=o[(o.indexOf(QLEVEL)+1)%3];
+ setQuality(next);
+ toast(next==='high'?'High quality: full shadows, full resolution':
+       next==='mid'?'Mid quality: full detail, lighter on the GPU':
+       'Low quality: fastest, shadows off');
 };
 $('menu-reset').onclick=()=>{
  closeMenu();if(!confirm('Reset the whole world? Everything you built will be removed.'))return;
@@ -4754,7 +4801,7 @@ cv.addEventListener('wheel',e=>{
  if(e.ctrlKey||(e.deltaMode===0&&e.deltaX===0&&Math.abs(e.deltaY)>=50&&Number.isInteger(e.deltaY)))dist=clamp(dist*Math.exp(e.deltaY*(e.ctrlKey?.01:.0012)),14,130);
  else panPx(-e.deltaX,-e.deltaY);
 },{passive:false});
-addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,QTIER[QLEVEL].pr));renderer.setSize(innerWidth,innerHeight)});
 
 // ===== DAY / NIGHT =====
 const cDaySky=lin(0xaed6f0),cDuskSky=lin(0xf0a27a),cNightSky=lin(0x0c1428),cTmp=new THREE.Color();
@@ -4764,8 +4811,8 @@ const sunOff=new THREE.Vector3();let dayFactor=1;
 function applyTOD(){
  const a=(tod-.25)*Math.PI*2,s=Math.sin(a),c=Math.cos(a),dayF=sstep(-.08,.3,s),night=1-dayF,dusk=Math.max(0,1-Math.abs(s)*3.2)*.9;
  dayFactor=dayF;
- sunOff.set(c*170,30+Math.max(.05,s)*150,60);sun.color.copy(cSunDay).lerp(cSunDusk,dusk);sun.intensity=1.62*dayF*(1-.18*dusk);
- moon.intensity=.35*night;hemi.intensity=.18+.52*dayF;
+ sunOff.set(c*170,30+Math.max(.05,s)*150,60);sun.color.copy(cSunDay).lerp(cSunDusk,dusk);sun.intensity=1.44*dayF*(1-.18*dusk);
+ moon.intensity=.32*night;hemi.intensity=.15+.44*dayF;
  cTmp.copy(cNightSky).lerp(cDaySky,dayF).lerp(cDuskSky,dusk);scene.background.copy(cTmp);scene.fog.color.copy(cTmp);
  skyU.uBot.value.copy(cTmp);
  skyU.uMid.value.copy(cSkyMidDay).lerp(cNightSky,night*.92).lerp(cDuskSky,dusk*.55);
@@ -4805,14 +4852,16 @@ function hudCity(){
 }
 
 // ===== MAIN LOOP =====
-const autoQ={t:0,n:0};
+const autoQ={t:0,n:0};let __resetReloads=0;
 function frameBody(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;const ts=now/1000;
  // if the device keeps struggling, quietly drop shadows and resolution once
  autoQ.t+=dt;autoQ.n++;
+ if(!__resetReloads&&now>60000){__resetReloads=1;try{sessionStorage.removeItem('owncity_reloads')}catch(e){}}
  if(autoQ.n>=150){
   const avg=autoQ.t/autoQ.n*1000;autoQ.t=0;autoQ.n=0;
-  if(avg>42&&QL>=1){setQuality(false);toast('Low quality mode on — keeps the city smooth');}
+  const o=['high','mid','low'],i=o.indexOf(QLEVEL);
+  if(avg>42&&i>=0&&i<2){setQuality(o[i+1]);toast(o[i+1]==='low'?'Low quality on — keeps the city smooth':'Mid quality on — keeps the city smooth')}
  }
  if(autoOn)tod=(tod+dt/90)%1;else{const d=((todTarget-tod+1.5)%1)-.5;tod=(tod+d*Math.min(1,dt*1.5)+1)%1}
  applyTOD();
@@ -4956,6 +5005,8 @@ function frameBody(now){
 
 // ===== INIT =====
 renderTabs();renderDock();updateHud();
+// graphics tier: MID unless the player (or a GPU reset) picked another one
+{let q='mid';try{q=localStorage.getItem('owncity_quality')||'mid'}catch(e){}setQuality(q,false)}
 {
  let meta=null;
  try{
@@ -4976,10 +5027,11 @@ renderTabs();renderDock();updateHud();
 }
 let __ferr=0;
 function frame(now){
- try{ frameBody(now); }
+ try{ frameBody(now); __ferr=0; }
  catch(e){
   if(__ferr<4){ try{ console.error('OwnCity frame error:',e); }catch(_){} }
   __ferr++; last=now;
+  if(__ferr===8)softReload('frame errors');   // black screen: rebuild the view
   requestAnimationFrame(frame);   // never let one error freeze the whole game
  }
 }
@@ -6414,5 +6466,6 @@ window.OC={THREE,scene,renderer,cam,MB,prim,lin,T,THEMES,B,rp,facade,striped,ben
   mats:{matBody,matGlass,matLine,matRed,matBlue},sun,hemi,
   view:(d,p,y)=>{dist=d;pitch=p;yaw=y},where:()=>({tx,tz}),
   cell:(gx,gz)=>peekCell(gx,gz),apply:(id,gx,gz)=>applyOne(id,gx,gz),focus:(x,z,d)=>{tx=x;tz=z;dist=d||24;},
-  getCash:()=>cash,spend:n=>{if(cash<n)return false;cash-=n;updateHud();return true},toast:m=>{try{toast(m)}catch(e){}}};
+  getCash:()=>cash,spend:n=>{if(cash<n)return false;cash-=n;updateHud();return true},toast:m=>{try{toast(m)}catch(e){}},
+  quality:()=>QLEVEL,tier:()=>QTIER[QLEVEL],setQuality:(l,s)=>setQuality(l,s)};
 })();

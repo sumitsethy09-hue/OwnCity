@@ -1,9 +1,8 @@
 /* ============================================================
    filters.js — look presets for the city view
-   The same colour grading a photo app gives you: a handful of
-   ready looks (realistic, vivid, golden hour, cinema, soft, classic)
-   that are applied straight to the 3D view, with a small picker that
-   shows a live preview of each look.
+   A handful of ready colour grades (cinema, vivid, golden hour,
+   soft, classic) applied straight to the 3D view, with a small
+   picker that shows a live preview of each look.
    ============================================================ */
 (function () {
   var OC = window.OC;
@@ -13,19 +12,19 @@
 
   // css: the grade on the canvas.  wash: a soft colour laid over the view.
   // vig: strength of the vignette that polish.js already draws.
+  // Cinema is the default: a slightly darker, deeper grade so the city reads
+  // as real daylight rather than a bright toy render.
   var LOOKS = [
-    { id: 'realistic', n: 'Realistic', hint: 'Clean, true colour',
-      css: 'saturate(1.14) contrast(1.07) brightness(1.02)', wash: 'rgba(255,240,214,.05)', vig: .20 },
+    { id: 'cinema', n: 'Cinema', hint: 'Deeper contrast, real daylight',
+      css: 'saturate(1.02) contrast(1.14) brightness(.95) hue-rotate(-2deg)', wash: 'rgba(40,72,96,.10)', vig: .30 },
     { id: 'vivid', n: 'Vivid', hint: 'Punchy greens and blues',
-      css: 'saturate(1.38) contrast(1.12) brightness(1.03)', wash: 'rgba(120,200,255,.06)', vig: .17 },
+      css: 'saturate(1.30) contrast(1.10) brightness(.99)', wash: 'rgba(120,200,255,.06)', vig: .19 },
     { id: 'golden', n: 'Golden Hour', hint: 'Warm evening light',
-      css: 'sepia(.16) saturate(1.26) contrast(1.05) brightness(1.05) hue-rotate(-8deg)', wash: 'rgba(255,186,92,.13)', vig: .26 },
-    { id: 'cinema', n: 'Cinema', hint: 'Deep contrast, cool shadows',
-      css: 'saturate(.94) contrast(1.18) brightness(.97) hue-rotate(-4deg)', wash: 'rgba(60,110,150,.10)', vig: .34 },
+      css: 'sepia(.16) saturate(1.22) contrast(1.05) brightness(1.00) hue-rotate(-8deg)', wash: 'rgba(255,186,92,.12)', vig: .27 },
     { id: 'soft', n: 'Soft Morning', hint: 'Light, airy, low contrast',
-      css: 'saturate(1.06) contrast(.94) brightness(1.09)', wash: 'rgba(255,255,255,.07)', vig: .13 },
+      css: 'saturate(1.04) contrast(.96) brightness(1.03)', wash: 'rgba(255,255,255,.05)', vig: .15 },
     { id: 'classic', n: 'Classic', hint: 'The plain look, no grade',
-      css: 'none', wash: 'transparent', vig: .20 }
+      css: 'none', wash: 'transparent', vig: .22 }
   ];
 
   var cur = LOOKS[0];
@@ -48,53 +47,53 @@
     var v = vignette();
     if (v) {
       v.style.transition = 'background .25s ease';
-      v.style.background = 'radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 52%,rgba(12,20,28,' + p.vig + ') 100%)';
+      v.style.background = 'radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 52%,rgba(8,16,22,' + p.vig + ') 100%)';
     }
   }
 
   // ---------- the picker ----------
   var css = document.createElement('style');
   css.textContent = [
-    '#look-btn{position:fixed;top:58px;right:10px;z-index:31;display:inline-flex;align-items:center;gap:7px;',
-    'height:38px;padding:0 12px 0 10px;border-radius:11px;background:rgba(245,242,235,.92);',
-    'border:1.5px solid rgba(45,52,54,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);',
-    'color:#1e242b;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;',
-    'box-shadow:0 4px 14px rgba(0,0,0,.16);pointer-events:auto;-webkit-tap-highlight-color:transparent}',
-    '#look-btn.open{background:#fff;border-color:#0f766e;color:#0b4f4a}',
-    '#look-btn svg{width:16px;height:16px;flex:0 0 auto;opacity:.8}',
-    '#look-btn .look-name{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '#look-btn{position:fixed;top:58px;right:10px;z-index:31;display:inline-flex;align-items:center;justify-content:center;',
+    'width:38px;height:38px;padding:0;border-radius:11px;background:rgba(12,28,34,.92);',
+    'border:1.5px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);',
+    'color:#dff0f3;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;',
+    'box-shadow:0 4px 14px rgba(0,0,0,.34);pointer-events:auto;-webkit-tap-highlight-color:transparent}',
+    '#look-btn.open{background:#123038;border-color:#17a99a;color:#7fe6d8}',
+    '#look-btn svg{width:17px;height:17px;flex:0 0 auto;opacity:.9}',
     '#look-sheet{position:fixed;left:10px;right:10px;bottom:12px;margin:0 auto;max-width:430px;z-index:70;',
-    'display:none;background:rgba(245,242,235,.97);border:1.5px solid rgba(45,52,54,.18);border-radius:16px;',
-    'padding:11px;box-shadow:0 18px 46px rgba(0,0,0,.34);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}',
+    'display:none;background:rgba(10,24,30,.97);border:1.5px solid rgba(255,255,255,.14);border-radius:16px;',
+    'padding:11px;box-shadow:0 18px 46px rgba(0,0,0,.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}',
     '#look-sheet.open{display:block}',
     '#look-sheet .look-head{display:flex;align-items:flex-start;gap:8px;margin-bottom:9px}',
-    '#look-sheet .look-title{font-size:13px;font-weight:800;letter-spacing:-.2px;color:#1e242b}',
-    '#look-sheet .look-sub{display:block;font-size:10.5px;font-weight:600;color:#57606a;margin-top:2px}',
-    '#look-sheet .look-x{margin-left:auto;width:28px;height:28px;flex:0 0 auto;border-radius:9px;border:1.5px solid rgba(45,52,54,.16);',
-    'background:#fff;color:#1e242b;font-size:13px;font-weight:800;cursor:pointer;line-height:1}',
+    '#look-sheet .look-title{font-size:13px;font-weight:800;letter-spacing:-.2px;color:#e8f3f6}',
+    '#look-sheet .look-sub{display:block;font-size:10.5px;font-weight:600;color:#9db4bd;margin-top:2px}',
+    '#look-sheet .look-x{margin-left:auto;width:28px;height:28px;flex:0 0 auto;border-radius:9px;border:1.5px solid rgba(255,255,255,.16);',
+    'background:rgba(255,255,255,.06);color:#e8f3f6;font-size:13px;font-weight:800;cursor:pointer;line-height:1}',
     '#look-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}',
-    '.look-tile{border:1.5px solid rgba(45,52,54,.14);background:#fff;border-radius:11px;padding:5px;cursor:pointer;',
+    '.look-tile{border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);border-radius:11px;padding:5px;cursor:pointer;',
     'display:flex;flex-direction:column;gap:5px;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent}',
-    '.look-tile.on{border-color:#0f766e;box-shadow:0 0 0 2px rgba(15,118,110,.16)}',
+    '.look-tile.on{border-color:#17a99a;box-shadow:0 0 0 2px rgba(23,169,154,.24)}',
     '.look-thumb{display:block;height:44px;border-radius:8px;overflow:hidden;position:relative;',
-    'background:linear-gradient(#a9d3ef 0%,#cfe6f5 54%,#8fbf6a 54%,#5f9444 100%)}',
-    '.look-thumb i{position:absolute;bottom:44%;background:#e6d7bd;border-radius:1px}',
+    'background:linear-gradient(#7fa9c6 0%,#b6d2e2 54%,#6f9a55 54%,#48732f 100%)}',
+    '.look-thumb i{position:absolute;bottom:44%;background:#cbbca2;border-radius:1px}',
     '.look-thumb i:nth-child(1){left:14%;width:20%;height:34%}',
     '.look-thumb i:nth-child(2){left:42%;width:16%;height:52%}',
     '.look-thumb i:nth-child(3){left:66%;width:22%;height:26%}',
-    '.look-thumb i:nth-child(4){left:0;right:0;bottom:0;height:10%;background:rgba(60,90,40,.25);border-radius:0}',
-    '.look-name{font-size:11px;font-weight:800;color:#1e242b;line-height:1.15;letter-spacing:-.1px}',
-    '.look-hint{font-size:9.5px;font-weight:600;color:#57606a;line-height:1.25}',
-    '@media (max-width:360px){#look-btn{padding:0 9px;font-size:11px}.look-hint{display:none}}'
+    '.look-thumb i:nth-child(4){left:0;right:0;bottom:0;height:10%;background:rgba(40,64,28,.30);border-radius:0}',
+    '.look-name{font-size:11px;font-weight:800;color:#e8f3f6;line-height:1.15;letter-spacing:-.1px}',
+    '.look-hint{font-size:9.5px;font-weight:600;color:#9db4bd;line-height:1.25}',
+    '@media (max-width:360px){.look-hint{display:none}}'
   ].join('\n');
   document.head.appendChild(css);
 
+  // icon-only button: no look name is written on the screen
   var btn = document.createElement('button');
   btn.id = 'look-btn';
   btn.type = 'button';
-  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-    '<circle cx="12" cy="12" r="9"/><path d="M12 3v6M20.5 8.2l-5.2 3M20.5 15.8l-5.2-3M12 21v-6M3.5 15.8l5.2-3M3.5 8.2l5.2 3"/></svg>' +
-    '<span class="look-name" id="look-btn-name">Realistic</span>';
+  btn.setAttribute('aria-label', 'Look and filters');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#17a99a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<circle cx="12" cy="12" r="9"/><path d="M12 3v6M20.5 8.2l-5.2 3M20.5 15.8l-5.2-3M12 21v-6M3.5 15.8l5.2-3M3.5 8.2l5.2 3"/></svg>';
   document.body.appendChild(btn);
 
   var sheet = document.createElement('div');
@@ -111,13 +110,10 @@
     }).join('') + '</div>';
   document.body.appendChild(sheet);
 
-  var btnName = document.getElementById('look-btn-name');
-
   function mark() {
     [].forEach.call(sheet.querySelectorAll('.look-tile'), function (t) {
       t.classList.toggle('on', t.getAttribute('data-look') === cur.id);
     });
-    if (btnName) btnName.textContent = cur.n;
   }
 
   function use(id, save) {
@@ -156,7 +152,7 @@
   // restore the look the player picked last time
   var saved = null;
   try { saved = localStorage.getItem(KEY); } catch (e) {}
-  use(saved || 'realistic', false);
+  use(saved || 'cinema', false);
 
   // polish.js draws its vignette a moment after load; paint again so the
   // chosen look owns that layer
