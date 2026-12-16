@@ -1,7 +1,7 @@
 /* OwnCity service worker — keeps the whole game on the device so it starts
    and runs with no network at all (GitHub Pages, file cache, everything).
    Bump CACHE when the game files change. */
-const CACHE = 'owncity-v17';
+const CACHE = 'owncity-v18';
 const ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,9 @@ const ASSETS = [
   './js/flora.js',
   './js/flight.js',
   './js/polish.js',
-  './js/filters.js'
+  './js/filters.js',
+  './js/simcity.js',
+  './js/zone.js'
 ];
 
 self.addEventListener('install', function (e) {
