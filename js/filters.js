@@ -15,16 +15,16 @@
   // Cinema is the default: a slightly darker, deeper grade so the city reads
   // as real daylight rather than a bright toy render.
   var LOOKS = [
-    { id: 'cinema', n: 'Cinema', hint: 'Deeper contrast, real daylight',
-      css: 'saturate(1.02) contrast(1.14) brightness(.95) hue-rotate(-2deg)', wash: 'rgba(40,72,96,.10)', vig: .30 },
-    { id: 'vivid', n: 'Vivid', hint: 'Punchy greens and blues',
-      css: 'saturate(1.30) contrast(1.10) brightness(.99)', wash: 'rgba(120,200,255,.06)', vig: .19 },
-    { id: 'golden', n: 'Golden Hour', hint: 'Warm evening light',
-      css: 'sepia(.16) saturate(1.22) contrast(1.05) brightness(1.00) hue-rotate(-8deg)', wash: 'rgba(255,186,92,.12)', vig: .27 },
-    { id: 'soft', n: 'Soft Morning', hint: 'Light, airy, low contrast',
-      css: 'saturate(1.04) contrast(.96) brightness(1.03)', wash: 'rgba(255,255,255,.05)', vig: .15 },
-    { id: 'classic', n: 'Classic', hint: 'The plain look, no grade',
-      css: 'none', wash: 'transparent', vig: .22 }
+    { id: 'cinema', n: 'Cinema', hint: 'Rich, deep, cinematic',
+      css: 'saturate(1.10) contrast(1.13) brightness(0.97)', wash: 'rgba(36,64,88,.09)', vig: .30 },
+    { id: 'natural', n: 'Natural', hint: 'True daylight colour',
+      css: 'saturate(1.06) contrast(1.06) brightness(1.00)', wash: 'rgba(255,246,224,.04)', vig: .20 },
+    { id: 'golden', n: 'Golden Hour', hint: 'Warm sunset light',
+      css: 'sepia(.12) saturate(1.18) contrast(1.06) brightness(1.02) hue-rotate(-6deg)', wash: 'rgba(255,178,92,.13)', vig: .28 },
+    { id: 'overcast', n: 'Overcast', hint: 'Soft, cool, low contrast',
+      css: 'saturate(.92) contrast(.98) brightness(1.01) hue-rotate(-4deg)', wash: 'rgba(150,175,195,.10)', vig: .16 },
+    { id: 'night', n: 'Night', hint: 'Deep blue after dark',
+      css: 'saturate(1.14) contrast(1.10) brightness(.88) hue-rotate(-8deg)', wash: 'rgba(24,44,80,.16)', vig: .38 }
   ];
 
   var cur = LOOKS[0];
