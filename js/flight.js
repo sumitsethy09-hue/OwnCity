@@ -263,7 +263,12 @@
 
   // ---------------- per-frame ---------------------------------------
   let rotorA = 0, tailA = 0;
-  OC.tick = function (dt) {
+  // Chain, do not replace: atmosphere.js loads after this file and also
+  // wants a tick. Overwriting each other is what kept the helicopter on the
+  // ground — its per-frame code never ran.
+  const __prevHeliTick = OC.tick;
+  OC.tick = function (dt, now) {
+    if (typeof __prevHeliTick === 'function') { try { __prevHeliTick(dt, now); } catch (e) {} }
     if (!F.on) return;
     dt = Math.min(dt || 0.016, 0.05);
     const up = F.up || input.up || input.lookUp;
@@ -295,6 +300,13 @@
     cam.lookAt(F.x + Math.sin(F.yaw) * 2.2, F.y + 0.9, F.z + Math.cos(F.yaw) * 2.2);
 
     hud.textContent = 'ALT ' + F.y.toFixed(0) + ' m   SPD ' + (F.speed * 6).toFixed(0) + ' km/h';
+  };
+
+  window.__heli = {
+    board: board, land: land,
+    force: function () { own.bought = true; if (!own.pilot) own.pilot = 'Test Pilot'; board(); },
+    state: function () { return { on: F.on, x: F.x, y: F.y, z: F.z, speed: F.speed, yaw: F.yaw }; },
+    key: function (k, v) { F[k] = v; }
   };
 
   console.info('[flight] helicopter + air charter ready');

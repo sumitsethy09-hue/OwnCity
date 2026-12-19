@@ -228,7 +228,9 @@
   }
 
   // OC.tick runs after every other system, right before the render call
+  const __prevAtmoTick = OC.tick;
   OC.tick = function (dt, now) {
+    if (typeof __prevAtmoTick === 'function') { try { __prevAtmoTick(dt, now); } catch (e) {} }
     try { step(Math.max(0.001, Math.min(0.2, dt || 0.016)), now || 0); }
     catch (e) { if (!OC._atmoErr) { OC._atmoErr = 1; console.warn('[atmosphere]', e); } }
   };
