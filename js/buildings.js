@@ -121,97 +121,143 @@
 
   // ================= HOUSE =========================================
   B.house = (mb, r, th, o) => {
+    // A narrow two-storey town house: stone plinth, tall shuttered windows,
+    // a first-floor balcony, deep eaves and a low pitched roof. Proportions
+    // are tall and thin so a row of them reads as a street, not as boxes.
     const wc = rp(r, th.wall), rc = rp(r, th.roof);
-    const w = 1.85 + r() * 0.35, d = 1.55 + r() * 0.3, h = 1.34 + r() * 0.26;
+    const w = 1.50 + r() * 0.20, d = 1.34 + r() * 0.16;
+    const h = 2.28 + r() * 0.26;
     o.wall = wc;
-    const stone = 0xb9ab92, trim = shade(wc, 1.14), frame = 0xf6f2e6;
-    // plinth + body
-    mb.add('box', 0, 0, 0, w + 0.07, 0.16, d + 0.07, stone);
-    mb.add('box', 0, 0.16, 0, w, h - 0.16, d, wc);
-    // corner pilasters
+    const stone = 0xb0a48c, trim = shade(wc, 1.12), frame = 0xf6f2e6;
+    const shutterCol = r() < 0.55 ? 0x2f5a45 : shade(rc, 0.82);
+    const y0 = 0.18, FH = (h - y0) * 0.5;
+
+    // stone plinth + main body
+    mb.add('box', 0, 0, 0, w + 0.08, y0, d + 0.08, stone);
+    mb.add('box', 0, y0, 0, w, h - y0, d, wc);
+    // corner quoins
     for (const sx of [-1, 1]) for (const sz of [-1, 1])
-      mb.add('box', sx * (w / 2 - 0.045), 0.16, sz * (d / 2 - 0.045), 0.11, h - 0.16, 0.11, trim, { noEdge: true });
-    // floor band + eave band
-    band(mb, w, d, h * 0.52, 0.05, trim, 0.07);
-    band(mb, w, d, h - 0.10, 0.10, trim, 0.13);
-    // door
-    door(mb, 0, d / 2, 0.34, 0.66, 0x5a3a2a, frame, { canopy: r() < 0.6 ? shade(rc, 0.95) : null });
-    // windows: ground floor two, upper floor two + gable
-    const wy1 = h * 0.34, wy2 = h * 0.76, ww = 0.30, wh = 0.36;
-    for (const s of [-1, 1]) {
-      win(mb, s * w * 0.29, wy1, d / 2 + 0.015, ww, wh, 0, 0x8fbfdc, frame, { mullion: true, sill: stone });
-      win(mb, s * w * 0.29, wy2, d / 2 + 0.015, ww, wh, 0, 0x8fbfdc, frame, { mullion: true, sill: stone });
-      win(mb, s * (w / 2 + 0.015), h * 0.55, 0, ww, wh, s > 0 ? 2 : 3, 0x8fbfdc, frame, { mullion: true, sill: stone });
-      if (r() < 0.45) shutters(mb, s * w * 0.29, wy2, d / 2 + 0.015, ww, wh, 0, shade(rc, 0.9));
+      mb.add('box', sx * (w / 2 - 0.035), y0, sz * (d / 2 - 0.035), 0.09, h - y0, 0.09, trim, { noEdge: true });
+    // floor string course + top cornice
+    band(mb, w, d, y0 + FH - 0.03, 0.05, trim, 0.05);
+    band(mb, w, d, h - 0.10, 0.12, trim, 0.13);
+
+    // entrance door with steps and a small canopy
+    door(mb, 0, d / 2, 0.34, 0.70, 0x5a3a2a, frame, { canopy: shade(rc, 0.92) });
+
+    // ground floor: shop window with awning, or a pair of shuttered windows
+    const ww = 0.30, wh = 0.46;
+    const yG = y0 + FH * 0.54, yU = y0 + FH * 1.52;
+    if (r() < 0.45) {
+      const aw = r() < 0.5 ? 0xc4572f : 0x2f6b5a;
+      mb.add('box', -w * 0.26, yG - 0.10, d / 2 + 0.03, w * 0.40, 0.46, 0.05, 0x2f4258, { noEdge: true });
+      mb.add('box', -w * 0.26, yG - 0.10, d / 2 + 0.055, w * 0.34, 0.36, 0.02, 0x8fbfdc, { glass: true });
+      mb.add('box', -w * 0.26, yG + 0.20, d / 2 + 0.14, w * 0.46, 0.05, 0.30, aw, { noEdge: true });
+      for (let i = 0; i < 4; i++)
+        mb.add('box', -w * 0.26 - w * 0.17 + i * w * 0.115, yG + 0.20, d / 2 + 0.14, w * 0.055, 0.052, 0.31, shade(aw, 0.7), { noEdge: true });
+    } else {
+      for (const s of [-1, 1]) {
+        win(mb, s * w * 0.27, yG, d / 2 + 0.015, ww, wh, 0, 0x8fbfdc, frame, { mullion: true, sill: stone });
+        shutters(mb, s * w * 0.27, yG, d / 2 + 0.015, ww, wh, 0, shutterCol);
+      }
     }
-    // back windows
-    win(mb, -w * 0.24, wy2, -d / 2 - 0.015, ww, wh, 1, 0x8fbfdc, frame, { sill: stone });
-    win(mb, w * 0.24, wy1, -d / 2 - 0.015, ww, wh, 1, 0x8fbfdc, frame, { sill: stone });
+
+    // first floor: two tall windows with shutters + a balcony
+    for (const s of [-1, 1]) {
+      win(mb, s * w * 0.27, yU, d / 2 + 0.015, ww, wh, 0, 0x8fbfdc, frame, { mullion: true, sill: stone });
+      shutters(mb, s * w * 0.27, yU, d / 2 + 0.015, ww, wh, 0, shutterCol);
+      if (r() < 0.4) mb.add('box', s * w * 0.27, yU - wh / 2 - 0.09, d / 2 + 0.10, ww * 0.9, 0.10, 0.16, 0x8a5a3a, { noEdge: true });  // flower box
+    }
+    balcony(mb, 0, yU - wh / 2 - 0.16, d / 2 + 0.02, w * 0.86, 0.26, 0, stone, 0x2f3438);
+
+    // side and back windows
+    for (const s of [-1, 1]) {
+      win(mb, s * (w / 2 + 0.015), yG, 0, 0.26, 0.40, s > 0 ? 2 : 3, 0x8fbfdc, frame, { sill: stone });
+      win(mb, s * (w / 2 + 0.015), yU, 0, 0.26, 0.40, s > 0 ? 2 : 3, 0x8fbfdc, frame, { sill: stone });
+    }
+    win(mb, -w * 0.24, yU, -d / 2 - 0.015, 0.28, 0.40, 1, 0x8fbfdc, frame, { sill: stone });
+    win(mb, w * 0.24, yG, -d / 2 - 0.015, 0.28, 0.40, 1, 0x8fbfdc, frame, { sill: stone });
+
     // roof
     if (th.flat) {
-      mb.add('box', 0, h, 0, w + 0.14, 0.09, d + 0.14, trim, { noEdge: true });
-      parapet(mb, w + 0.14, d + 0.14, h + 0.09, 0.22, wc, trim);
-      bulkhead(mb, -w * 0.24, h + 0.09, -d * 0.12, shade(wc, 1.05));
-      tank(mb, w * 0.28, h + 0.09, d * 0.18, 0x3a8fb0);
-      acUnit(mb, w * 0.20, h + 0.09, -d * 0.26, 0xd7d9da);
+      mb.add('box', 0, h, 0, w + 0.12, 0.09, d + 0.12, trim, { noEdge: true });
+      parapet(mb, w + 0.12, d + 0.12, h + 0.09, 0.24, wc, trim);
+      bulkhead(mb, -w * 0.22, h + 0.09, -d * 0.12, shade(wc, 1.05));
+      tank(mb, w * 0.26, h + 0.09, d * 0.16, 0x3a8fb0);
+      acUnit(mb, w * 0.18, h + 0.09, -d * 0.24, 0xd7d9da);
     } else {
-      mb.add('prism', 0, h, 0, w + 0.34, 0.90 + r() * 0.22, d + 0.30, rc);
-      mb.add('box', 0, h - 0.02, 0, w + 0.36, 0.06, d + 0.32, shade(rc, 0.82), { noEdge: true });  // eave board
-      // gable window
-      win(mb, 0, h + 0.34, d / 2 + 0.10, 0.22, 0.24, 0, 0x8fbfdc, frame);
-      // chimney with cap
-      const cx = w * 0.26, cz = -d * 0.16;
-      mb.add('box', cx, h + 0.30, cz, 0.20, 0.72, 0.20, 0x8f5a46);
-      mb.add('box', cx, h + 1.02, cz, 0.26, 0.06, 0.26, 0x6b4436, { noEdge: true });
-      mb.add('box', cx, h + 1.08, cz, 0.13, 0.05, 0.13, 0x2f2a26, { noEdge: true });
+      // low pitched roof, ridge running along the street, deep overhanging eaves
+      mb.add('prism', 0, h, 0, d + 0.26, 0.46 + r() * 0.08, w + 0.26, rc, { ry: Math.PI / 2 });
+      mb.add('box', 0, h - 0.03, 0, w + 0.30, 0.05, d + 0.30, shade(rc, 0.80), { noEdge: true });   // eave board
+      for (const s of [-1, 1]) {
+        mb.add('box', s * (w / 2 + 0.14), h - 0.05, 0, 0.05, 0.10, d + 0.28, shade(rc, 0.88), { noEdge: true });  // fascia
+        mb.add('cyl', s * (w / 2 + 0.15), h - 0.02, d / 2 + 0.14, 0.035, h * 0.6, 0.035, 0x8a8f94, { noEdge: true }); // downpipe
+      }
+      mb.add('box', 0, h + 0.05, 0, w * 0.30, 0.06, d * 0.9, shade(rc, 1.10), { noEdge: true });     // ridge cap
+      // small chimney
+      const cx = w * 0.24, cz = -d * 0.14;
+      mb.add('box', cx, h + 0.28, cz, 0.17, 0.54, 0.17, 0x8f5a46);
+      mb.add('box', cx, h + 0.55, cz, 0.23, 0.05, 0.23, 0x6b4436, { noEdge: true });
+      mb.add('box', cx, h + 0.59, cz, 0.11, 0.04, 0.11, 0x2f2a26, { noEdge: true });
+      // attic vent in the gable
+      win(mb, 0, h + 0.16, d / 2 + 0.14, 0.16, 0.16, 0, 0x8fbfdc, frame);
     }
-    drain(mb, -w / 2 - 0.02, d / 2 - 0.10, h - 0.12, 0x8a8f94);
-    // front garden wall + gate posts
-    mb.add('box', 0, 0, d / 2 + 0.52, w * 0.92, 0.17, 0.20, 0x8f8a7a, { noEdge: true });
-    for (const s of [-1, 1]) mb.add('box', s * w * 0.30, 0, d / 2 + 0.52, 0.14, 0.30, 0.22, 0xa8a292, { noEdge: true });
+
+    drain(mb, -w / 2 - 0.02, d / 2 - 0.10, h - 0.15, 0x8a8f94);
+    // low garden wall with gate posts
+    mb.add('box', 0, 0, d / 2 + 0.46, w * 0.92, 0.20, 0.16, 0x9a9382, { noEdge: true });
+    for (const s of [-1, 1]) mb.add('box', s * w * 0.30, 0, d / 2 + 0.46, 0.12, 0.34, 0.18, 0xb3aa96, { noEdge: true });
   };
 
   // ================= VILLA =========================================
   B.villa = (mb, r, th, o) => {
     const wc = rp(r, th.wall), rc = rp(r, th.roof);
     o.wall = wc;
-    const trim = shade(wc, 1.16), frame = 0xf6f2e6, stone = 0xb9ab92;
-    // two-volume house
-    mb.add('box', 0, 0, 0, 2.35, 0.16, 1.75, stone);
-    mb.add('box', -0.18, 0.16, -0.15, 2.15, 1.45, 1.55, wc);
-    mb.add('box', 0.90, 0.16, 0.55, 0.95, 1.02, 1.05, wc);
-    band(mb, 2.15, 1.55, 0.86, 0.05, trim, 0.06);
-    // cornice + roofs
-    band(mb, 2.15, 1.55, 1.52, 0.09, trim, 0.12);
-    band(mb, 0.95, 1.05, 1.09, 0.07, trim, 0.10);
-    if (th.flat) {
-      mb.add('box', -0.18, 1.61, -0.15, 2.22, 0.08, 1.62, trim, { noEdge: true });
-      mb.add('box', 0.90, 1.16, 0.55, 1.02, 0.07, 1.12, trim, { noEdge: true });
-      parapet(mb, 2.22, 1.62, 1.69, 0.18, wc, trim);
-      tank(mb, 0.55, 1.69, -0.55, 0x3a8fb0);
-    } else {
-      mb.add('prism', -0.18, 1.61, -0.15, 2.40, 0.92, 1.80, rc);
-      mb.add('prism', 0.90, 1.16, 0.55, 1.20, 0.72, 1.25, rc);
-      mb.add('box', -0.62, 2.02, -0.55, 0.20, 0.72, 0.20, 0x8f5a46);
-      mb.add('box', -0.62, 2.74, -0.55, 0.26, 0.05, 0.26, 0x6b4436, { noEdge: true });
-    }
-    // porch with columns
-    for (const x of [0.52, 1.28]) mb.add('cyl', x, 0.16, 1.16, 0.045, 0.98, 0.045, 0xf4ecd8);
-    mb.add('box', 0.90, 1.14, 1.16, 0.95, 0.06, 0.26, trim, { noEdge: true });
-    door(mb, 0.90, 1.06, 0.32, 0.62, 0x5a3a2a, frame, {});
-    // windows
+    const trim = shade(wc, 1.14), frame = 0xf6f2e6, stone = 0xb0a48c;
+    const H = 2.30, y0 = 0.18;
+    // two volumes: a tall main block and a lower wing
+    mb.add('box', 0, 0, 0, 2.40, y0, 1.80, stone);
+    mb.add('box', -0.20, y0, -0.14, 2.10, H - y0, 1.60, wc);
+    mb.add('box', 0.92, y0, 0.56, 0.92, 1.55, 1.00, wc);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1])
+      mb.add('box', -0.20 + sx * 1.02, y0, -0.14 + sz * 0.76, 0.10, H - y0, 0.10, trim, { noEdge: true });
+    band(mb, 2.10, 1.60, y0 + (H - y0) * 0.5 - 0.03, 0.05, trim, 0.06);
+    band(mb, 2.10, 1.60, H - 0.10, 0.12, trim, 0.14);
+    band(mb, 0.92, 1.00, 1.55, 0.08, trim, 0.10);
+
+    // porch with columns and a balcony over it
+    for (const x of [0.50, 1.30]) mb.add('cyl', x, y0, 1.20, 0.05, 1.00, 0.05, 0xf4ecd8);
+    mb.add('box', 0.90, 1.18, 1.20, 1.00, 0.07, 0.30, trim, { noEdge: true });
+    door(mb, 0.90, 1.06, 0.34, 0.66, 0x5a3a2a, frame, {});
+    balcony(mb, 0.90, 1.20, 1.10, 0.94, 0.32, 0, stone, 0x2f3438);
+
+    // windows with shutters
+    const sh = r() < 0.5 ? 0x2f5a45 : shade(rc, 0.82);
     for (const x of [-0.92, -0.10]) {
-      win(mb, x, 0.62, 0.63, 0.34, 0.42, 0, 0x8fbfdc, frame, { mullion: true, sill: stone });
-      win(mb, x, 1.18, 0.63, 0.30, 0.36, 0, 0x8fbfdc, frame, { sill: stone });
+      win(mb, x, 0.72, 0.63, 0.32, 0.44, 0, 0x8fbfdc, frame, { mullion: true, sill: stone });
+      shutters(mb, x, 0.72, 0.63, 0.32, 0.44, 0, sh);
+      win(mb, x, 1.70, 0.63, 0.30, 0.42, 0, 0x8fbfdc, frame, { sill: stone });
+      shutters(mb, x, 1.70, 0.63, 0.30, 0.42, 0, sh);
     }
-    win(mb, -1.26, 0.85, 0.55, 0.32, 0.44, 3, 0x8fbfdc, frame, { sill: stone });
-    win(mb, -0.18, 1.05, -0.93, 0.38, 0.40, 1, 0x8fbfdc, frame, { sill: stone });
-    win(mb, 1.38, 0.55, 0.55, 0.28, 0.34, 2, 0x8fbfdc, frame, { sill: stone });
-    // balcony over the porch
-    balcony(mb, 0.90, 1.10, 1.06, 0.90, 0.30, 0, trim, 0xd8cbb0);
-    drain(mb, -1.30, -0.10, 1.45, 0x8a8f94);
-    // low garden wall
-    mb.add('box', 0, 0, 1.45, 1.9, 0.16, 0.18, 0x8f8a7a, { noEdge: true });
+    win(mb, -1.26, 1.10, 0.50, 0.30, 0.42, 3, 0x8fbfdc, frame, { sill: stone });
+    win(mb, -0.20, 1.30, -0.96, 0.36, 0.42, 1, 0x8fbfdc, frame, { sill: stone });
+    win(mb, 1.38, 0.90, 0.56, 0.26, 0.36, 2, 0x8fbfdc, frame, { sill: stone });
+
+    // roofs
+    if (th.flat) {
+      mb.add('box', -0.20, H, -0.14, 2.18, 0.08, 1.66, trim, { noEdge: true });
+      mb.add('box', 0.92, 1.60, 0.56, 1.00, 0.07, 1.08, trim, { noEdge: true });
+      parapet(mb, 2.18, 1.66, H + 0.08, 0.22, wc, trim);
+      tank(mb, 0.50, H + 0.08, -0.50, 0x3a8fb0);
+    } else {
+      mb.add('prism', -0.20, H, -0.14, 1.70, 0.52, 2.24, rc, { ry: Math.PI / 2 });
+      mb.add('prism', 0.92, 1.60, 0.56, 1.10, 0.34, 1.02, rc, { ry: Math.PI / 2 });
+      mb.add('box', -0.20, H - 0.03, -0.14, 2.22, 0.05, 1.72, shade(rc, 0.80), { noEdge: true });
+      mb.add('box', -0.62, H + 0.28, -0.55, 0.17, 0.50, 0.17, 0x8f5a46);
+      mb.add('box', -0.62, H + 0.54, -0.55, 0.23, 0.05, 0.23, 0x6b4436, { noEdge: true });
+    }
+    drain(mb, -1.30, -0.10, H - 0.12, 0x8a8f94);
+    mb.add('box', 0, 0, 1.52, 2.0, 0.20, 0.16, 0x9a9382, { noEdge: true });
   };
 
   // ================= APARTMENT =====================================

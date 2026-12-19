@@ -12,14 +12,14 @@
   var cv = OC.renderer.domElement || document.querySelector('canvas');
 
   // ---- the grade -------------------------------------------------
-  var GRADE = 'saturate(1.05) contrast(1.06) brightness(1.06)';
+  var GRADE = 'saturate(1.02) contrast(1.10) brightness(1.03)';
 
   // ---- layers ----------------------------------------------------
   // 1. wash: cool shadow tint over the whole frame
   var wash = document.createElement('div');
   wash.id = 'look-wash';
   wash.style.cssText = 'position:fixed;inset:0;z-index:5;pointer-events:none;mix-blend-mode:soft-light;' +
-    'background:linear-gradient(180deg,rgba(30,64,84,.07) 0%,rgba(14,30,40,.03) 55%,rgba(8,20,28,.09) 100%);';
+    'background:linear-gradient(180deg,rgba(58,92,118,.13) 0%,rgba(30,52,68,.05) 52%,rgba(16,30,40,.12) 100%);';
   document.body.appendChild(wash);
 
   // 2. vignette: darker at the edges, like the reference game
@@ -30,7 +30,7 @@
     vg.style.cssText = 'position:fixed;inset:0;z-index:4;pointer-events:none;';
     document.body.appendChild(vg);
   }
-  vg.style.background = 'radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 55%,rgba(8,18,24,.17) 100%)';
+  vg.style.background = 'radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 50%,rgba(10,22,30,.22) 100%)';
 
   // 3. grain: a tiny repeating noise tile, very low opacity
   (function grain() {
