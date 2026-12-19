@@ -214,7 +214,7 @@
     hemi.groundColor.copy(tmpB);
 
     // ---- exposure: bright but never blown out ----
-    renderer.toneMappingExposure = 0.96 - 0.04 * duskF + 0.10 * nightF;
+    renderer.toneMappingExposure = 1.08 - 0.04 * duskF + 0.10 * nightF;
 
     // ---- shadows: soft, tight, no acne ----
     if (!ready && sun.shadow) {

@@ -12,14 +12,14 @@
   var cv = OC.renderer.domElement || document.querySelector('canvas');
 
   // ---- the grade -------------------------------------------------
-  var GRADE = 'saturate(1.06) contrast(1.16) brightness(0.94)';
+  var GRADE = 'saturate(1.05) contrast(1.06) brightness(1.06)';
 
   // ---- layers ----------------------------------------------------
   // 1. wash: cool shadow tint over the whole frame
   var wash = document.createElement('div');
   wash.id = 'look-wash';
   wash.style.cssText = 'position:fixed;inset:0;z-index:5;pointer-events:none;mix-blend-mode:soft-light;' +
-    'background:linear-gradient(180deg,rgba(28,58,78,.16) 0%,rgba(12,26,36,.10) 55%,rgba(6,16,22,.22) 100%);';
+    'background:linear-gradient(180deg,rgba(30,64,84,.07) 0%,rgba(14,30,40,.03) 55%,rgba(8,20,28,.09) 100%);';
   document.body.appendChild(wash);
 
   // 2. vignette: darker at the edges, like the reference game
@@ -30,7 +30,7 @@
     vg.style.cssText = 'position:fixed;inset:0;z-index:4;pointer-events:none;';
     document.body.appendChild(vg);
   }
-  vg.style.background = 'radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 46%,rgba(6,14,20,.34) 100%)';
+  vg.style.background = 'radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 55%,rgba(8,18,24,.17) 100%)';
 
   // 3. grain: a tiny repeating noise tile, very low opacity
   (function grain() {
@@ -46,7 +46,7 @@
       g.putImageData(img, 0, 0);
       var el = document.createElement('div');
       el.id = 'look-grain';
-      el.style.cssText = 'position:fixed;inset:0;z-index:6;pointer-events:none;opacity:.045;' +
+      el.style.cssText = 'position:fixed;inset:0;z-index:6;pointer-events:none;opacity:.022;' +
         'mix-blend-mode:overlay;background-image:url(' + c.toDataURL() + ');background-repeat:repeat;';
       document.body.appendChild(el);
     } catch (e) { /* grain is optional */ }

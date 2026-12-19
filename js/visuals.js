@@ -85,7 +85,7 @@
     OC.hemi.groundColor.setHex(0x3c4428);
   }
   if (renderer) {
-    renderer.toneMappingExposure = 0.88;
+    renderer.toneMappingExposure = 1.02;
     if (OC.setQuality) OC.setQuality(OC.quality(), false);   // keeps the tier's pixel ratio
   }
 

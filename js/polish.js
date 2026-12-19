@@ -20,14 +20,14 @@
   // ---- 2. light: warm sun, cool sky bounce ------------------------
   if (OC.sun) {
     OC.sun.color.setHex(0xfff3dd);
-    OC.sun.intensity = 1.45;
+    OC.sun.intensity = 1.58;
   }
   if (OC.hemi) {
-    OC.hemi.intensity = 0.38;
+    OC.hemi.intensity = 0.52;
     OC.hemi.color.setHex(0xbcd8ee);
     OC.hemi.groundColor.setHex(0x6a7048);
   }
-  renderer.toneMappingExposure = 0.88;
+  renderer.toneMappingExposure = 1.02;
 
   // ---- 3. materials: a little richer, less chalky ------------------
   const m = OC.mats || {};

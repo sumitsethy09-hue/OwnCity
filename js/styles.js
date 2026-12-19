@@ -297,6 +297,9 @@
     btn.innerHTML = '<span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M3 21h18M5 21V8l5-4 5 4v13M15 21V11h4v10M8 11h1M8 15h1M11 11h1M11 15h1"/></svg>' +
       '<span>City Style</span></span><span class="dd-tag" id="style-badge">' + PACKS[cur].name + '</span>';
+    var lbl = document.createElement('div');
+    lbl.className = 'dd-label'; lbl.textContent = 'Look';
+    menu.appendChild(lbl);
     menu.appendChild(btn);
 
     var sheet = document.createElement('div');
@@ -337,6 +340,88 @@
       }
     };
   })();
+
+  /* ---------- one building at a time ---------------------------
+     The city has a default style, but a single plot can be built in
+     another country's style: tap a building with the Inspect tool and
+     pick from the sheet. The choice is stored on the building and
+     survives save/load.
+  ---------------------------------------------------------------- */
+  var CH = 16;
+
+  function chunkOf(gx, gz) {
+    var cx = Math.floor(gx / CH), cz = Math.floor(gz / CH), hit = null;
+    if (!OC.chunks) return null;
+    OC.chunks.forEach(function (ch) { if (ch.cx === cx && ch.cz === cz) hit = ch; });
+    return hit;
+  }
+
+  var bsheet = document.createElement('div');
+  bsheet.id = 'bstyle-sheet';
+  bsheet.innerHTML = '<div class="st-head"><div><div class="st-title" id="bs-title">This building</div>' +
+    '<span class="st-sub" id="bs-sub">Pick the style for this plot only</span></div>' +
+    '<button class="st-x" type="button">&#10005;</button></div><div id="bs-grid"></div>';
+  document.body.appendChild(bsheet);
+
+  var bcss = document.createElement('style');
+  bcss.textContent = [
+    '#bstyle-sheet{position:fixed;left:10px;right:10px;bottom:96px;margin:0 auto;max-width:470px;z-index:82;',
+    'display:none;background:rgba(9,20,26,.98);border:1.5px solid rgba(255,255,255,.14);border-radius:16px;',
+    'padding:12px;box-shadow:0 18px 46px rgba(0,0,0,.55);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}',
+    '#bstyle-sheet.open{display:block}',
+    '#bs-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:44vh;overflow-y:auto}'
+  ].join('');
+  document.head.appendChild(bcss);
+
+  var curCell = null;
+  bsheet.querySelector('.st-x').onclick = function () { bsheet.classList.remove('open'); };
+
+  function renderBuilding() {
+    var grid = bsheet.querySelector('#bs-grid');
+    var b = curCell && curCell.b;
+    if (!b) return;
+    var active = b.style || '';
+    var html = '<button class="st-tile' + (active === '' ? ' on' : '') + '" data-bstyle="">' +
+      '<span class="st-nm">City default</span><span class="st-hint">' + PACKS[cur].name + '</span></button>';
+    ORDER.forEach(function (id) {
+      var p = PACKS[id];
+      var sw = p.wall.slice(0, 2).concat(p.roof.slice(0, 1)).map(function (c) {
+        return '<i style="background:#' + ('000000' + c.toString(16)).slice(-6) + '"></i>';
+      }).join('');
+      html += '<button class="st-tile' + (active === id ? ' on' : '') + '" data-bstyle="' + id + '">' +
+        '<span class="st-sw">' + sw + '</span><span class="st-nm">' + p.name + '</span>' +
+        '<span class="st-hint">' + p.hint + '</span></button>';
+    });
+    grid.innerHTML = html;
+    var label = (window.LABEL && window.LABEL[b.kind]) || b.kind;
+    bsheet.querySelector('#bs-title').textContent = label + ' · ' + (active ? PACKS[active].name : 'city default');
+    bsheet.querySelector('#bs-sub').textContent = 'Pick the style for this plot only';
+  }
+
+  bsheet.addEventListener('click', function (ev) {
+    var t = ev.target.closest ? ev.target.closest('[data-bstyle]') : null;
+    if (!t || !curCell || !curCell.b) return;
+    var id = t.getAttribute('data-bstyle');
+    curCell.b.style = id || null;
+    curCell.b.mb = null;
+    var ch = chunkOf(curCell.gx, curCell.gz);
+    if (ch) ch.dirty = true;
+    renderBuilding();
+    OC.toast(id ? PACKS[id].name + ' style on this building' : 'This building follows the city style');
+  });
+
+  window.__inspectHook = function (c) {
+    if (!c || !c.b) { bsheet.classList.remove('open'); return; }
+    curCell = c;
+    renderBuilding();
+    bsheet.classList.add('open');
+  };
+  window.__bstyle = function (gx, gz, id) {
+    var c = OC.cell(gx, gz); if (!c || !c.b) return false;
+    c.b.style = id || null; c.b.mb = null;
+    var ch = chunkOf(gx, gz); if (ch) ch.dirty = true;
+    return true;
+  };
 
   console.info('[styles] ' + ORDER.length + ' building style packs ready · active: ' + cur);
 })();
