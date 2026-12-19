@@ -12,7 +12,7 @@
   var cv = OC.renderer.domElement || document.querySelector('canvas');
 
   // ---- the grade -------------------------------------------------
-  var GRADE = 'saturate(1.02) contrast(1.10) brightness(1.03)';
+  var GRADE = 'saturate(1.42) contrast(1.12) brightness(1.05)';
 
   // ---- layers ----------------------------------------------------
   // 1. wash: cool shadow tint over the whole frame
