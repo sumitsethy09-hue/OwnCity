@@ -130,7 +130,7 @@ function cityInfo(i){
  return CI[i]={i,name:d[0],country:d[1],theme:d[2],R:Math.round(d[3]*1.6),river:d[4],seed:d[5],rx,rz,mx:rx*REG+REG/2,mz:rz*REG+REG/2,S:h2(d[5],1,2)<.3?5:4,dens:.62+.25*h2(d[5],3,4),ia:h2(d[5],5,6)*6.28};
 }
 const cityOfTile=(gx,gz)=>{const ci=cityIdx(Math.floor(gx/REG),Math.floor(gz/REG));return ci>=0?cityInfo(ci):null};
-const themeName=(gx,gz)=>{const c=cityOfTile(gx,gz);return c?c.theme:'temperate'};
+const themeName=(gx,gz)=>{if(window.__STYLE_ID&&THEMES[window.__STYLE_ID])return window.__STYLE_ID;const c=cityOfTile(gx,gz);return c?c.theme:'temperate'};
 function riverAtG(gx,gz,city){
  if(city){
   const ox=gx-city.mx,oz=gz-city.mz;
@@ -4566,7 +4566,7 @@ addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange
 setInterval(saveNow,30000);
 
 // ===== UI =====
-function toast(m){const b=$('status-banner');b.textContent=m;b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),2600)}
+function toast(m){try{if(window.__sfxToast)window.__sfxToast(m)}catch(e){}const b=$('status-banner');b.textContent=m;b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),2600)}
 function updateHud(){$('hud-cash').textContent='¤'+Math.floor(cash).toLocaleString('en-US');
  $('hud-pop').textContent=popLimit>0?pop+'/'+popLimit:pop.toLocaleString('en-US');updateCivicHud()}
 function renderTabs(){
@@ -5561,7 +5561,7 @@ function needsRender(){
    '<div class="nd-sub">Factories, traffic and power plants add it; parks and trees clear it</div>'+
    ((NEEDS.pollution||0)>=35?'<div class="nd-tip">Plant parks and trees, or move factories away from homes</div>':'')+'</div>'+
    '<div class="nd-row"><div class="nd-top"><b>Weather</b><span style="color:#0f766e">'+(window.__env?window.__env.season:'Summer')+'</span></div>'+
-   '<div class="nd-sub">'+(window.__env?window.__env.weather:'clear')+' skies · rainy days pull the entertainment score down</div></div>'+
+   '<div class="nd-sub">Summer all year · clear skies, no rainy days</div></div>'+
   '</div>'+
   '<div class="nd-note">Every 25 seconds the city checks these five needs. Above 55% happiness new residents move into homes with free beds; below 40% they start leaving. Homes hold up to twice their base residents, so a full house is a sign to build more.</div>';
 }
@@ -5743,11 +5743,9 @@ function wxSet(kind){
  toast(msg+' · '+WX.season);
 }
 function wxPick(){
- const s=WX.season,r=Math.random();
- if(s==='Monsoon')return r<.75?'rain':r<.87?'storm':r<.97?'cloudy':'clear';
- if(s==='Winter')return r<.72?'snow':r<.90?'cloudy':'clear';
- if(s==='Summer')return r<.70?'clear':r<.94?'cloudy':'rain';
- return r<.45?'clear':r<.72?'cloudy':'rain';
+ // Summer only: clear sky most of the day, a little cloud now and then.
+ // No rain, no snow, no season cycling.
+ return Math.random()<.78?'clear':'cloudy';
 }
 function wxStep(dt){
  if(SEASON.mode==='AUTO'){
@@ -5792,28 +5790,17 @@ function wxStep(dt){
  {
  }
 }
-const SEASON={mode:'AUTO'};
+const SEASON={mode:'MANUAL'};
 function seasonTag(){const b=$('season-badge');if(b)b.textContent=SEASON.mode==='AUTO'?(WX.season+' · AUTO'):WX.season.toUpperCase()}
 function setSeason(s,auto,quiet){
- WX.season=s;window.__env.season=s;SEASON.mode=auto?'AUTO':'MANUAL';WX.seasonT=0;WX.t=0;
+ s='Summer';auto=false;   // the city lives in one long summer
+ WX.season=s;window.__env.season=s;SEASON.mode='MANUAL';WX.seasonT=0;WX.t=0;
  seasonTag();
  if(!quiet)toast((auto?'Season follows the year — now ':'Season set to ')+s);
  wxSet(wxPick());
 }
-(function seasonUi(){
- const menuEl=$('three-dots-menu');if(!menuEl)return;
- const btn=document.createElement('button');btn.className='dd-item';btn.id='menu-season';btn.type='button';
- btn.innerHTML='<span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Season</span></span><span class="dd-tag" id="season-badge">Summer · AUTO</span>';
- const day=$('menu-daynight');
- if(day&&day.parentNode)day.parentNode.insertBefore(btn,day.nextSibling);else menuEl.appendChild(btn);
- btn.onclick=function(){
-  const order=['AUTO','Summer','Monsoon','Autumn','Winter'];
-  const cur=SEASON.mode==='AUTO'?'AUTO':WX.season;
-  const next=order[(order.indexOf(cur)+1)%order.length];
-  if(next==='AUTO')setSeason(WX.season,true);else setSeason(next,false);
- };
-})();
-window.__season=s=>{if(s==='AUTO')setSeason(WX.season,true);else setSeason(s,false)};
+// season menu removed: the city stays in summer all year
+window.__season=()=>setSeason('Summer',false,true);
 window.__wx={set:wxSet,step:wxStep,state:()=>({season:WX.season,kind:WX.kind,mode:SEASON.mode}),pol:()=>polScan()};
 
 setInterval(()=>{try{upApply();polScan()}catch(e){}},1800);
@@ -6466,6 +6453,7 @@ window.OC={THREE,scene,renderer,cam,MB,prim,lin,T,THEMES,B,rp,facade,striped,ben
   mats:{matBody,matGlass,matLine,matRed,matBlue},sun,hemi,
   view:(d,p,y)=>{dist=d;pitch=p;yaw=y},where:()=>({tx,tz}),
   cell:(gx,gz)=>peekCell(gx,gz),apply:(id,gx,gz)=>applyOne(id,gx,gz),focus:(x,z,d)=>{tx=x;tz=z;dist=d||24;},
+  chunks,rebuildChunk,dropChunk:ch=>dropChunk(ch),cityOf:cityOfTile,
   getCash:()=>cash,spend:n=>{if(cash<n)return false;cash-=n;updateHud();return true},toast:m=>{try{toast(m)}catch(e){}},
   quality:()=>QLEVEL,tier:()=>QTIER[QLEVEL],setQuality:(l,s)=>setQuality(l,s)};
 })();

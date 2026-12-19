@@ -33,3 +33,14 @@ python3 -m http.server 8000
 3. The game is live at `https://<user>.github.io/OwnCity/`.
 
 `.nojekyll` is included so the `js/` and `css/` folders are served as-is.
+
+## City styles, sound and the one-look grade (v17)
+
+| File | What it is |
+|---|---|
+| `js/styles.js` | 7 country style packs — Classic Europe, India, Britain, Japan, Brazil, Metropolis, Nordic. Each pack swaps the wall/roof palette, flat vs pitched roofs, glass, window frames and adds the regional detail (jali parapets, chajja, timber frames, azulejo bands, rooftop tanks, awnings). Picked from the three-dot menu → **City Style**; the whole city rebuilds around the camera. |
+| `js/sound.js` | All sound is synthesised with the Web Audio API — UI ticks, build thud, cash chime, error buzz, distant horns and birds. No audio files, so it still works offline and inside the single file. Toggle in the menu → **Sound**. |
+| `js/filters.js` | One fixed cinematic grade (deeper shadows, cool haze, vignette, light grain) instead of the old preset picker. |
+| `OwnCity-single.html` | The whole game inlined into one file — open it straight from disk, no server, no network. |
+
+Weather is locked to a single summer (clear to lightly cloudy): no seasons, no rain or snow.
