@@ -77,7 +77,11 @@ const IC={
  road2:['#0f766e','<path d="M2 9h20v6H2z"/><path d="M2 12h20M6 9v6M18 9v6"/>'],
  path:['#a16207','<path d="M4 20l4-16M16 20l4-16"/><path d="M6 14h12M7 8h11"/>'],
  block:['#b45309','<path d="M3 21V9l9-6 9 6v12H3z"/><path d="M9 21v-6h6v6"/><path d="M3 9h18"/>'],
- rotate:['#4338ca','<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>']
+ rotate:['#4338ca','<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>'],
+ penthouse:['#0f766e','<path d="M3 21h18M5 21V12h14v9M8 12V8l4-4 4 4v4M10 21v-4h4v4"/>'],
+ hotel:['#b45309','<path d="M3 20V8M3 20h18M21 20v-6a3 3 0 0 0-3-3H9v9"/><circle cx="6.5" cy="12.5" r="1.5"/>'],
+ market:['#e02f6b','<path d="M3 9h18l-2-5H5L3 9zM5 9v11h14V9M9 20v-6h6v6"/>'],
+ arcade:['#7c3aed','<path d="M3 21h18M4 21V11h16v10M8 21v-6h3v6M14 21v-6h3v6M2 11l2-5h16l2 5"/>']
 };
 const icon=k=>{const ic=IC[k]||IC.inspect;return `<svg viewBox="0 0 24 24" fill="none" stroke="${ic[0]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic[1]}</svg>`};
 const CATS=[['City','c'],['All',null],['Roads & River','r'],['Housing','h'],['Offices','o'],['Industry & Farm','i'],['Services','s'],['Transport','t'],['Civic & Leisure','l'],['Utilities','u'],['Parks','p']];
@@ -91,11 +95,13 @@ const TOOLS=[
  {id:'metro',n:'Metro Station',cost:9000,k:'t'},{id:'metroline',n:'Metro Viaduct',cost:320,k:'t'},
  {id:'trafficpost',n:'Traffic Post',cost:400,k:'t'},{id:'addhouse',n:'Add Floor (on house)',cost:2600,k:'h'},{id:'railtunnel',n:'Railway Tunnel',cost:600,k:'t'},{id:'metrotunnel',n:'Metro Tunnel',cost:900,k:'t'},{id:'parking',n:'Parking Lot',cost:900,k:'t'},{id:'petrol',n:'Petrol Pump',cost:1400,k:'t'},{id:'ev',n:'EV Charging',cost:2200,k:'t'},{id:'stadium',n:'Stadium',cost:18000,k:'l'},{id:'helipad',n:'Helipad',cost:5200,k:'t'},{id:'event',n:'Grand Event Ground',cost:14000,k:'l'},{id:'airport',n:'Airport',cost:48000,k:'t'},{id:'mall',n:'Shopping Mall',cost:9500,k:'l'},{id:'cinema',n:'Cinema Hall',cost:6000,k:'l'},{id:'library',n:'Library',cost:3400,k:'l'},{id:'museum',n:'Museum',cost:6500,k:'l'},{id:'playground',n:'Playground',cost:700,k:'l'},{id:'post',n:'Post Office',cost:1800,k:'l'},{id:'bank',n:'Bank',cost:3000,k:'l'},{id:'temple',n:'Temple',cost:2400,k:'l'},{id:'mosque',n:'Mosque',cost:3200,k:'l'},{id:'church',n:'Church',cost:3200,k:'l'},{id:'parliament',n:'Government House',cost:25000,k:'l'},{id:'party',n:'Party Office',cost:4000,k:'l'},{id:'business',n:'Business House',cost:3500,k:'l'},{id:'bikeshowroom',n:'Bike Showroom',cost:4200,k:'l'},{id:'carshowroom',n:'Car Showroom',cost:7500,k:'l'},
  {id:'water',n:'Water Tower',cost:2800,k:'u'},{id:'power',n:'Power Substation',cost:4200,k:'u'},{id:'waste',n:'Waste Plant',cost:3600,k:'u'},
+ {id:'penthouse',n:'Penthouse',cost:14000,k:'h'},{id:'hotel',n:'Grand Hotel',cost:11000,k:'o'},
+ {id:'arcade',n:'Shopping Arcade',cost:8500,k:'o'},{id:'market',n:'Bazaar Market',cost:3000,k:'l'},
  {id:'tree',n:'Trees',cost:30,k:'p'},{id:'park',n:'Park',cost:400,k:'p'},{id:'plaza',n:'Fountain Plaza',cost:600,k:'p'}
 ];
-const LABEL={house:'House',hblock:'Block house',villa:'Villa',apartment:'Apartment block',office:'Limestone office',tower:'Clock tower',dome:'Dome hall',factory:'Factory',godown:'Sand & Cement Godown',cement:'Cement Factory',tractorshow:'Tractor Showroom',turbine:'Wind turbine',barn:'Red barn',silo:'Grain silo',hospital:'Hospital',fire:'Fire station',school:'School',park:'Park',plaza:'Fountain plaza',wall:'Boundary wall',gate:'Entry gate',signal:'Traffic signal',police:'Police station',court:'Court house',busstand:'Bus stand',busstop:'Bus stop',railway:'Railway station',rail:'Railway track',metro:'Metro station',metroline:'Metro viaduct',trafficpost:'Traffic post',railtunnel:'Railway tunnel',metrotunnel:'Metro tunnel',
+const LABEL={house:'House',hblock:'Block house',villa:'Villa',apartment:'Apartment block',office:'Limestone office',tower:'Clock tower',dome:'Dome hall',factory:'Factory',godown:'Sand & Cement Godown',cement:'Cement Factory',tractorshow:'Tractor Showroom',turbine:'Wind turbine',barn:'Red barn',silo:'Grain silo',hospital:'Hospital',fire:'Fire station',school:'School',park:'Park',plaza:'Fountain plaza',wall:'Boundary wall',gate:'Entry gate',signal:'Traffic signal',police:'Police station',court:'Court house',busstand:'Bus stand',busstop:'Bus stop',railway:'Railway station',rail:'Railway track',metro:'Metro station',metroline:'Metro viaduct',trafficpost:'Traffic post',penthouse:'Penthouse',hotel:'Grand hotel',market:'Bazaar market',arcade:'Shopping arcade',railtunnel:'Railway tunnel',metrotunnel:'Metro tunnel',
  parliament:'Government house',party:'Party office',business:'Business house',bikeshowroom:'Bike showroom',carshowroom:'Car showroom',cutter:'Rock cutter',hill:'Rocky hill',parking:'Parking lot',petrol:'Petrol pump',ev:'EV charging hub',stadium:'Stadium',helipad:'Helipad',airport:'Airport terminal',mall:'Shopping mall',cinema:'Cinema hall',library:'Library',museum:'Museum',playground:'Playground',post:'Post office',bank:'Bank',temple:'Temple',mosque:'Mosque',church:'Church',water:'Water tower',power:'Power substation',waste:'Waste plant'};
-const POP={house:4,villa:7,apartment:20};
+const POP={house:4,villa:7,apartment:20,penthouse:14};
 const THEMES={
  temperate:{wall:[0xf0e2c3,0xe8d3a8,0xd9b98a,0xf3ead7,0xe6c4a0,0xcfd8c0,0xc9d6e0,0xf2cfa0],roof:[0xc4572f,0xb84a2a,0xa8452b,0xcf6a3a,0x8f3d2b],flat:false,grass:0x7f9f55,conf:.25,tree:[0x7fae45,0x8fc24f,0x6c9e3b,0x9cc858,0x5f9440,0xb8d060,0xe0a050,0xe88f8f],con:[0x3f7a4a,0x4a8a52,0x356b43]},
  arid:{wall:[0xe8c99b,0xdcb98a,0xf0d9b0,0xd9a77a,0xefe0c0],roof:[0xc4572f],flat:true,grass:0xb0a465,conf:.1,tree:[0x9db04c,0x80a042,0xaab858,0xc0b25a],con:[0x5a8040,0x6a9048]},
@@ -201,7 +207,7 @@ function faceRotG(gx,gz){
 }
 const FRONT={house:1,villa:1,apartment:1,office:1,tower:1,dome:1,factory:1,hospital:1,fire:1,school:1,
  police:1,court:1,bank:1,post:1,library:1,museum:1,mall:1,cinema:1,temple:1,mosque:1,church:1,
- busstand:1,railway:1,metro:1,petrol:1,ev:1,stadium:1,barn:1,playground:1,parking:1,water:1,power:1,waste:1};
+ busstand:1,railway:1,metro:1,petrol:1,ev:1,stadium:1,barn:1,playground:1,parking:1,water:1,power:1,waste:1,penthouse:1,hotel:1,market:1,arcade:1};
 // the 13 starter buildings of a city (deterministic)
 const STK=new Map();
 function starterOf(city){
@@ -2210,7 +2216,7 @@ const SNOWCAPS={};
 const CAPH={house:2.25,villa:2.5,apartment:5.0,office:6.2,tower:6.6,dome:4.8,factory:4.0,barn:2.3,silo:3.4,
  school:3.1,hospital:4.3,fire:3.2,police:3.2,court:4.4,mall:4.0,cinema:3.4,library:3.2,museum:3.6,
  bank:3.0,post:2.6,temple:3.3,mosque:3.8,church:3.8,parliament:4.8,party:2.5,business:2.3,
- bikeshowroom:2.3,carshowroom:2.5,stadium:4.6,water:4.6,power:2.8,waste:2.8,godown:2.6,cement:4.0,tractorshow:2.6};
+ bikeshowroom:2.3,carshowroom:2.5,stadium:4.6,water:4.6,power:2.8,waste:2.8,godown:2.6,cement:4.0,tractorshow:2.6,penthouse:2.6,hotel:4.4,market:1.4,arcade:2.0};
 function snowCapMB(kind,sc){
  const h0=CAPH[kind];if(!h0)return null;
  const key=kind+'_'+Math.round(sc*10);
@@ -4130,7 +4136,7 @@ const hasRoadNear=(gx,gz)=>{for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(isRoa
 const DUR={house:8,villa:9,apartment:13,office:13,tower:16,dome:12,factory:17,godown:10,cement:16,tractorshow:11,hospital:16,fire:12,
  school:13,police:13,court:17,business:12,bikeshowroom:12,carshowroom:14,mall:16,cinema:14,library:12,
  museum:15,parliament:22,party:10,temple:12,mosque:13,church:13,water:10,power:12,waste:12,busstand:12,
- busstop:4,railway:18,metro:16,petrol:8,ev:8,stadium:22,helipad:1,airport:8,parking:6,playground:5,barn:6,silo:6,turbine:8,helipad:7,event:16,airport:26};
+ busstop:4,railway:18,metro:16,petrol:8,ev:8,stadium:22,helipad:1,airport:8,parking:6,playground:5,barn:6,silo:6,turbine:8,helipad:7,event:16,airport:26,penthouse:15,hotel:19,market:7,arcade:11};
 const SITEMB={};
 function siteWorker(mb,x,z){
  mb.add('cyl',x,0,z,.05,.5,.05,0x3a4a6b,{noEdge:true});
@@ -4144,7 +4150,7 @@ const SITESTYLE={house:'res',villa:'res',apartment:'res',barn:'res',playground:'
  office:'off',tower:'off',dome:'off',mall:'off',cinema:'off',library:'off',museum:'off',
  business:'off',bikeshowroom:'off',carshowroom:'off',
  hospital:'civ',school:'civ',police:'civ',court:'civ',parliament:'civ',party:'civ',temple:'civ',
- mosque:'civ',church:'civ',stadium:'sprt',helipad:'pad',event:'civ',airport:'air'};
+ mosque:'civ',church:'civ',stadium:'sprt',helipad:'pad',event:'civ',airport:'air',penthouse:'res',hotel:'off',market:'civ',arcade:'off'};
 function siteStyle(k){return SITESTYLE[k]||'res'}
 
 // every type of building gets its own site: different groundwork,

@@ -119,290 +119,330 @@
     mb.add('box', x, h - 0.06, z, 0.09, 0.06, 0.09, shade(col, 0.85), { noEdge: true });
   }
 
-  // ================= HOUSE =========================================
   B.house = (mb, r, th, o) => {
-    // A narrow two-storey town house: stone plinth, tall shuttered windows,
-    // a first-floor balcony, deep eaves and a low pitched roof. Proportions
-    // are tall and thin so a row of them reads as a street, not as boxes.
+    // Two-storey town house with a painted facade: accent plinth and door
+    // surround, a bold band under the cornice, flower boxes, and either a
+    // tiled roof with a dormer or a flat roof turned into a pergola terrace.
+    // Tall and narrow so a row of them reads as a street, not as boxes.
     const wc = rp(r, th.wall), rc = rp(r, th.roof);
-    const w = 1.50 + r() * 0.20, d = 1.34 + r() * 0.16;
-    const h = 2.28 + r() * 0.26;
+    const accent = th.accent || 0xc8452a, glass = th.glass || 0x8fbfdc;
+    const frame = 0xf6f2e6, stone = 0xb0a48c, trim = shade(wc, 1.14);
+    const w = 1.54 + r() * 0.20, d = 1.36 + r() * 0.16, h = 2.38 + r() * 0.28;
     o.wall = wc;
-    const stone = 0xb0a48c, trim = shade(wc, 1.12), frame = 0xf6f2e6;
-    const shutterCol = r() < 0.55 ? 0x2f5a45 : shade(rc, 0.82);
-    const y0 = 0.18, FH = (h - y0) * 0.5;
+    const y0 = 0.20, FH = (h - y0) * 0.5, fz = d / 2;
 
-    // stone plinth + main body
-    mb.add('box', 0, 0, 0, w + 0.08, y0, d + 0.08, stone);
+    // accent plinth, painted body, corner pilasters
+    mb.add('box', 0, 0, 0, w + 0.10, y0, d + 0.10, shade(accent, 0.70));
     mb.add('box', 0, y0, 0, w, h - y0, d, wc);
-    // corner quoins
     for (const sx of [-1, 1]) for (const sz of [-1, 1])
-      mb.add('box', sx * (w / 2 - 0.035), y0, sz * (d / 2 - 0.035), 0.09, h - y0, 0.09, trim, { noEdge: true });
-    // floor string course + top cornice
-    band(mb, w, d, y0 + FH - 0.03, 0.05, trim, 0.05);
-    band(mb, w, d, h - 0.10, 0.12, trim, 0.13);
+      mb.add('box', sx * (w / 2 - 0.04), y0, sz * (d / 2 - 0.04), 0.10, h - y0, 0.10, trim, { noEdge: true });
+    // painted string course, accent band, deep cornice
+    band(mb, w, d, y0 + FH - 0.04, 0.055, shade(accent, 0.92), 0.06);
+    band(mb, w, d, h - 0.30, 0.09, accent, 0.12);
+    band(mb, w, d, h - 0.13, 0.14, trim, 0.17);
 
-    // entrance door with steps and a small canopy
-    door(mb, 0, d / 2, 0.34, 0.70, 0x5a3a2a, frame, { canopy: shade(rc, 0.92) });
+    // entrance: painted surround, two steps, canopy
+    mb.add('box', 0, 0, fz + 0.035, 0.48, 0.82, 0.05, accent, { noEdge: true });
+    door(mb, 0, fz, 0.34, 0.68, th.door || 0x5a3a2a, frame, { canopy: shade(accent, 0.88) });
 
-    // ground floor: shop window with awning, or a pair of shuttered windows
-    const ww = 0.30, wh = 0.46;
-    const yG = y0 + FH * 0.54, yU = y0 + FH * 1.52;
-    if (r() < 0.45) {
-      const aw = r() < 0.5 ? 0xc4572f : 0x2f6b5a;
-      mb.add('box', -w * 0.26, yG - 0.10, d / 2 + 0.03, w * 0.40, 0.46, 0.05, 0x2f4258, { noEdge: true });
-      mb.add('box', -w * 0.26, yG - 0.10, d / 2 + 0.055, w * 0.34, 0.36, 0.02, 0x8fbfdc, { glass: true });
-      mb.add('box', -w * 0.26, yG + 0.20, d / 2 + 0.14, w * 0.46, 0.05, 0.30, aw, { noEdge: true });
+    const ww = 0.29, wh = 0.44, yG = y0 + FH * 0.56, yU = y0 + FH * 1.52;
+    const shutter = shade(accent, 0.78);
+
+    // ground floor: a striped shop awning on one side, shuttered windows on the other
+    if (r() < 0.5) {
+      const aw = r() < 0.5 ? accent : shade(rc, 0.9);
+      mb.add('box', -w * 0.27, yG - 0.12, fz + 0.03, w * 0.40, 0.46, 0.05, 0x2f4258, { noEdge: true });
+      mb.add('box', -w * 0.27, yG - 0.09, fz + 0.055, w * 0.34, 0.36, 0.02, glass, { glass: true });
+      mb.add('box', -w * 0.27, yG + 0.18, fz + 0.02, w * 0.50, 0.05, 0.34, aw, { noEdge: true });
       for (let i = 0; i < 4; i++)
-        mb.add('box', -w * 0.26 - w * 0.17 + i * w * 0.115, yG + 0.20, d / 2 + 0.14, w * 0.055, 0.052, 0.31, shade(aw, 0.7), { noEdge: true });
+        mb.add('box', -w * 0.27 - w * 0.19 + i * w * 0.125, yG + 0.18, fz + 0.02, w * 0.06, 0.055, 0.35, shade(aw, 0.66), { noEdge: true });
+      win(mb, w * 0.26, yG, fz + 0.015, ww, wh, 0, glass, frame, { mullion: true, sill: stone });
+      shutters(mb, w * 0.26, yG, fz + 0.015, ww, wh, 0, shutter);
     } else {
       for (const s of [-1, 1]) {
-        win(mb, s * w * 0.27, yG, d / 2 + 0.015, ww, wh, 0, 0x8fbfdc, frame, { mullion: true, sill: stone });
-        shutters(mb, s * w * 0.27, yG, d / 2 + 0.015, ww, wh, 0, shutterCol);
+        win(mb, s * w * 0.26, yG, fz + 0.015, ww, wh, 0, glass, frame, { mullion: true, sill: stone });
+        shutters(mb, s * w * 0.26, yG, fz + 0.015, ww, wh, 0, shutter);
       }
     }
 
-    // first floor: two tall windows with shutters + a balcony
+    // first floor: tall windows, flower boxes, juliet balcony
     for (const s of [-1, 1]) {
-      win(mb, s * w * 0.27, yU, d / 2 + 0.015, ww, wh, 0, 0x8fbfdc, frame, { mullion: true, sill: stone });
-      shutters(mb, s * w * 0.27, yU, d / 2 + 0.015, ww, wh, 0, shutterCol);
-      if (r() < 0.4) mb.add('box', s * w * 0.27, yU - wh / 2 - 0.09, d / 2 + 0.10, ww * 0.9, 0.10, 0.16, 0x8a5a3a, { noEdge: true });  // flower box
+      win(mb, s * w * 0.26, yU, fz + 0.015, ww, wh, 0, glass, frame, { mullion: true, sill: stone });
+      shutters(mb, s * w * 0.26, yU, fz + 0.015, ww, wh, 0, shutter);
+      if (r() < 0.55) {
+        mb.add('box', s * w * 0.26, yU - wh / 2 - 0.11, fz + 0.10, ww * 0.94, 0.10, 0.16, 0x8a5a3a, { noEdge: true });
+        for (let i = 0; i < 3; i++)
+          mb.add('box', s * w * 0.26 - ww * 0.28 + i * ww * 0.28, yU - wh / 2 - 0.05, fz + 0.10, 0.05, 0.07, 0.10, r() < 0.5 ? 0xe8506a : 0xf2b134, { noEdge: true });
+      }
     }
-    balcony(mb, 0, yU - wh / 2 - 0.16, d / 2 + 0.02, w * 0.86, 0.26, 0, stone, 0x2f3438);
+    balcony(mb, 0, yU - wh / 2 - 0.19, fz + 0.02, w * 0.88, 0.28, 0, stone, shade(accent, 0.5));
 
     // side and back windows
     for (const s of [-1, 1]) {
-      win(mb, s * (w / 2 + 0.015), yG, 0, 0.26, 0.40, s > 0 ? 2 : 3, 0x8fbfdc, frame, { sill: stone });
-      win(mb, s * (w / 2 + 0.015), yU, 0, 0.26, 0.40, s > 0 ? 2 : 3, 0x8fbfdc, frame, { sill: stone });
+      win(mb, s * (w / 2 + 0.015), yG, 0, 0.26, 0.38, s > 0 ? 2 : 3, glass, frame, { sill: stone });
+      win(mb, s * (w / 2 + 0.015), yU, 0, 0.26, 0.38, s > 0 ? 2 : 3, glass, frame, { sill: stone });
     }
-    win(mb, -w * 0.24, yU, -d / 2 - 0.015, 0.28, 0.40, 1, 0x8fbfdc, frame, { sill: stone });
-    win(mb, w * 0.24, yG, -d / 2 - 0.015, 0.28, 0.40, 1, 0x8fbfdc, frame, { sill: stone });
+    win(mb, -w * 0.24, yU, -fz - 0.015, 0.28, 0.38, 1, glass, frame, { sill: stone });
+    win(mb, w * 0.24, yG, -fz - 0.015, 0.28, 0.38, 1, glass, frame, { sill: stone });
 
-    // roof
     if (th.flat) {
-      mb.add('box', 0, h, 0, w + 0.12, 0.09, d + 0.12, trim, { noEdge: true });
-      parapet(mb, w + 0.12, d + 0.12, h + 0.09, 0.24, wc, trim);
-      bulkhead(mb, -w * 0.22, h + 0.09, -d * 0.12, shade(wc, 1.05));
-      tank(mb, w * 0.26, h + 0.09, d * 0.16, 0x3a8fb0);
-      acUnit(mb, w * 0.18, h + 0.09, -d * 0.24, 0xd7d9da);
+      mb.add('box', 0, h, 0, w + 0.14, 0.09, d + 0.14, trim, { noEdge: true });
+      parapet(mb, w + 0.14, d + 0.14, h + 0.09, 0.26, wc, accent);
+      // pergola over the front half of the terrace
+      pergola(mb, 0, h + 0.09, fz * 0.30, w * 0.78, d * 0.46, shade(accent, 0.78));
+      bulkhead(mb, -w * 0.24, h + 0.09, -d * 0.14, shade(wc, 1.06));
+      tank(mb, w * 0.26, h + 0.09, -d * 0.20, 0x2f8fb0);
+      acUnit(mb, w * 0.06, h + 0.09, -d * 0.28, 0xd7d9da);
     } else {
-      // low pitched roof, ridge running along the street, deep overhanging eaves
-      mb.add('prism', 0, h, 0, d + 0.26, 0.46 + r() * 0.08, w + 0.26, rc, { ry: Math.PI / 2 });
-      mb.add('box', 0, h - 0.03, 0, w + 0.30, 0.05, d + 0.30, shade(rc, 0.80), { noEdge: true });   // eave board
+      mb.add('prism', 0, h, 0, d + 0.28, 0.50 + r() * 0.10, w + 0.28, rc, { ry: Math.PI / 2 });
+      mb.add('box', 0, h - 0.03, 0, w + 0.32, 0.05, d + 0.32, shade(rc, 0.78), { noEdge: true });
       for (const s of [-1, 1]) {
-        mb.add('box', s * (w / 2 + 0.14), h - 0.05, 0, 0.05, 0.10, d + 0.28, shade(rc, 0.88), { noEdge: true });  // fascia
-        mb.add('cyl', s * (w / 2 + 0.15), h - 0.02, d / 2 + 0.14, 0.035, h * 0.6, 0.035, 0x8a8f94, { noEdge: true }); // downpipe
+        mb.add('box', s * (w / 2 + 0.15), h - 0.05, 0, 0.05, 0.10, d + 0.30, shade(rc, 0.86), { noEdge: true });
+        mb.add('cyl', s * (w / 2 + 0.16), h - 0.02, fz + 0.14, 0.035, h * 0.62, 0.035, 0x8a8f94, { noEdge: true });
       }
-      mb.add('box', 0, h + 0.05, 0, w * 0.30, 0.06, d * 0.9, shade(rc, 1.10), { noEdge: true });     // ridge cap
-      // small chimney
-      const cx = w * 0.24, cz = -d * 0.14;
-      mb.add('box', cx, h + 0.28, cz, 0.17, 0.54, 0.17, 0x8f5a46);
-      mb.add('box', cx, h + 0.55, cz, 0.23, 0.05, 0.23, 0x6b4436, { noEdge: true });
-      mb.add('box', cx, h + 0.59, cz, 0.11, 0.04, 0.11, 0x2f2a26, { noEdge: true });
-      // attic vent in the gable
-      win(mb, 0, h + 0.16, d / 2 + 0.14, 0.16, 0.16, 0, 0x8fbfdc, frame);
+      mb.add('box', 0, h + 0.06, 0, w * 0.32, 0.06, d * 0.92, shade(rc, 1.12), { noEdge: true });
+      // dormer over the street
+      mb.add('box', 0, h + 0.08, fz * 0.40, 0.34, 0.26, 0.30, wc);
+      mb.add('prism', 0, h + 0.34, fz * 0.40, 0.38, 0.16, 0.34, shade(rc, 0.9));
+      win(mb, 0, h + 0.19, fz * 0.40 + 0.16, 0.16, 0.14, 0, glass, frame);
+      // chimney
+      mb.add('box', w * 0.26, h + 0.28, -d * 0.16, 0.17, 0.52, 0.17, shade(accent, 0.58));
+      mb.add('box', w * 0.26, h + 0.55, -d * 0.16, 0.23, 0.05, 0.23, shade(accent, 0.42), { noEdge: true });
     }
 
-    drain(mb, -w / 2 - 0.02, d / 2 - 0.10, h - 0.15, 0x8a8f94);
-    // low garden wall with gate posts
-    mb.add('box', 0, 0, d / 2 + 0.46, w * 0.92, 0.20, 0.16, 0x9a9382, { noEdge: true });
-    for (const s of [-1, 1]) mb.add('box', s * w * 0.30, 0, d / 2 + 0.46, 0.12, 0.34, 0.18, 0xb3aa96, { noEdge: true });
+    drain(mb, -w / 2 - 0.02, fz - 0.10, h - 0.16, 0x8a8f94);
+    // low garden wall with accent gate posts
+    mb.add('box', 0, 0, fz + 0.48, w * 0.94, 0.20, 0.16, 0x9a9382, { noEdge: true });
+    for (const s of [-1, 1]) mb.add('box', s * w * 0.31, 0, fz + 0.48, 0.13, 0.36, 0.19, accent, { noEdge: true });
   };
 
-  // ================= VILLA =========================================
   B.villa = (mb, r, th, o) => {
+    // Modern villa: a tall main block, a low front wing whose roof becomes a
+    // pergola terrace, corner glazing, a bold accent fin on the outer corner
+    // and a small pool on the street side.
     const wc = rp(r, th.wall), rc = rp(r, th.roof);
+    const accent = th.accent || 0x0f7a6c, glass = th.glass || 0x8fbfdc;
+    const frame = 0xf6f2e6, stone = 0xbcb09a, trim = shade(wc, 1.16);
     o.wall = wc;
-    const trim = shade(wc, 1.14), frame = 0xf6f2e6, stone = 0xb0a48c;
-    const H = 2.30, y0 = 0.18;
-    // two volumes: a tall main block and a lower wing
-    mb.add('box', 0, 0, 0, 2.40, y0, 1.80, stone);
-    mb.add('box', -0.20, y0, -0.14, 2.10, H - y0, 1.60, wc);
-    mb.add('box', 0.92, y0, 0.56, 0.92, 1.55, 1.00, wc);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1])
-      mb.add('box', -0.20 + sx * 1.02, y0, -0.14 + sz * 0.76, 0.10, H - y0, 0.10, trim, { noEdge: true });
-    band(mb, 2.10, 1.60, y0 + (H - y0) * 0.5 - 0.03, 0.05, trim, 0.06);
-    band(mb, 2.10, 1.60, H - 0.10, 0.12, trim, 0.14);
-    band(mb, 0.92, 1.00, 1.55, 0.08, trim, 0.10);
+    const y0 = 0.20, H = 1.82;
+    const bx = -0.26, bz = -0.22, bw = 2.02, bd = 1.54;
+    const wx = 0.92, wz = 0.72, ww = 0.96, wd = 1.06;
 
-    // porch with columns and a balcony over it
-    for (const x of [0.50, 1.30]) mb.add('cyl', x, y0, 1.20, 0.05, 1.00, 0.05, 0xf4ecd8);
-    mb.add('box', 0.90, 1.18, 1.20, 1.00, 0.07, 0.30, trim, { noEdge: true });
-    door(mb, 0.90, 1.06, 0.34, 0.66, 0x5a3a2a, frame, {});
-    balcony(mb, 0.90, 1.20, 1.10, 0.94, 0.32, 0, stone, 0x2f3438);
+    mb.add('box', 0, 0, 0.04, 2.74, y0, 2.12, stone);
+    mb.add('box', bx, y0, bz, bw, H - y0, bd, wc);
+    mb.add('box', wx, y0, wz, ww, 1.02, wd, wc);
+    mb.add('box', bx + bw / 2 + 0.04, y0, bz, 0.10, H - y0 + 0.14, bd + 0.10, accent, { noEdge: true });
+    band(mb, bw, bd, y0 + (H - y0) * 0.54, 0.06, accent, 0.07);
+    band(mb, bw, bd, H - 0.12, 0.14, trim, 0.16);
+    band(mb, ww, wd, 1.14, 0.09, shade(accent, 0.85), 0.11);
 
-    // windows with shutters
-    const sh = r() < 0.5 ? 0x2f5a45 : shade(rc, 0.82);
-    for (const x of [-0.92, -0.10]) {
-      win(mb, x, 0.72, 0.63, 0.32, 0.44, 0, 0x8fbfdc, frame, { mullion: true, sill: stone });
-      shutters(mb, x, 0.72, 0.63, 0.32, 0.44, 0, sh);
-      win(mb, x, 1.70, 0.63, 0.30, 0.42, 0, 0x8fbfdc, frame, { sill: stone });
-      shutters(mb, x, 1.70, 0.63, 0.30, 0.42, 0, sh);
-    }
-    win(mb, -1.26, 1.10, 0.50, 0.30, 0.42, 3, 0x8fbfdc, frame, { sill: stone });
-    win(mb, -0.20, 1.30, -0.96, 0.36, 0.42, 1, 0x8fbfdc, frame, { sill: stone });
-    win(mb, 1.38, 0.90, 0.56, 0.26, 0.36, 2, 0x8fbfdc, frame, { sill: stone });
+    // corner glazing on the street corner of the main block
+    mb.add('box', bx - bw / 2 + 0.38, y0, bz + bd / 2 + 0.02, 0.70, 0.86, 0.06, glass, { glass: true });
+    mb.add('box', bx - bw / 2 - 0.03, y0, bz + bd / 2 - 0.42, 0.06, 0.86, 0.76, glass, { glass: true });
 
-    // roofs
+    // door, canopy and steps on the wing
+    door(mb, wx, wz + wd / 2, 0.36, 0.66, th.door || 0x5a3a2a, frame, { canopy: accent });
+
+    // windows
+    for (const x of [-1.02, -0.48])
+      win(mb, x, 1.52, bz + bd / 2 + 0.015, 0.34, 0.40, 0, glass, frame, { mullion: true, sill: stone });
+    win(mb, bx - bw / 2 - 0.015, 1.52, bz - 0.30, 0.30, 0.38, 3, glass, frame, { sill: stone });
+    win(mb, bx - bw / 2 - 0.015, 0.80, bz + 0.34, 0.30, 0.38, 3, glass, frame, { sill: stone });
+    win(mb, bx + 0.40, 0.88, bz - bd / 2 - 0.015, 0.44, 0.40, 1, glass, frame, { sill: stone });
+
+    // terrace over the wing: slab, railing, pergola
+    mb.add('box', wx, 1.23, wz, ww + 0.12, 0.07, wd + 0.12, shade(wc, 1.10), { noEdge: true });
+    railing(mb, wx, 1.30, wz + wd / 2 + 0.04, ww + 0.08, shade(accent, 0.5));
+    pergola(mb, wx, 1.30, wz - 0.12, ww * 0.84, wd * 0.66, shade(accent, 0.75));
+    planter(mb, wx - ww * 0.32, 1.30, wz + wd * 0.30, 0.30, 0x3f7a45);
+
     if (th.flat) {
-      mb.add('box', -0.20, H, -0.14, 2.18, 0.08, 1.66, trim, { noEdge: true });
-      mb.add('box', 0.92, 1.60, 0.56, 1.00, 0.07, 1.08, trim, { noEdge: true });
-      parapet(mb, 2.18, 1.66, H + 0.08, 0.22, wc, trim);
-      tank(mb, 0.50, H + 0.08, -0.50, 0x3a8fb0);
+      mb.add('box', bx, H, bz, bw + 0.14, 0.09, bd + 0.14, trim, { noEdge: true });
+      parapet(mb, bw + 0.14, bd + 0.14, H + 0.09, 0.24, wc, accent);
+      tank(mb, bx - bw * 0.30, H + 0.09, bz - bd * 0.20, 0x2f8fb0);
+      acUnit(mb, bx + bw * 0.24, H + 0.09, bz - bd * 0.24, 0xd7d9da);
     } else {
-      mb.add('prism', -0.20, H, -0.14, 1.70, 0.52, 2.24, rc, { ry: Math.PI / 2 });
-      mb.add('prism', 0.92, 1.60, 0.56, 1.10, 0.34, 1.02, rc, { ry: Math.PI / 2 });
-      mb.add('box', -0.20, H - 0.03, -0.14, 2.22, 0.05, 1.72, shade(rc, 0.80), { noEdge: true });
-      mb.add('box', -0.62, H + 0.28, -0.55, 0.17, 0.50, 0.17, 0x8f5a46);
-      mb.add('box', -0.62, H + 0.54, -0.55, 0.23, 0.05, 0.23, 0x6b4436, { noEdge: true });
+      mb.add('prism', bx, H, bz, bd + 0.26, 0.46, bw + 0.26, rc, { ry: Math.PI / 2 });
+      mb.add('box', bx, H - 0.03, bz, bw + 0.30, 0.05, bd + 0.30, shade(rc, 0.78), { noEdge: true });
+      mb.add('box', bx - bw * 0.22, H + 0.26, bz - bd * 0.16, 0.17, 0.50, 0.17, shade(accent, 0.6));
+      mb.add('box', bx - bw * 0.22, H + 0.53, bz - bd * 0.16, 0.23, 0.05, 0.23, shade(accent, 0.45), { noEdge: true });
     }
-    drain(mb, -1.30, -0.10, H - 0.12, 0x8a8f94);
-    mb.add('box', 0, 0, 1.52, 2.0, 0.20, 0.16, 0x9a9382, { noEdge: true });
+    drain(mb, bx + bw / 2 + 0.10, bz + bd / 2 - 0.12, H - 0.16, 0x8a8f94);
+
+    // pool with a stone coping on the street side
+    mb.add('box', -0.96, 0, 1.14, 1.02, 0.10, 0.44, 0xd9d2c2, { noEdge: true });
+    mb.add('box', -0.96, 0.02, 1.14, 0.90, 0.08, 0.32, 0x2fa8d0, { noEdge: true });
   };
 
-  // ================= APARTMENT =====================================
   B.apartment = (mb, r, th, o) => {
-    const fl = 4 + ((r() * 3) | 0), fh = 0.86, h = fl * fh;
-    const w = 2.25, d = 2.25;
-    const wc = rp(r, [0xe9dcc3, 0xdcc7a5, 0xc9a98c, 0xd8d2c4, 0xe7c6b0, 0xb9c3c8]);
+    // Bold apartment block: painted stripes between the bays, planted
+    // balconies, arcaded shops at street level and a rooftop terrace.
+    const fl = 4 + ((r() * 3) | 0), fh = 0.88, h = fl * fh;
+    const w = 2.26, d = 2.26;
+    const wc = rp(r, th.wall);
+    const accent = th.accent || 0xc8452a, glass = th.glass || 0x8fbfdc;
+    const frame = 0xf6f2e6, stone = 0xb9a98d, trim = shade(wc, 1.14);
     o.wall = wc;
-    const trim = shade(wc, 1.13), frame = 0xf7f3e8, stone = 0xb9a98d;
-    const glass = r() < 0.5 ? 0x8fbfdc : 0x7fb0cc;
-    // plinth + body
-    mb.add('box', 0, 0, 0, w + 0.08, 0.34, d + 0.08, stone);
+
+    mb.add('box', 0, 0, 0, w + 0.10, 0.34, d + 0.10, shade(accent, 0.52));
     mb.add('box', 0, 0.34, 0, w, h - 0.34, d, wc);
-    // string course per floor + cornice + parapet
-    for (let f = 1; f < fl; f++) band(mb, w, d, 0.34 + f * fh - 0.05, 0.055, trim, 0.08);
-    band(mb, w, d, h - 0.08, 0.10, trim, 0.16);
-    mb.add('box', 0, h + 0.02, 0, w + 0.16, 0.06, d + 0.16, shade(trim, 0.95), { noEdge: true });
-    parapet(mb, w + 0.16, d + 0.16, h + 0.08, 0.26, wc, trim);
-    // roof plant
-    bulkhead(mb, w * 0.22, h + 0.08, -d * 0.20, shade(wc, 1.04));
-    tank(mb, -w * 0.28, h + 0.08, d * 0.20, 0x3a8fb0);
-    acUnit(mb, -w * 0.26, h + 0.08, -d * 0.26, 0xd7d9da);
-    if (r() < 0.6) {  // TV antenna
-      mb.add('cyl', w * 0.30, h + 0.08, d * 0.28, 0.014, 0.9, 0.014, 0x8a8f94, { noEdge: true });
-      for (let i = 0; i < 3; i++) mb.add('box', w * 0.30, h + 0.55 + i * 0.12, d * 0.28, 0.34 - i * 0.06, 0.012, 0.012, 0x8a8f94, { noEdge: true });
-    }
-    // ground floor: shop fronts with awning, entrance door
+
+    // vertical stripes on all four faces
     for (const s of [-1, 1]) {
-      mb.add('box', s * w * 0.24, 0.34, d / 2 + 0.02, w * 0.40, 0.52, 0.05, 0x2f4258, { noEdge: true });
-      mb.add('box', s * w * 0.24, 0.34, d / 2 + 0.05, w * 0.40, 0.40, 0.02, 0x8fbfdc, { glass: true });
-      mb.add('box', s * w * 0.24, 0.76, d / 2 + 0.16, w * 0.46, 0.05, 0.32, s < 0 ? 0xc4572f : 0x2f6b5a, { noEdge: true });
+      for (const x of [-w * 0.44, w * 0.44])
+        mb.add('box', x, 0.34, s * (d / 2 + 0.025), 0.18, h - 0.34, 0.05, accent, { noEdge: true });
+      for (const z of [-d * 0.44, d * 0.44])
+        mb.add('box', s * (w / 2 + 0.025), 0.34, z, 0.05, h - 0.34, 0.18, accent, { noEdge: true });
     }
-    door(mb, 0, d / 2, 0.36, 0.62, 0x34475a, frame, {});
-    // upper floors: windows + balcony on alternate floors
+    for (let f = 1; f < fl; f++) band(mb, w, d, 0.34 + f * fh - 0.06, 0.06, trim, 0.09);
+    band(mb, w, d, h - 0.10, 0.12, trim, 0.18);
+
+    // roof terrace
+    mb.add('box', 0, h + 0.02, 0, w + 0.14, 0.07, d + 0.14, shade(trim, 0.96), { noEdge: true });
+    parapet(mb, w + 0.14, d + 0.14, h + 0.09, 0.26, wc, accent);
+    pergola(mb, 0, h + 0.09, d * 0.14, w * 0.64, d * 0.40, shade(accent, 0.78));
+    bulkhead(mb, w * 0.28, h + 0.09, -d * 0.26, shade(wc, 1.04));
+    tank(mb, -w * 0.30, h + 0.09, -d * 0.24, 0x2f8fb0);
+    acUnit(mb, -w * 0.22, h + 0.09, d * 0.32, 0xd7d9da);
+
+    // street level: two shops with awnings and a central entrance
+    for (const s of [-1, 1]) {
+      mb.add('box', s * w * 0.26, 0.34, d / 2 + 0.02, w * 0.38, 0.54, 0.05, 0x2f4258, { noEdge: true });
+      mb.add('box', s * w * 0.26, 0.38, d / 2 + 0.05, w * 0.34, 0.42, 0.02, glass, { glass: true });
+      awningStripe(mb, s * w * 0.26, 0.90, d / 2 + 0.03, w * 0.44, 0.32, s < 0 ? accent : shade(accent, 0.68));
+    }
+    door(mb, 0, d / 2, 0.38, 0.64, th.door || 0x34475a, frame, { canopy: shade(accent, 0.9) });
+
+    // upper floors
     for (let f = 1; f < fl; f++) {
-      const y = 0.34 + f * fh + fh * 0.46;
+      const y = 0.34 + f * fh + fh * 0.48;
       for (const s of [-1, 1]) {
         win(mb, s * w * 0.27, y, d / 2 + 0.015, 0.36, 0.42, 0, glass, frame, { mullion: true, sill: stone });
         win(mb, s * (w / 2 + 0.015), y, 0, 0.36, 0.42, s > 0 ? 2 : 3, glass, frame, { mullion: true, sill: stone });
-        if (f < fl - 1 && (f % 2 === 1))
-          balcony(mb, s * w * 0.27, y - 0.24, d / 2 + 0.02, 0.52, 0.24, 0, stone, 0xd8cbb0);
+        if (f < fl - 1 && (f % 2 === 1)) {
+          balcony(mb, s * w * 0.27, y - 0.26, d / 2 + 0.02, 0.56, 0.26, 0, stone, shade(accent, 0.55));
+          planter(mb, s * w * 0.27, y - 0.26, d / 2 + 0.29, 0.42, 0x3f7a45);
+        }
       }
       win(mb, 0, y, -d / 2 - 0.015, 0.34, 0.40, 1, glass, frame, { sill: stone });
     }
-    drain(mb, -w / 2 - 0.03, -d / 2 + 0.12, h - 0.15, 0x8a8f94);
-    drain(mb, w / 2 + 0.03, d / 2 - 0.12, h - 0.15, 0x8a8f94);
+    drain(mb, -w / 2 - 0.06, -d / 2 + 0.14, h - 0.16, 0x8a8f94);
+    drain(mb, w / 2 + 0.06, d / 2 - 0.14, h - 0.16, 0x8a8f94);
   };
 
-  // ================= OFFICE ========================================
   B.office = (mb, r, th, o) => {
-    const fl = 6 + ((r() * 4) | 0), fh = 0.64, h = fl * fh;
-    const w = 2.15, d = 2.15;
-    const st = rp(r, [0xd9d2bd, 0xe0d8c3, 0xcfc8b4, 0xd8cdb8]);
+    // Glass office: bold corner fins, a spandrel band per floor, a lit lobby
+    // and a setback crown — either a glass box with a terrace or a pyramid.
+    const fl = 6 + ((r() * 4) | 0), fh = 0.66, h = fl * fh;
+    const w = 2.16, d = 2.16;
+    const st = rp(r, th.wall);
+    const accent = th.accent || 0xff6b35, glass = th.glass || 0x86b4d2;
+    const frame = shade(accent, 0.85), trim = shade(st, 1.12);
     o.wall = st;
-    const trim = shade(st, 1.12), glass = 0x86b4d2, frame = 0x9aa0a6;
-    // base + shaft
-    mb.add('box', 0, 0, 0, w + 0.10, 0.30, d + 0.10, 0xb7ad96);
-    mb.add('box', 0, 0.30, 0, w, h - 0.30, d, st);
-    // corner pilasters
+
+    mb.add('box', 0, 0, 0, w + 0.12, 0.32, d + 0.12, shade(accent, 0.48));
+    mb.add('box', 0, 0.32, 0, w, h - 0.32, d, st);
+
     for (const sx of [-1, 1]) for (const sz of [-1, 1])
-      mb.add('box', sx * (w / 2 - 0.06), 0.30, sz * (d / 2 - 0.06), 0.14, h - 0.30, 0.14, trim, { noEdge: true });
-    // curtain-wall grid: spandrel bands + mullions + glass
+      mb.add('box', sx * (w / 2 - 0.05), 0.32, sz * (d / 2 - 0.05), 0.17, h - 0.32, 0.17, accent, { noEdge: true });
+
     for (let f = 0; f < fl; f++) {
-      const y0 = 0.30 + f * fh;
-      band(mb, w, d, y0 + fh - 0.10, 0.075, trim, 0.10);            // spandrel
-      const gy = y0 + 0.10, gh = fh - 0.22;
+      const y0 = 0.32 + f * fh;
+      band(mb, w, d, y0 + fh - 0.11, 0.08, trim, 0.11);
+      const gy = y0 + 0.10, gh = fh - 0.24;
       for (let c = 0; c < 3; c++) {
         const x = -w / 2 + (c + 0.5) * w / 3;
-        mb.win(x, gy + gh / 2, d / 2 + 0.012, w / 3 - 0.16, gh, 0, glass);
-        mb.win(x, gy + gh / 2, -d / 2 - 0.012, w / 3 - 0.16, gh, 1, glass);
-        mb.win(w / 2 + 0.012, gy + gh / 2, x, d / 3 - 0.16, gh, 2, glass);
-        mb.win(-w / 2 - 0.012, gy + gh / 2, x, d / 3 - 0.16, gh, 3, glass);
+        mb.win(x, gy + gh / 2, d / 2 + 0.012, w / 3 - 0.18, gh, 0, glass);
+        mb.win(x, gy + gh / 2, -d / 2 - 0.012, w / 3 - 0.18, gh, 1, glass);
+        mb.win(w / 2 + 0.012, gy + gh / 2, x, d / 3 - 0.18, gh, 2, glass);
+        mb.win(-w / 2 - 0.012, gy + gh / 2, x, d / 3 - 0.18, gh, 3, glass);
       }
-      // mullions
       for (const s of [-1, 1]) {
         for (let c = 1; c < 3; c++) {
           const x = -w / 2 + c * w / 3;
-          mb.add('box', x, gy, d / 2 + 0.02, 0.05, gh, 0.05, frame, { noEdge: true });
-          mb.add('box', x, gy, -d / 2 - 0.02, 0.05, gh, 0.05, frame, { noEdge: true });
+          mb.add('box', x, gy, s * (d / 2 + 0.02), 0.05, gh, 0.05, frame, { noEdge: true });
           mb.add('box', s * (w / 2 + 0.02), gy, x, 0.05, gh, 0.05, frame, { noEdge: true });
         }
       }
     }
-    // entrance: recessed lobby, canopy, steps
-    mb.add('box', 0, 0.30, d / 2 + 0.01, 1.0, 0.60, 0.06, 0x2f4258, { noEdge: true });
-    mb.add('box', 0, 0.30, d / 2 + 0.04, 0.92, 0.54, 0.02, 0x9fc8e0, { glass: true });
-    mb.add('box', 0, 0.90, d / 2 + 0.22, 1.15, 0.06, 0.46, 0x2f6b5a, { noEdge: true });
-    mb.add('box', 0, 0, d / 2 + 0.22, 1.15, 0.09, 0.40, 0xc9bba2, { noEdge: true });
-    // roof: parapet + plant room or pyramid crown
-    mb.add('box', 0, h, 0, w + 0.16, 0.08, d + 0.16, shade(trim, 0.95), { noEdge: true });
-    parapet(mb, w + 0.16, d + 0.16, h + 0.08, 0.24, st, trim);
+
+    // lobby
+    mb.add('box', 0, 0.32, d / 2 + 0.01, 1.02, 0.62, 0.06, 0x2f4258, { noEdge: true });
+    mb.add('box', 0, 0.36, d / 2 + 0.04, 0.94, 0.54, 0.02, glass, { glass: true });
+    mb.add('box', 0, 0.94, d / 2 + 0.24, 1.18, 0.06, 0.48, accent, { noEdge: true });
+    mb.add('box', 0, 0, d / 2 + 0.24, 1.18, 0.09, 0.42, 0xc9bba2, { noEdge: true });
+
+    // crown
+    mb.add('box', 0, h, 0, w + 0.16, 0.08, d + 0.16, shade(trim, 0.94), { noEdge: true });
+    parapet(mb, w + 0.16, d + 0.16, h + 0.08, 0.22, st, accent);
     if (r() < 0.55) {
-      mb.add('pyr', 0, h + 0.10, 0, w * 0.72, 0.85, d * 0.72, 0x4f8f78);
-      mb.add('cyl', 0, h + 0.95, 0, 0.03, 0.5, 0.03, 0x8a8f94, { noEdge: true });
+      mb.add('box', 0, h + 0.08, 0, w * 0.66, 0.52, d * 0.66, shade(st, 1.05));
+      mb.add('box', 0, h + 0.14, d * 0.34 + 0.02, w * 0.56, 0.34, 0.04, glass, { glass: true });
+      mb.add('box', 0, h + 0.60, 0, w * 0.70, 0.06, d * 0.70, accent, { noEdge: true });
+      mb.add('cyl', w * 0.24, h + 0.66, -d * 0.24, 0.03, 0.44, 0.03, 0x8a8f94, { noEdge: true });
     } else {
-      mb.add('box', 0, h + 0.10, 0, w * 0.58, 0.42, d * 0.58, 0xbab29c);
-      mb.add('box', 0, h + 0.52, 0, w * 0.62, 0.05, d * 0.62, 0xa8a08c, { noEdge: true });
-      acUnit(mb, w * 0.22, h + 0.10, -d * 0.22, 0xd7d9da);
-      acUnit(mb, -w * 0.22, h + 0.10, d * 0.20, 0xd7d9da);
+      mb.add('pyr', 0, h + 0.08, 0, w * 0.70, 0.80, d * 0.70, accent);
+      mb.add('cyl', 0, h + 0.92, 0, 0.03, 0.44, 0.03, 0xd8b24a, { noEdge: true });
     }
+    acUnit(mb, -w * 0.30, h + 0.08, -d * 0.30, 0xd7d9da);
   };
 
-  // ================= TOWER (landmark) ==============================
   B.tower = (mb, r, th, o) => {
-    o.wall = 0xb04e35;
-    const brick = 0xb04e35, brick2 = 0xc4572f, stone = 0xd8cdb5, roofc = 0x3f8f74;
-    // base block with arched windows
-    mb.add('box', 0, 0, 0.30, 2.55, 0.18, 2.05, 0x9a8f7c);
+    // Landmark clock tower: a stone base with arched openings, a shaft in the
+    // city's wall colour, a gold clock stage, a steep crown and pennants.
+    const wc = rp(r, th.wall);
+    const accent = th.accent || 0xd8b24a;
+    const glass = th.glass || 0x8fbfdc;
+    const brick = shade(wc, 0.94), brick2 = wc, stone = shade(wc, 1.24), roofc = accent;
+    o.wall = wc;
+
+    // base block
+    mb.add('box', 0, 0, 0.30, 2.55, 0.18, 2.05, shade(stone, 0.82));
     mb.add('box', 0, 0.18, 0.30, 2.50, 0.90, 2.00, brick);
-    band(mb, 2.50, 2.00, 1.02, 0.09, stone, 0.14);
+    band(mb, 2.50, 2.00, 1.02, 0.09, stone, 0.16);
     mb.add('prism', 0, 1.11, 0.30, 2.66, 0.80, 2.16, brick2);
     for (const s of [-1, 1]) {
       mb.add('box', s * 0.72, 0.18, 1.31, 0.30, 0.52, 0.06, 0x2f4258, { noEdge: true });
       mb.add('cyl', s * 0.72, 0.70, 1.30, 0.15, 0.10, 0.15, 0x2f4258, { rx: Math.PI / 2, noEdge: true });
-      win(mb, s * (1.26), 0.62, 0.30, 0.24, 0.46, s > 0 ? 2 : 3, 0x8fbfdc, stone);
+      win(mb, s * 1.26, 0.62, 0.30, 0.24, 0.46, s > 0 ? 2 : 3, glass, stone);
     }
+
     // shaft
     mb.add('box', 0, 1.11, -0.45, 1.25, 2.35, 1.25, brick);
     for (const sx of [-1, 1]) for (const sz of [-1, 1])
       mb.add('box', sx * 0.58, 1.11, -0.45 + sz * 0.58, 0.10, 2.35, 0.10, stone, { noEdge: true });
-    for (let i = 1; i < 4; i++) band(mb, 1.25, 1.25, 1.11 + i * 0.58, 0.05, stone, 0.06);
-    win(mb, 0, 2.10, 0.18, 0.22, 0.50, 0, 0x8fbfdc, stone, { mullion: true });
-    win(mb, 0, 2.10, -1.08, 0.22, 0.50, 1, 0x8fbfdc, stone);
-    win(mb, 0.63, 2.10, -0.45, 0.22, 0.50, 2, 0x8fbfdc, stone);
-    win(mb, -0.63, 2.10, -0.45, 0.22, 0.50, 3, 0x8fbfdc, stone);
-    // clock stage
-    mb.add('box', 0, 3.46, -0.45, 1.40, 0.14, 1.40, stone, { noEdge: true });
+    for (let i = 1; i < 4; i++) band(mb, 1.25, 1.25, 1.11 + i * 0.58, 0.05, stone, 0.07);
+    win(mb, 0, 2.10, 0.18, 0.22, 0.50, 0, glass, stone, { mullion: true });
+    win(mb, 0, 2.10, -1.08, 0.22, 0.50, 1, glass, stone);
+    win(mb, 0.63, 2.10, -0.45, 0.22, 0.50, 2, glass, stone);
+    win(mb, -0.63, 2.10, -0.45, 0.22, 0.50, 3, glass, stone);
+
+    // clock stage in gold
+    mb.add('box', 0, 3.46, -0.45, 1.42, 0.14, 1.42, accent, { noEdge: true });
     mb.add('box', 0, 3.60, -0.45, 1.05, 0.66, 1.05, brick2);
-    const cy = 3.93, cl = 0xf3efe3;
+    const cy = 3.93, cl = 0xf7f3e3;
     mb.add('cyl', 0, cy, 0.08, 0.30, 0.05, 0.30, cl, { rx: Math.PI / 2 });
     mb.add('cyl', 0, cy, -0.98, 0.30, 0.05, 0.30, cl, { rx: -Math.PI / 2 });
     mb.add('cyl', 0.53, cy, -0.45, 0.30, 0.05, 0.30, cl, { rz: -Math.PI / 2 });
     mb.add('cyl', -0.53, cy, -0.45, 0.30, 0.05, 0.30, cl, { rz: Math.PI / 2 });
     mb.add('box', 0, cy, 0.11, 0.03, 0.17, 0.02, 0x222222, { noEdge: true });
     mb.add('box', 0, cy, 0.11, 0.13, 0.03, 0.02, 0x222222, { noEdge: true });
-    // crown
+
+    // crown + pennants
     mb.add('box', 0, 4.26, -0.45, 1.10, 0.52, 1.10, brick);
-    mb.add('box', 0, 4.78, -0.45, 1.24, 0.10, 1.24, stone, { noEdge: true });
-    mb.add('pyr', 0, 4.88, -0.45, 1.30, 1.55, 1.30, roofc);
-    mb.add('cyl', 0, 6.43, -0.45, 0.03, 0.40, 0.03, 0xd8b24a, { noEdge: true });
+    mb.add('box', 0, 4.78, -0.45, 1.26, 0.09, 1.26, accent, { noEdge: true });
+    mb.add('pyr', 0, 4.87, -0.45, 1.30, 1.55, 1.30, roofc);
+    mb.add('cyl', 0, 6.42, -0.45, 0.03, 0.40, 0.03, 0xd8b24a, { noEdge: true });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      mb.add('cyl', sx * 0.66, 4.78, -0.45 + sz * 0.66, 0.018, 0.52, 0.018, 0xcfcfcf, { noEdge: true });
+      mb.add('plane', sx * 0.66 + sx * 0.13, 5.12, -0.45 + sz * 0.66, 0.26, 0.16, 1, accent);
+    }
+
     // entrance porch
-    mb.add('box', 0, 0, 1.42, 0.56, 0.74, 0.10, 0x5a3a2a);
-    mb.add('box', 0, 0.74, 1.44, 0.72, 0.08, 0.22, stone, { noEdge: true });
+    mb.add('box', 0, 0, 1.42, 0.56, 0.74, 0.10, shade(wc, 0.55));
+    mb.add('box', 0, 0.74, 1.44, 0.74, 0.08, 0.24, accent, { noEdge: true });
     mb.add('box', 0, 0, 1.50, 0.90, 0.06, 0.28, 0xc9bba2, { noEdge: true });
-    for (const s of [-1, 1]) win(mb, s * 0.85, 0.55, 1.31, 0.28, 0.36, 0, 0x8fbfdc, stone);
+    for (const s of [-1, 1]) win(mb, s * 0.85, 0.55, 1.31, 0.28, 0.36, 0, glass, stone);
   };
 
   // ================= HOSPITAL ======================================
@@ -783,22 +823,9 @@
     };
   }
 
-  // tall buildings get a rooftop pad so a helicopter can set down on them
-  if (B.office) {
-    const bo = B.office;
-    B.office = (mb, r, th, o) => {
-      bo(mb, r, th, o);
-      const fl = 6, fh = 0.64;
-      if (r() < 0.55) rooftopPad(mb, 2.0, 2.0, fl * fh + 0.12, 0x3c4046);
-    };
-  }
-  if (B.tower) {
-    const bt = B.tower;
-    B.tower = (mb, r, th, o) => {
-      bt(mb, r, th, o);
-      rooftopPad(mb, 1.2, 1.2, 4.98, 0x3c4046);
-    };
-  }
+  // The office and the tower carry their own crowns now (a glass box or a
+  // pyramid), so the old rooftop helipad pads are gone: they sat at a fixed
+  // height and cut straight through the new silhouette.
 
   // ================= TRAFFIC POST (real mast-arm signal) ===========
   // Slim kerbside pole with a mast arm over the carriageway and a
@@ -837,4 +864,209 @@
     // reflective band + kerb bollard
     mb.add('cyl24', X, 0.95, 0, 0.062, 0.12, 0.062, 0xe8c65a, { noEdge: true });
   };
+
+  // ---- pergola: four posts and a slatted top ----------------------
+  function pergola(mb, x, y, z, w, d, col) {
+    const ph = 0.40;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1])
+      mb.add('box', x + sx * (w / 2 - 0.04), y, z + sz * (d / 2 - 0.04), 0.06, ph, 0.06, col, { noEdge: true });
+    for (const sz of [-1, 1])
+      mb.add('box', x, y + ph, z + sz * (d / 2 - 0.04), w + 0.08, 0.05, 0.07, col, { noEdge: true });
+    const n = Math.max(3, Math.round(d / 0.15));
+    for (let i = 0; i <= n; i++)
+      mb.add('box', x, y + ph + 0.03, z - d / 2 + i * d / n, w, 0.03, 0.05, shade(col, 1.14), { noEdge: true });
+  }
+
+  // ---- railing: posts and a top rail ------------------------------
+  function railing(mb, x, y, z, w, col) {
+    const n = Math.max(3, Math.round(w / 0.18));
+    mb.add('box', x, y + 0.32, z, w, 0.04, 0.035, col, { noEdge: true });
+    for (let i = 0; i <= n; i++)
+      mb.add('box', x - w / 2 + i * w / n, y, z, 0.022, 0.32, 0.022, col, { noEdge: true });
+  }
+
+  // ---- planter box with greenery ----------------------------------
+  function planter(mb, x, y, z, w, col) {
+    mb.add('box', x, y, z, w, 0.11, 0.15, 0xb0745a, { noEdge: true });
+    for (let i = 0; i < 3; i++)
+      mb.add('box', x - w * 0.30 + i * w * 0.30, y + 0.11, z, w * 0.24, 0.13, 0.13, col, { noEdge: true });
+  }
+
+  // ---- striped shop awning ----------------------------------------
+  function awningStripe(mb, x, y, z, w, d, col) {
+    mb.add('box', x, y, z + d / 2, w, 0.05, d, col, { noEdge: true });
+    for (let i = 0; i < 4; i++)
+      mb.add('box', x - w / 2 + (i + 0.5) * w / 4, y, z + d / 2, w / 8, 0.055, d + 0.01, shade(col, 0.6), { noEdge: true });
+  }
+
+  // ---- lit sign board ---------------------------------------------
+  function signBoard(mb, x, y, z, w, col, lit) {
+    mb.add('box', x, y, z, w, 0.20, 0.05, col, { noEdge: true });
+    mb.add('box', x, y + 0.04, z + 0.032, w * 0.86, 0.11, 0.02, lit || 0xf6e3a8, { glass: true });
+  }
+
+  // ================= NEW: LUXURY PENTHOUSE =========================
+  B.penthouse = (mb, r, th, o) => {
+    // A luxury home: a low podium with a planted deck, a glazed living box
+    // floating on it, and a wide terrace with a pool and a pergola.
+    const wc = rp(r, th.wall);
+    const accent = th.accent || 0x0f7a6c, glass = th.glass || 0x8fbfdc;
+    const frame = 0xf6f2e6, stone = 0xb9ad95, trim = shade(wc, 1.18);
+    o.wall = wc;
+    const P = 0.92, gw = 1.72, gd = 1.44, gh = 1.10, gx = -0.12, gz = -0.20;
+
+    // podium
+    mb.add('box', 0, 0, 0, 2.62, 0.16, 2.24, shade(stone, 0.88));
+    mb.add('box', 0, 0.16, 0, 2.52, P - 0.16, 2.14, shade(wc, 0.90));
+    band(mb, 2.52, 2.14, P - 0.10, 0.10, accent, 0.12);
+    // entrance on the podium
+    door(mb, 0.86, 1.07, 0.36, 0.62, th.door || 0x5a3a2a, frame, { canopy: accent });
+
+    // glazed living box
+    mb.add('box', gx, P, gz, gw, gh, gd, shade(wc, 1.10));
+    for (const s of [-1, 1]) {
+      for (let c = 0; c < 3; c++) {
+        const x = gx - gw / 2 + (c + 0.5) * gw / 3;
+        mb.win(x, P + gh * 0.52, gz + s * (gd / 2 + 0.014), gw / 3 - 0.10, gh * 0.60, s > 0 ? 0 : 1, glass);
+      }
+      mb.win(gx + s * (gw / 2 + 0.014), P + gh * 0.52, gz, gd - 0.22, gh * 0.60, s > 0 ? 2 : 3, glass);
+    }
+    for (const sx of [-1, 1]) for (const sz of [-1, 1])
+      mb.add('box', gx + sx * (gw / 2 - 0.03), P, gz + sz * (gd / 2 - 0.03), 0.08, gh, 0.08, accent, { noEdge: true });
+    mb.add('box', gx, P + gh, gz, gw + 0.16, 0.10, gd + 0.16, trim, { noEdge: true });
+    mb.add('box', gx, P + gh + 0.10, gz, gw * 0.62, 0.22, gd * 0.62, shade(wc, 1.02));
+
+    // terrace: railing, pool, pergola, planters
+    railing(mb, gx, P + 0.10, gz + gd / 2 + 0.20, gw + 0.10, shade(accent, 0.5));
+    mb.add('box', 0.72, P, 0.52, 0.86, 0.06, 0.62, 0xd9d2c2, { noEdge: true });
+    mb.add('box', 0.72, P + 0.02, 0.52, 0.74, 0.05, 0.50, 0x2fa8d0, { noEdge: true });
+    pergola(mb, -0.30, P, 0.80, 1.10, 0.46, shade(accent, 0.78));
+    planter(mb, -1.10, P, 0.86, 0.28, 0x3f7a45);
+    planter(mb, 1.14, P, -0.86, 0.28, 0x3f7a45);
+  };
+
+  // ================= NEW: GRAND HOTEL ==============================
+  B.hotel = (mb, r, th, o) => {
+    // Grand hotel: five floors of balconies, a porte-cochere on columns, a
+    // sign band over the entrance and a rooftop restaurant under a pergola.
+    const fl = 5, fh = 0.74, h = 0.40 + fl * fh;
+    const w = 2.44, d = 1.96;
+    const wc = rp(r, th.wall);
+    const accent = th.accent || 0xd8b24a, glass = th.glass || 0x8fbfdc;
+    const frame = 0xf6f2e6, stone = 0xb9ad95, trim = shade(wc, 1.16);
+    o.wall = wc;
+
+    mb.add('box', 0, 0, 0, w + 0.12, 0.24, d + 0.12, shade(stone, 0.85));
+    mb.add('box', 0, 0.24, 0, w, h - 0.24, d, wc);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1])
+      mb.add('box', sx * (w / 2 - 0.05), 0.24, sz * (d / 2 - 0.05), 0.12, h - 0.24, 0.12, trim, { noEdge: true });
+    for (let f = 1; f < fl; f++) band(mb, w, d, 0.40 + f * fh - 0.05, 0.06, shade(accent, 0.92), 0.09);
+    band(mb, w, d, h - 0.14, 0.14, trim, 0.18);
+
+    // windows + balconies on every floor
+    for (let f = 0; f < fl; f++) {
+      const y = 0.40 + f * fh + fh * 0.52;
+      for (const s of [-1, 1]) {
+        win(mb, s * w * 0.28, y, d / 2 + 0.015, 0.34, 0.40, 0, glass, frame, { mullion: true, sill: stone });
+        if (f > 0) {
+          balcony(mb, s * w * 0.28, y - 0.24, d / 2 + 0.02, 0.50, 0.24, 0, stone, shade(accent, 0.55));
+        }
+        win(mb, s * (w / 2 + 0.015), y, 0, 0.30, 0.38, s > 0 ? 2 : 3, glass, frame, { sill: stone });
+      }
+      win(mb, 0, y, -d / 2 - 0.015, 0.40, 0.38, 1, glass, frame, { sill: stone });
+    }
+
+    // entrance: porte-cochere on two columns + sign band
+    for (const x of [-0.62, 0.62]) mb.add('cyl', x, 0, d / 2 + 0.46, 0.055, 0.92, 0.055, trim);
+    mb.add('box', 0, 0.92, d / 2 + 0.46, 1.60, 0.08, 0.72, accent, { noEdge: true });
+    mb.add('box', 0, 1.00, d / 2 + 0.46, 1.52, 0.05, 0.66, shade(accent, 1.15), { noEdge: true });
+    door(mb, 0, d / 2, 0.46, 0.66, th.door || 0x34475a, frame, {});
+    signBoard(mb, 0, 1.34, d / 2 + 0.03, 1.10, shade(accent, 0.55), 0xf6e3a8);
+
+    // rooftop restaurant
+    mb.add('box', 0, h, 0, w + 0.14, 0.08, d + 0.14, trim, { noEdge: true });
+    parapet(mb, w + 0.14, d + 0.14, h + 0.08, 0.22, wc, accent);
+    pergola(mb, 0, h + 0.08, d * 0.16, w * 0.66, d * 0.40, shade(accent, 0.8));
+    bulkhead(mb, -w * 0.28, h + 0.08, -d * 0.24, shade(wc, 1.04));
+    tank(mb, w * 0.30, h + 0.08, -d * 0.26, 0x2f8fb0);
+    drain(mb, w / 2 + 0.08, d / 2 - 0.14, h - 0.18, 0x8a8f94);
+  };
+
+  // ================= NEW: BAZAAR MARKET ============================
+  B.market = (mb, r, th, o) => {
+    // An open bazaar: paved plot, six stalls under striped canopies, crates
+    // and a sign arch at the street.
+    const wc = rp(r, th.wall);
+    const accent = th.accent || 0xe02f6b, glass = th.glass || 0x9fc4d8;
+    const frame = 0xf6f2e6, stone = 0xb9ab92, trim = shade(wc, 1.12);
+    o.wall = wc;
+    const cols = [0xe8506a, 0xf2b134, 0x2ec4b6, 0xf07f3f, 0x8e6ad8, 0x39b5a6];
+
+    mb.add('box', 0, 0, 0, 2.70, 0.10, 2.30, stone);
+    for (let i = 0; i < 4; i++) mb.add('box', 0, 0.10, -0.86 + i * 0.58, 2.62, 0.02, 0.06, shade(stone, 0.9), { noEdge: true });
+
+    // two rows of three stalls
+    for (let i = 0; i < 3; i++) {
+      for (const sz of [-1, 1]) {
+        const x = -0.86 + i * 0.86, z = sz * 0.52;
+        const col = cols[(i + (sz > 0 ? 3 : 0)) % cols.length];
+        // counter
+        mb.add('box', x, 0.10, z, 0.70, 0.34, 0.44, shade(wc, 1.05));
+        mb.add('box', x, 0.44, z, 0.74, 0.05, 0.48, shade(col, 1.1), { noEdge: true });
+        // goods
+        for (let k = 0; k < 3; k++)
+          mb.add('box', x - 0.22 + k * 0.22, 0.49, z + 0.06, 0.14, 0.09, 0.16, cols[(i + k + 1) % cols.length], { noEdge: true });
+        // four posts + striped canopy
+        for (const sx of [-1, 1]) for (const dz of [-1, 1])
+          mb.add('box', x + sx * 0.33, 0.10, z + dz * 0.20, 0.035, 0.72, 0.035, 0x8a8f94, { noEdge: true });
+        mb.add('box', x, 0.82, z, 0.80, 0.05, 0.54, col, { noEdge: true });
+        for (let k = 0; k < 4; k++)
+          mb.add('box', x - 0.30 + k * 0.20, 0.82, z, 0.10, 0.055, 0.56, 0xf7f3e8, { noEdge: true });
+        // little sign
+        signBoard(mb, x, 0.60, z + 0.23, 0.42, shade(col, 0.7), 0xf6e3a8);
+      }
+    }
+
+    // sign arch over the entrance
+    for (const s of [-1, 1]) mb.add('box', s * 0.66, 0.10, 1.02, 0.10, 0.90, 0.10, accent, { noEdge: true });
+    mb.add('box', 0, 0.96, 1.02, 1.46, 0.20, 0.12, accent, { noEdge: true });
+    mb.add('box', 0, 1.01, 1.09, 1.24, 0.10, 0.02, 0xf6e3a8, { glass: true });
+    drain(mb, -1.32, 1.06, 0.30, 0x8a8f94);
+  };
+
+  // ================= NEW: SHOPPING ARCADE ==========================
+  B.arcade = (mb, r, th, o) => {
+    // A shopping arcade: a row of glass shopfronts under a glazed barrel
+    // canopy, an accent sign band and planters along the walk.
+    const wc = rp(r, th.wall);
+    const accent = th.accent || 0xff6b35, glass = th.glass || 0x9fc4d8;
+    const frame = 0xf6f2e6, stone = 0xb9ab92, trim = shade(wc, 1.14);
+    o.wall = wc;
+    const w = 2.60, d = 1.60, h = 1.40;
+
+    mb.add('box', 0, 0, 0, w + 0.10, 0.14, d + 0.10, stone);
+    mb.add('box', 0, 0.14, -0.10, w, h, d - 0.30, wc);
+    band(mb, w, d - 0.30, h - 0.10, 0.12, trim, 0.16);
+    band(mb, w, d - 0.30, 0.20, 0.08, accent, 0.10);
+
+    // shopfronts
+    for (let i = 0; i < 3; i++) {
+      const x = -w / 3 + i * w / 3;
+      mb.add('box', x, 0.14, d / 2 - 0.14, w / 3 - 0.14, 1.02, 0.05, 0x2f4258, { noEdge: true });
+      mb.add('box', x, 0.20, d / 2 - 0.11, w / 3 - 0.22, 0.88, 0.02, glass, { glass: true });
+      signBoard(mb, x, 1.16, d / 2 - 0.10, w / 3 - 0.30, shade(accent, 0.85), 0xf6e3a8);
+    }
+    // glazed barrel canopy over the walk
+    for (let i = 0; i < 5; i++) {
+      const x = -w / 2 + (i + 0.5) * w / 5;
+      mb.add('cyl', x, h + 0.02, d / 2 + 0.24, 0.10, w / 5, 0.10, accent, { rz: Math.PI / 2, noEdge: true });
+    }
+    mb.add('box', 0, h + 0.14, d / 2 + 0.24, w, 0.05, 0.42, 0xd8e8f0, { glass: true });
+    for (const s of [-1, 1]) {
+      mb.add('cyl', s * (w / 2 - 0.10), 0.14, d / 2 + 0.30, 0.04, h, 0.04, 0x8a8f94, { noEdge: true });
+      planter(mb, s * (w / 2 - 0.36), 0.14, d / 2 + 0.34, 0.30, 0x3f7a45);
+    }
+    drain(mb, -w / 2 + 0.10, -d / 2 + 0.14, h - 0.18, 0x8a8f94);
+  };
+
 })();
