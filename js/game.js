@@ -364,8 +364,8 @@ function gpuOverlay(msg,btn){
  if(!el){
   el=document.createElement('div');el.id='gpu-overlay';
   el.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;gap:14px;'+
-   'align-items:center;justify-content:center;text-align:center;padding:26px;background:#0b1418;'+
-   'color:#dbe8ec;font:600 13px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+   'align-items:center;justify-content:center;text-align:center;padding:26px;background:#f6f7f9;'+
+   'color:#111827;font:600 13px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
   document.body.appendChild(el);
  }
  el.innerHTML='<div style="font-size:15px;font-weight:800">'+(msg||'Restoring your city…')+'</div>'+

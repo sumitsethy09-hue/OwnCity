@@ -8,7 +8,7 @@ No build step, no server code: GitHub Pages serves it as static files.
 | File | What it is |
 |---|---|
 | `index.html` | page shell, UI markup, inline PWA + settings scripts |
-| `css/style.css` | all styling for the HUD, menus and modals |
+| `css/style.css` | the interface: light floating panels, hairline borders, soft shadows, one emerald accent. Every HUD element, menu, modal and panel lives here. |
 | `js/three.min.js` | three.js r128 (vendored, so the game works offline) |
 | `js/game.js` | world generation, traffic, economy, camera, UI logic |
 | `js/buildings.js` | detailed building set (windows, cornices, balconies, roofs, pergolas, planted balconies, glass crowns) — includes the four newer types: Penthouse, Grand Hotel, Bazaar Market, Shopping Arcade |
@@ -45,3 +45,19 @@ python3 -m http.server 8000
 | `OwnCity-single.html` | The whole game inlined into one file — open it straight from disk, no server, no network. |
 
 Weather is locked to a single summer (clear to lightly cloudy): no seasons, no rain or snow.
+
+## Interface (v20)
+
+The chrome is deliberately quiet so the city carries the colour:
+
+- **Full-screen canvas** — the renderer fills the viewport; every panel floats above it.
+- **Light surfaces** — white at ~90% with an 18px backdrop blur, 1px `rgba(17,24,39,.10)` borders,
+  two-layer soft shadows and 12–18px radii.
+- **One accent** — emerald `#0f9d76` for the selected tool, the selected city style and the live dot.
+  Everything else is ink `#111827` on white.
+- **No clutter** — labels are 9.5px uppercase in `#9ca3af`; the build panel groups search, category,
+  facing, tools and the cost line in one column; the three-dot menu scrolls instead of spilling.
+- Injected panels (`styles.js` pickers, `budget.js`, `polish.js`) were repainted to the same tokens,
+  so nothing falls back to the old dark theme.
+- All element ids, classes and handlers are unchanged: every game feature, building, road, vehicle
+  and control works exactly as before.

@@ -38,16 +38,16 @@
   const vg = document.createElement('div');
   vg.id = 'vignette';
   vg.style.cssText = 'position:fixed;inset:0;z-index:4;pointer-events:none;' +
-    'background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 52%,rgba(12,20,28,.20) 100%);';
+    'background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 58%,rgba(17,24,39,.10) 100%);';
   document.body.appendChild(vg);
 
   // ---- 5. warmer, cleaner HUD chrome -------------------------------
   const style = document.createElement('style');
   style.textContent = `
-    .top-pill{box-shadow:0 6px 20px rgba(12,20,28,.18)!important;border-color:rgba(45,52,54,.16)!important;}
-    .ui-btn.primary{background:linear-gradient(180deg,#14907f,#0f766e)!important;border-color:#0b5f59!important;}
-    .modal-box{border-radius:16px!important;box-shadow:0 22px 60px rgba(12,20,28,.34)!important;}
-    .fleet-buy-card{border-radius:12px!important;border-color:rgba(45,52,54,.14)!important;}
+    .top-pill{box-shadow:0 1px 2px rgba(17,24,39,.05),0 2px 8px rgba(17,24,39,.05)!important;}
+    .ui-btn.primary{background:#111827!important;border-color:#111827!important;color:#fff!important;}
+    .modal-box{border-radius:18px!important;box-shadow:0 2px 4px rgba(17,24,39,.06),0 24px 60px rgba(17,24,39,.16)!important;}
+    .fleet-buy-card{border-radius:12px!important;border-color:rgba(17,24,39,.10)!important;}
   `;
   document.head.appendChild(style);
 

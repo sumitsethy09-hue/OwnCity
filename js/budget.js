@@ -62,14 +62,14 @@
     'border-bottom:1px solid rgba(255,255,255,.07)}',
     '#budget-box .bz-line:last-child{border-bottom:none}',
     '#budget-box .bz-line span:last-child{font-variant-numeric:tabular-nums;font-weight:800}',
-    '#budget-box .bz-sec{font-size:10px;font-weight:800;letter-spacing:.6px;color:#9db4bd;margin:10px 0 2px}',
+    '#budget-box .bz-sec{font-size:10px;font-weight:700;letter-spacing:.06em;color:#9ca3af;margin:10px 0 2px}',
     '#budget-box .bz-total{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:9px 11px;',
     'border-radius:10px;background:rgba(23,169,154,.16);border:1px solid rgba(23,169,154,.35);font-size:13px;font-weight:800}',
-    '#budget-box .bz-total.neg{background:rgba(217,79,61,.16);border-color:rgba(217,79,61,.4);color:#ffb3a8}',
+    '#budget-box .bz-total.neg{background:rgba(180,68,47,.07);border-color:rgba(180,68,47,.28);color:#b4442f}',
     '#budget-box .bz-tax{display:flex;align-items:center;gap:8px;margin-top:10px}',
     '#budget-box .bz-tax input[type=range]{flex:1 1 auto;accent-color:#17a99a;height:22px}',
     '#budget-box .bz-tax b{min-width:38px;text-align:right;font-size:13px;color:#7fe6d8}',
-    '#budget-box .bz-note{font-size:10.5px;color:#9db4bd;margin-top:8px;line-height:1.45}'
+    '#budget-box .bz-note{font-size:10.5px;color:#6b7280;margin-top:8px;line-height:1.45}'
   ].join('\n');
   document.head.appendChild(css);
 

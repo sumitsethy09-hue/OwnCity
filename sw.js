@@ -1,7 +1,7 @@
 /* OwnCity service worker — keeps the whole game on the device so it starts
    and runs with no network at all (GitHub Pages, file cache, everything).
    Bump CACHE when the game files change. */
-const CACHE = 'owncity-v22';
+const CACHE = 'owncity-v23';
 const ASSETS = [
   './',
   './index.html',
