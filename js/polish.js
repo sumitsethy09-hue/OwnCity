@@ -44,10 +44,10 @@
   // ---- 5. warmer, cleaner HUD chrome -------------------------------
   const style = document.createElement('style');
   style.textContent = `
-    .top-pill{box-shadow:0 1px 2px rgba(17,24,39,.05),0 2px 8px rgba(17,24,39,.05)!important;}
-    .ui-btn.primary{background:#111827!important;border-color:#111827!important;color:#fff!important;}
-    .modal-box{border-radius:18px!important;box-shadow:0 2px 4px rgba(17,24,39,.06),0 24px 60px rgba(17,24,39,.16)!important;}
-    .fleet-buy-card{border-radius:12px!important;border-color:rgba(17,24,39,.10)!important;}
+    .top-pill{box-shadow:0 1px 2px rgba(17,24,39,.04)!important;}
+    .ui-btn.primary{background:#10B981!important;border-color:#10B981!important;color:#fff!important;}
+    .modal-box{border-radius:18px!important;box-shadow:0 6px 20px rgba(17,24,39,.07)!important;}
+    .fleet-buy-card{border-radius:12px!important;border-color:#E5E7EB!important;}
   `;
   document.head.appendChild(style);
 

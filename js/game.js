@@ -83,7 +83,7 @@ const IC={
  market:['#e02f6b','<path d="M3 9h18l-2-5H5L3 9zM5 9v11h14V9M9 20v-6h6v6"/>'],
  arcade:['#7c3aed','<path d="M3 21h18M4 21V11h16v10M8 21v-6h3v6M14 21v-6h3v6M2 11l2-5h16l2 5"/>']
 };
-const icon=k=>{const ic=IC[k]||IC.inspect;return `<svg viewBox="0 0 24 24" fill="none" stroke="${ic[0]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic[1]}</svg>`};
+const icon=k=>{const ic=IC[k]||IC.inspect;return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic[1]}</svg>`};
 const CATS=[['City','c'],['All',null],['Roads & River','r'],['Housing','h'],['Offices','o'],['Industry & Farm','i'],['Services','s'],['Transport','t'],['Civic & Leisure','l'],['Utilities','u'],['Parks','p']];
 const TOOLS=[
  {id:'wall',n:'Boundary',cost:40,k:'c'},{id:'gate',n:'Entry Gate',cost:600,k:'c'},
@@ -4695,7 +4695,7 @@ window.flyTo=i=>{
 };
 function renderFleet(){
  const f=vehicles.filter(v=>v.fleet&&!v.temp);$('fleet-badge').textContent=f.length;
- $('fleet-list').innerHTML=f.length?f.map(v=>`<div class="fleet-row"><div><b>${v.label}</b><br><span style="color:#57606a;">Driver: ${v.driver} · ${v.mode==='parked'?'Parked':v.mode==='manual'?'Driving':'Patrolling'}</span></div><div style="display:flex;gap:6px;"><button class="ui-btn" onclick="fleetAct(${v.id},'toggle')">${v.mode==='parked'?'Patrol':'Park'}</button><button class="ui-btn primary" onclick="fleetAct(${v.id},'drive')">Drive</button></div></div>`).join(''):'<div style="font-size:12px;color:#57606a;">No fleet vehicles yet. Buy one above.</div>';
+ $('fleet-list').innerHTML=f.length?f.map(v=>`<div class="fleet-row"><div><b>${v.label}</b><br><span style="color:#6B7280;">Driver: ${v.driver} · ${v.mode==='parked'?'Parked':v.mode==='manual'?'Driving':'Patrolling'}</span></div><div style="display:flex;gap:6px;"><button class="ui-btn" onclick="fleetAct(${v.id},'toggle')">${v.mode==='parked'?'Patrol':'Park'}</button><button class="ui-btn primary" onclick="fleetAct(${v.id},'drive')">Drive</button></div></div>`).join(''):'<div style="font-size:12px;color:#6B7280;">No fleet vehicles yet. Buy one above.</div>';
 }
 window.buyVehicle=type=>{
  const cost={bus:18000,ambulance:24000,firetruck:32000,police:22000,suv4x4:26000,monster:40000}[type];if(cash<cost){toast('Not enough cash');return}
@@ -5332,7 +5332,7 @@ function bizTime(ts){const d=new Date(ts);const h=d.getHours(),m=d.getMinutes();
 function bizCard(t){
  const sec=BIZ_SECT[t.s],base=Math.round(t.cost*.033);
  return '<div class="bz-card">'+
-  '<div class="bz-ic" style="color:'+sec[1]+';background:'+sec[1]+'14">'+'<svg viewBox="0 0 24 24">'+BIZ_IC[t.s]+'</svg>'+'</div>'+
+  '<div class="bz-ic" style="color:#047857;background:rgba(16,185,129,.09)">'+'<svg viewBox="0 0 24 24">'+BIZ_IC[t.s]+'</svg>'+'</div>'+
   '<div class="bz-cn">'+t.n+'</div>'+
   '<div class="bz-cs">'+sec[0]+' · '+bizMoney(t.cost)+' to start</div>'+
   '<div class="bz-cd">'+t.d+'</div>'+
@@ -5352,7 +5352,7 @@ function bizRow(r){
  const hireDis=r.staff>=max?' disabled':'';
  const fireDis=r.staff<=0?' disabled':'';
  return '<div class="bz-row">'+
-  '<div class="bz-rt"><div class="bz-ic sm" style="color:'+sec[1]+';background:'+sec[1]+'14">'+'<svg viewBox="0 0 24 24">'+BIZ_IC[t.s]+'</svg></div>'+
+  '<div class="bz-rt"><div class="bz-ic sm" style="color:#047857;background:rgba(16,185,129,.09)">'+'<svg viewBox="0 0 24 24">'+BIZ_IC[t.s]+'</svg></div>'+
    '<div style="flex:1 1 auto;min-width:0"><div class="bz-rn">'+r.owner+"'s "+t.n+'</div>'+
    '<div class="bz-cs">Lv '+r.lvl+' '+BIZ_LEVELS[r.lvl-1]+' · '+r.staff+'/'+max+' staff · rep '+Math.round(r.rep)+'%</div></div>'+
    '<div class="bz-net'+(f.net<0?' neg':'')+'">'+(f.net>=0?'+':'')+bizMoney(f.net).replace('¤','¤')+'<span>/cycle</span></div></div>'+
@@ -5643,7 +5643,7 @@ function needsRender(){
  const pane=$('need-pane');if(!pane)return;
  if(!NEEDS.ready)needsScan();
  const h=NEEDS.happiness,col=h>=70?'#15803d':h>=45?'#b45309':'#b91c1c';
- const trend=NEEDS.trend>0?'<span style="color:#15803d">+'+NEEDS.trend+' moving in</span>':NEEDS.trend<0?'<span style="color:#b91c1c">'+NEEDS.trend+' leaving</span>':'<span style="color:#57606a">stable</span>';
+ const trend=NEEDS.trend>0?'<span style="color:#15803d">+'+NEEDS.trend+' moving in</span>':NEEDS.trend<0?'<span style="color:#b91c1c">'+NEEDS.trend+' leaving</span>':'<span style="color:#6B7280">stable</span>';
  const lim=popLimit>0&&pop>=popLimit?'<div class="nd-warn">Population limit reached ('+popLimit+') — raise it in the menu to let the city grow.</div>':'';
  pane.innerHTML=
   '<div class="nd-head"><div class="nd-big" style="color:'+col+'">'+h+'%</div>'+
@@ -5659,7 +5659,7 @@ function needsRender(){
    '<div class="nd-bar"><i style="width:'+clamp(NEEDS.pollution||2,2,100)+'%;background:'+(NEEDS.pollution>=60?'#b91c1c':NEEDS.pollution>=35?'#b45309':'#15803d')+'"></i></div>'+
    '<div class="nd-sub">Factories, traffic and power plants add it; parks and trees clear it</div>'+
    ((NEEDS.pollution||0)>=35?'<div class="nd-tip">Plant parks and trees, or move factories away from homes</div>':'')+'</div>'+
-   '<div class="nd-row"><div class="nd-top"><b>Weather</b><span style="color:#0f766e">'+(window.__env?window.__env.season:'Summer')+'</span></div>'+
+   '<div class="nd-row"><div class="nd-top"><b>Weather</b><span style="color:#047857">'+(window.__env?window.__env.season:'Summer')+'</span></div>'+
    '<div class="nd-sub">Summer all year · clear skies, no rainy days</div></div>'+
   '</div>'+
   '<div class="nd-note">Every 25 seconds the city checks these five needs. Above 55% happiness new residents move into homes with free beds; below 40% they start leaving. Homes hold up to twice their base residents, so a full house is a sign to build more.</div>';
@@ -5750,7 +5750,7 @@ function upRender(c){
  const lvl=upLvl(b),maxed=lvl>=UP.max,cost=upCost(b);
  const cap=POP[b.kind]?('<div class="nd-kpi"><b>'+b.pop+'</b><span>Residents</span></div>'):'';
  $('upg-pane').innerHTML=
-  '<div class="nd-head"><div class="nd-big" style="color:#0f766e">'+lvl+'<span style="font-size:14px;color:#57606a"> / 3</span></div>'+
+  '<div class="nd-head"><div class="nd-big" style="color:#047857">'+lvl+'<span style="font-size:14px;color:#6B7280"> / 3</span></div>'+
   '<div><div class="nd-state">'+(LABEL[b.kind]||b.kind)+'</div><div class="nd-sub">Level '+lvl+' of 3 · '+Math.round(upCapMul(b)*100)+'% of base capacity</div></div></div>'+
   '<div class="nd-grid">'+cap+
    '<div class="nd-kpi"><b>'+Math.round(upScale(b)*100)+'%</b><span>Size</span></div>'+
@@ -6429,7 +6429,7 @@ window.__buyTractor=function(){
 function tractorRender(){
  const p=$('tractor-pane');if(!p)return;
  const own=(typeof vehicles!=='undefined')?vehicles.filter(v=>v.fleet&&v.type==='tractor').length:0;
- p.innerHTML='<div class="nd-head"><div class="nd-big" style="color:#2f8f4a">¤'+TRACTOR_PRICE.toLocaleString('en-US')+'</div>'+
+ p.innerHTML='<div class="nd-head"><div class="nd-big" style="color:#047857">¤'+TRACTOR_PRICE.toLocaleString('en-US')+'</div>'+
   '<div><div class="nd-state">Farm Tractor</div><div class="nd-sub">'+own+' in your fleet · drives on roads and fields</div></div></div>'+
   '<button class="ui-btn primary" style="width:100%" onclick="__buyTractor()">Buy a tractor</button>'+
   '<div class="nd-note">Tractor kharidne ke baad ⋮ → Vehicles &amp; Driver Fleet mein jaakar "Drive" dabayein. Tractor dheere chalta hai par khet aur sadak dono par chal sakta hai.</div>';
@@ -6520,7 +6520,7 @@ function metroRender(){
   '<div class="nd-kpi"><b>'+Math.max(0,owned-stn)+'</b><span>Spare</span></div></div>'+
   (need>0?'<div class="nd-warn">'+need+' station par metro nahi hai — har station ke liye alag metro kharidna padega.</div>':'<div class="nd-note">Har station par apni metro hai — line par trains chalti hain.</div>')+
   '<button class="ui-btn primary" style="width:100%" onclick="__buyMetro()">Buy a metro · ¤12,000</button>'+
-  '<div class="nd-head" style="margin-top:6px"><div class="nd-big" style="color:#0f766e">'+ECON.idx.toFixed(1)+'</div>'+
+  '<div class="nd-head" style="margin-top:6px"><div class="nd-big" style="color:#047857">'+ECON.idx.toFixed(1)+'</div>'+
    '<div><div class="nd-state">Country economy</div><div class="nd-sub">'+(ECON.idx>=104?'Boom — business aur tourism tez':ECON.idx<=96?'Slowdown — kamai kam':'Stable — dheere-dheere badal raha hai')+'</div></div></div>'+
   '<div class="nd-note">Economy 88 se 112 ke beech hi rehti hai — kabhi badhti, kabhi girti, par bahut zyada nahi. Iska asar tourism aur business ki kamai par padta hai.</div>';
 }

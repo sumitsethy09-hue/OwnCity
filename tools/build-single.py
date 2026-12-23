@@ -21,9 +21,12 @@ def read(rel):
         return f.read()
 
 
-# 1. stylesheet -> <style>
+# 1. local stylesheet -> <style>; external ones (webfonts) stay as links
 def css_sub(m):
-    return '<style>\n' + read('css/style.css') + '\n</style>'
+    href = m.group(1)
+    if re.match(r'^(https?:)?//', href):
+        return m.group(0)
+    return '<style>\n' + read(re.sub(r'\?.*$', '', href)) + '\n</style>'
 
 html, n_css = re.subn(r'<link rel="stylesheet" href="([^"]+?)(?:\?[^"]*)?">', css_sub, html)
 
@@ -38,7 +41,9 @@ def js_sub(m):
 
 html, n_js = re.subn(r'<script([^>]*?) src="([^"]+?)"><\/script>', js_sub, html)
 
-if '<script src=' in html or '<link rel="stylesheet"' in html:
+left = [l for l in re.findall(r'<link rel="stylesheet" href="([^"]+)"', html)
+        if not re.match(r'^(https?:)?//', l)]
+if '<script src=' in html or left:
     raise SystemExit('something was left un-inlined')
 
 with io.open(OUT, 'w', encoding='utf-8') as f:

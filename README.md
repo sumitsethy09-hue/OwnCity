@@ -61,3 +61,25 @@ The chrome is deliberately quiet so the city carries the colour:
   so nothing falls back to the old dark theme.
 - All element ids, classes and handlers are unchanged: every game feature, building, road, vehicle
   and control works exactly as before.
+
+## Colour and type (v21)
+
+One palette, one accent, one typeface — defined once in `css/style.css` as `:root` tokens.
+
+| Token | Value | Used for |
+|---|---|---|
+| `--bg` | `#F7F8F7` | page background behind the canvas |
+| `--surface` | `#FFFFFF` | every floating panel, menu, card and modal |
+| `--ink` | `#111827` | main text, headings, icons |
+| `--muted` | `#6B7280` | secondary text, hints, labels |
+| `--line` | `#E5E7EB` | all borders and dividers |
+| `--accent` | `#10B981` | selected tabs, selected tools, primary buttons, focus rings |
+
+- **Type**: Inter (400/500/600/700) from Google Fonts with a system fallback stack, so the
+  single-file build still works offline. Headings are 700 with tight tracking; body copy is
+  12–12.5px; micro-labels are 9.5px uppercase in `#9CA3AF`.
+- **No gradients** — the only `linear-gradient` left is the mask that fades the category
+  tabs; nothing in the UI is painted with a colour ramp.
+- **Shadows are hairlines**: `0 1px 2px`, `0 1px 3px`, `0 6px 20px` at 4–7% ink.
+- **Icons are one colour** — every tool and menu glyph is drawn with `currentColor`, so it is
+  ink at rest and emerald when selected. The 3D city keeps its own natural palette.

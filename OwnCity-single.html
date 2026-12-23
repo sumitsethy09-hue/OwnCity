@@ -7,11 +7,11 @@
 
 
 <!-- ==================== PWA ==================== -->
-<meta name="theme-color" content="#0b1c23" />
-<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#F7F8F7" />
+<meta name="color-scheme" content="light" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="OwnCity" />
 <meta name="application-name" content="OwnCity" />
 <meta name="description" content=""OwnCity — build, drive and manage your own 3D city right in the browser."" />
@@ -202,6 +202,9 @@
 })();
 </script>
 <!-- ================== /PWA ================== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
 /* ============================================================
    OwnCity — interface styles (v20, light minimal)
@@ -228,36 +231,39 @@
 
 /* ---------- 1. tokens + reset ---------------------------------- */
 :root {
+  /* palette — one accent, everything else neutral */
+  --bg: #F7F8F7;
   --ink: #111827;
   --ink-2: #374151;
-  --muted: #6b7280;
-  --faint: #9ca3af;
+  --muted: #6B7280;
+  --faint: #9CA3AF;
 
-  --surface: rgba(255, 255, 255, .88);
-  --surface-solid: #ffffff;
-  --surface-2: #f6f7f9;
-  --surface-3: #eef0f3;
+  --surface: #FFFFFF;
+  --surface-solid: #FFFFFF;
+  --surface-2: #F7F8F7;
+  --surface-3: #F3F4F6;
 
-  --line: rgba(17, 24, 39, .10);
-  --line-strong: rgba(17, 24, 39, .18);
+  --line: #E5E7EB;
+  --line-strong: #D1D5DB;
 
-  --accent: #0f9d76;
-  --accent-soft: rgba(15, 157, 118, .10);
-  --accent-ink: #0b7a5b;
-  --danger: #b4442f;
-  --warn: #a1650a;
+  --accent: #10B981;
+  --accent-fill: #10B981;
+  --accent-soft: rgba(16, 185, 129, .09);
+  --accent-ink: #047857;
+  --danger: #B4442F;
+  --warn: #A1650A;
 
   --r-lg: 16px;
   --r-md: 12px;
   --r-sm: 9px;
   --r-pill: 999px;
 
-  --shadow-1: 0 1px 2px rgba(17, 24, 39, .05), 0 2px 8px rgba(17, 24, 39, .05);
-  --shadow-2: 0 1px 2px rgba(17, 24, 39, .06), 0 10px 28px rgba(17, 24, 39, .10);
-  --shadow-3: 0 2px 4px rgba(17, 24, 39, .06), 0 24px 60px rgba(17, 24, 39, .16);
+  /* depth is a hairline, not a drop shadow */
+  --shadow-1: 0 1px 2px rgba(17, 24, 39, .04);
+  --shadow-2: 0 1px 3px rgba(17, 24, 39, .06);
+  --shadow-3: 0 6px 20px rgba(17, 24, 39, .07);
 
-  --blur: saturate(1.4) blur(18px);
-  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, "Roboto Mono", monospace;
 }
 
@@ -274,11 +280,11 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #e9ecef;
+  background: var(--bg);
   font-family: var(--font);
   color: var(--ink);
-  font-size: 13px;
-  line-height: 1.35;
+  font-size: 12.5px;
+  line-height: 1.4;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -286,7 +292,7 @@ html, body {
 button, input, select { font-family: inherit; color: inherit; }
 button { cursor: pointer; }
 svg { display: block; }
-::selection { background: rgba(15, 157, 118, .18); }
+::selection { background: rgba(16, 185, 129, .18); }
 
 /* ---------- 2. canvas ----------------------------------------- */
 #canvas-container {
@@ -388,9 +394,9 @@ canvas {
 }
 #btn-three-dots:hover { background: #fff; border-color: var(--line-strong); }
 #btn-three-dots.active {
-  background: #fff;
-  border-color: var(--ink);
-  box-shadow: 0 0 0 3px rgba(17, 24, 39, .08), var(--shadow-1);
+  background: #FFFFFF;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 /* ---------- 4. options menu ----------------------------------- */
@@ -406,7 +412,7 @@ canvas {
   gap: 2px;
   padding: 8px;
   border-radius: var(--r-lg);
-  background: rgba(255, 255, 255, .96);
+  background: #FFFFFF;
   border: 1px solid var(--line);
   box-shadow: var(--shadow-3);
   backdrop-filter: var(--blur);
@@ -441,7 +447,7 @@ canvas {
 }
 .dd-item:hover { background: var(--surface-2); }
 .dd-item-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.dd-item svg { width: 16px; height: 16px; flex: 0 0 auto; opacity: .8; }
+.dd-item svg { width: 16px; height: 16px; flex: 0 0 auto; color: var(--ink-2); opacity: .85; }
 .dd-tag {
   flex: 0 0 auto;
   padding: 3px 7px;
@@ -526,9 +532,9 @@ canvas {
 }
 #btn-settings:hover { background: #fff; border-color: var(--line-strong); }
 #btn-settings.active {
-  background: #fff;
-  border-color: var(--ink);
-  box-shadow: 0 0 0 3px rgba(17, 24, 39, .08), var(--shadow-1);
+  background: #FFFFFF;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 #btn-settings .gear-ico { width: 16px; height: 16px; flex: 0 0 auto; opacity: .75; }
 #btn-settings .gear-chev { width: 11px; height: 11px; flex: 0 0 auto; opacity: .45; transition: transform .18s ease; }
@@ -562,7 +568,7 @@ canvas {
   overflow: hidden;
   overscroll-behavior: contain;
   border-radius: var(--r-lg);
-  background: rgba(255, 255, 255, .96);
+  background: #FFFFFF;
   border: 1px solid var(--line);
   box-shadow: var(--shadow-3);
   backdrop-filter: var(--blur);
@@ -671,7 +677,7 @@ canvas {
   transition: background .12s ease, color .12s ease;
 }
 .face-btn:hover { background: var(--surface-3); color: var(--ink-2); }
-.face-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.face-btn.active { background: var(--accent-fill); color: #fff; border-color: var(--accent-fill); font-weight: 600; }
 
 #bottom-bar-wrap .panel-foot,
 .panel-foot {
@@ -724,9 +730,10 @@ canvas {
 }
 .cat-tab:hover { background: var(--surface-2); border-color: var(--line-strong); }
 .cat-tab.active {
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
   color: #fff;
+  font-weight: 600;
 }
 
 #bottom-bar-wrap .build-dock,
@@ -740,7 +747,7 @@ canvas {
   box-shadow: none;
 }
 .build-dock::-webkit-scrollbar { width: 3px; }
-.build-dock::-webkit-scrollbar-thumb { background: rgba(17, 24, 39, .16); border-radius: 3px; }
+.build-dock::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 3px; }
 
 #bottom-bar-wrap .tool-card,
 .tool-card {
@@ -758,7 +765,8 @@ canvas {
   color: var(--ink);
   transition: border-color .12s ease, background .12s ease, box-shadow .12s ease, transform .12s ease;
 }
-.tool-card:hover {
+.tool-card:hover,
+#bottom-bar-wrap .tool-card:hover {
   border-color: var(--line-strong);
   background: var(--surface-2);
   box-shadow: var(--shadow-1);
@@ -781,12 +789,15 @@ canvas {
   font-weight: 500;
   color: var(--faint);
 }
-.tool-card.active {
+.tool-card.active,
+#bottom-bar-wrap .tool-card.active {
   background: var(--accent-soft);
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(15, 157, 118, .10);
+  box-shadow: 0 0 0 2px var(--accent-soft);
 }
-.tool-card.active .tool-name { color: var(--accent-ink); font-weight: 700; }
+.tool-card.active .tool-name { color: var(--accent-ink); font-weight: 600; }
+.tool-card svg { color: var(--ink); }
+.tool-card.active svg { color: var(--accent); }
 .tool-card.active::after {
   content: "";
   position: absolute;
@@ -831,7 +842,7 @@ canvas {
   width: 116px;
   height: 116px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, .55);
+  background: rgba(255, 255, 255, .82);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-1);
   backdrop-filter: blur(12px);
@@ -864,7 +875,7 @@ canvas {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: rgba(255, 255, 255, .92);
+  background: #FFFFFF;
   border: 1px solid var(--line);
   box-shadow: var(--shadow-1);
   backdrop-filter: blur(12px);
@@ -876,7 +887,7 @@ canvas {
 .act-btn svg { width: 20px; height: 20px; opacity: .8; }
 .act-btn:hover { background: #fff; border-color: var(--line-strong); }
 .act-btn:active { transform: scale(.94); }
-.act-btn.ghost { background: rgba(255, 255, 255, .72); }
+.act-btn.ghost { background: rgba(255, 255, 255, .88); }
 .act-btn.ghost svg { opacity: .55; }
 
 /* ---------- 8. status banner ---------------------------------- */
@@ -912,7 +923,7 @@ canvas {
   align-items: center;
   justify-content: center;
   padding: 18px;
-  background: rgba(233, 236, 239, .62);
+  background: rgba(247, 248, 247, .78);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
@@ -939,9 +950,9 @@ canvas {
   border-bottom: 1px solid var(--line);
 }
 .modal-head h3 {
-  font-size: 14px;
-  font-weight: 650;
-  letter-spacing: -.015em;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -.02em;
   color: var(--ink);
 }
 .modal-body {
@@ -954,7 +965,7 @@ canvas {
   color: var(--ink-2);
 }
 .modal-body::-webkit-scrollbar { width: 4px; }
-.modal-body::-webkit-scrollbar-thumb { background: rgba(17, 24, 39, .16); border-radius: 4px; }
+.modal-body::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 4px; }
 
 .ui-btn {
   padding: 8px 13px;
@@ -967,8 +978,8 @@ canvas {
   transition: background .12s ease, border-color .12s ease;
 }
 .ui-btn:hover { background: var(--surface-2); border-color: var(--line-strong); }
-.ui-btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
-.ui-btn.primary:hover { background: #000; border-color: #000; }
+.ui-btn.primary { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; font-weight: 600; }
+.ui-btn.primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
 .ui-btn[disabled] { opacity: .45; cursor: not-allowed; }
 
 .city-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -1075,7 +1086,7 @@ canvas {
   transition: background .12s ease, border-color .12s ease;
 }
 .bz-tab:hover { background: var(--surface-2); }
-.bz-tab.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.bz-tab.on { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; font-weight: 600; }
 .bz-note {
   padding: 10px 11px;
   border-radius: var(--r-md);
@@ -1098,7 +1109,7 @@ canvas {
   transition: background .12s ease, color .12s ease;
 }
 .bz-sec:hover { background: var(--surface-2); }
-.bz-sec.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.bz-sec.on { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; font-weight: 600; }
 .bz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
 .bz-card {
   display: flex;
@@ -1152,7 +1163,7 @@ canvas {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  color: #0b7a5b;
+  color: #047857;
 }
 .bz-net span { font-size: 9.5px; font-weight: 600; color: var(--faint); }
 .bz-net.neg { color: var(--danger); }
@@ -1173,7 +1184,7 @@ canvas {
 }
 .bz-lt { flex: 0 0 auto; font-family: var(--mono); font-size: 9.5px; font-weight: 500; color: var(--faint); }
 .bz-lb { flex: 1 1 auto; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
-.bz-la { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: #0b7a5b; }
+.bz-la { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: #047857; }
 .bz-la.neg { color: var(--danger); }
 .bz-empty {
   padding: 12px;
@@ -1255,8 +1266,8 @@ canvas {
 .nd-warn {
   padding: 8px 10px;
   border-radius: var(--r-sm);
-  border: 1px solid #f0dcc0;
-  background: #fdf7ec;
+  border: 1px solid #E5E7EB;
+  background: #FFFFFF;
   font-size: 11px;
   font-weight: 600;
   color: var(--warn);
@@ -1271,7 +1282,7 @@ canvas {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(233, 236, 239, .62);
+  background: rgba(247, 248, 247, .78);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
@@ -1304,12 +1315,12 @@ canvas {
 .tut-vis { padding: 4px 16px 0; }
 .tut-vis svg { width: 100%; height: auto; display: block; border-radius: 14px; border: 1px solid var(--line); }
 .tut-body { padding: 12px 16px 4px; }
-.tut-body h3 { margin-bottom: 5px; font-size: 15px; font-weight: 650; letter-spacing: -.02em; color: var(--ink); }
-.tut-body p { font-size: 12px; line-height: 1.55; color: var(--muted); }
+.tut-body h3 { margin-bottom: 6px; font-size: 15.5px; font-weight: 700; letter-spacing: -.02em; color: var(--ink); }
+.tut-body p { font-size: 12px; line-height: 1.6; color: var(--muted); }
 .tut-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px 16px; }
 .tut-dots { display: flex; gap: 5px; }
 .tut-dots i { display: block; width: 6px; height: 6px; border-radius: var(--r-pill); background: var(--surface-3); }
-.tut-dots i.on { width: 16px; background: var(--ink); }
+.tut-dots i.on { width: 16px; background: var(--accent-fill); }
 .tut-nav { display: flex; gap: 6px; }
 
 /* ---------- 13. PWA prompts ----------------------------------- */
@@ -1324,7 +1335,7 @@ canvas {
   gap: 10px;
   padding: 9px 10px 9px 14px;
   border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, .96);
+  background: #FFFFFF;
   border: 1px solid var(--line);
   box-shadow: var(--shadow-2);
   backdrop-filter: var(--blur);
@@ -1360,7 +1371,7 @@ canvas {
   align-items: flex-end;
   justify-content: center;
   padding: 18px;
-  background: rgba(233, 236, 239, .60);
+  background: rgba(247, 248, 247, .78);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
@@ -1455,7 +1466,7 @@ canvas {
 
 <div id="top-bar">
   <div class="top-pill">
-    <span class="pill-item" style="color:#0f766e;" title="Where you are">
+    <span class="pill-item" title="Where you are">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 21h18M5 21V7l6-4v18M13 21V11l6-3v13"/></svg>
       <span id="hud-city">Loading…</span>
     </span>
@@ -1482,32 +1493,32 @@ canvas {
     <div id="three-dots-menu">
       <div class="dd-label">Simulation &amp; Modes</div>
       <button class="dd-item" id="menu-daynight">
-        <span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg><span>Day / Night Cycle</span></span>
+        <span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg><span>Day / Night Cycle</span></span>
         <span class="dd-tag" id="hud-time">DAY</span>
       </button>
       <button class="dd-item" id="menu-walkmode">
-        <span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.2"><circle cx="12" cy="5" r="2"/><path d="M9 20l2-6 3 2v4M10 10l2-2 3 2M7 13l3-3"/></svg><span>Walk-In Interiors</span></span>
+        <span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="5" r="2"/><path d="M9 20l2-6 3 2v4M10 10l2-2 3 2M7 13l3-3"/></svg><span>Walk-In Interiors</span></span>
         <span class="dd-tag" id="walk-badge">OFF</span>
       </button>
       <button class="dd-item" id="menu-cities">
-        <span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>Fly to a City (24)</span></span>
+        <span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>Fly to a City (24)</span></span>
         <span class="dd-tag">24</span>
       </button>
       <button class="dd-item" id="menu-fleet">
-        <span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2.2"><rect x="3" y="6" width="18" height="11" rx="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M3 11h18"/></svg><span>Vehicles &amp; Driver Fleet</span></span>
+        <span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="6" width="18" height="11" rx="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M3 11h18"/></svg><span>Vehicles &amp; Driver Fleet</span></span>
         <span class="dd-tag" id="fleet-badge">0</span>
       </button>
       <button class="dd-item" id="menu-services">
-        <span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2.2"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3z"/><path d="M9 11l2 2 4-4"/></svg><span>City Services &amp; Safety</span></span>
+        <span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3z"/><path d="M9 11l2 2 4-4"/></svg><span>City Services &amp; Safety</span></span>
         <span class="dd-tag" id="svc-badge">0</span>
       </button>
       <button class="dd-item" id="menu-office">
-        <span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2.2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 12h18"/></svg><span>City Office — permits</span></span>
+        <span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 12h18"/></svg><span>City Office — permits</span></span>
         <span class="dd-tag" id="office-badge">0</span>
       </button>
       <div class="dd-label">View &amp; Camera</div>
       <button class="dd-item" id="menu-cam-toggle">
-        <span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="#4338ca" stroke-width="2.2"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span>Camera Perspective</span></span>
+        <span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span>Camera Perspective</span></span>
         <span class="dd-tag" id="cam-mode-badge">3D VIEW</span>
       </button>
       <div class="dd-label" id="rules-city">City rules</div>
@@ -1536,14 +1547,14 @@ canvas {
       </div>
       <div class="dd-label">System</div>
       <button class="dd-item" id="menu-quality">
-        <span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Graphics Quality</span></span>
+        <span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Graphics Quality</span></span>
         <span class="dd-tag" id="q-badge">MID</span>
       </button>
       <button class="dd-item" id="menu-reset">
-        <span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg><span>Reset Whole World</span></span>
+        <span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg><span>Reset Whole World</span></span>
         <span class="dd-tag">NEW</span>
       </button>
-      <div id="build-stamp">OwnCity v20 &middot; minimal interface &middot; 10 city styles &middot; offline</div>
+      <div id="build-stamp">OwnCity v21 &middot; minimal palette &middot; Inter &middot; 10 city styles</div>
     </div>
   </div>
 </div>
@@ -1754,7 +1765,7 @@ const IC={
  market:['#e02f6b','<path d="M3 9h18l-2-5H5L3 9zM5 9v11h14V9M9 20v-6h6v6"/>'],
  arcade:['#7c3aed','<path d="M3 21h18M4 21V11h16v10M8 21v-6h3v6M14 21v-6h3v6M2 11l2-5h16l2 5"/>']
 };
-const icon=k=>{const ic=IC[k]||IC.inspect;return `<svg viewBox="0 0 24 24" fill="none" stroke="${ic[0]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic[1]}</svg>`};
+const icon=k=>{const ic=IC[k]||IC.inspect;return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic[1]}</svg>`};
 const CATS=[['City','c'],['All',null],['Roads & River','r'],['Housing','h'],['Offices','o'],['Industry & Farm','i'],['Services','s'],['Transport','t'],['Civic & Leisure','l'],['Utilities','u'],['Parks','p']];
 const TOOLS=[
  {id:'wall',n:'Boundary',cost:40,k:'c'},{id:'gate',n:'Entry Gate',cost:600,k:'c'},
@@ -6366,7 +6377,7 @@ window.flyTo=i=>{
 };
 function renderFleet(){
  const f=vehicles.filter(v=>v.fleet&&!v.temp);$('fleet-badge').textContent=f.length;
- $('fleet-list').innerHTML=f.length?f.map(v=>`<div class="fleet-row"><div><b>${v.label}</b><br><span style="color:#57606a;">Driver: ${v.driver} · ${v.mode==='parked'?'Parked':v.mode==='manual'?'Driving':'Patrolling'}</span></div><div style="display:flex;gap:6px;"><button class="ui-btn" onclick="fleetAct(${v.id},'toggle')">${v.mode==='parked'?'Patrol':'Park'}</button><button class="ui-btn primary" onclick="fleetAct(${v.id},'drive')">Drive</button></div></div>`).join(''):'<div style="font-size:12px;color:#57606a;">No fleet vehicles yet. Buy one above.</div>';
+ $('fleet-list').innerHTML=f.length?f.map(v=>`<div class="fleet-row"><div><b>${v.label}</b><br><span style="color:#6B7280;">Driver: ${v.driver} · ${v.mode==='parked'?'Parked':v.mode==='manual'?'Driving':'Patrolling'}</span></div><div style="display:flex;gap:6px;"><button class="ui-btn" onclick="fleetAct(${v.id},'toggle')">${v.mode==='parked'?'Patrol':'Park'}</button><button class="ui-btn primary" onclick="fleetAct(${v.id},'drive')">Drive</button></div></div>`).join(''):'<div style="font-size:12px;color:#6B7280;">No fleet vehicles yet. Buy one above.</div>';
 }
 window.buyVehicle=type=>{
  const cost={bus:18000,ambulance:24000,firetruck:32000,police:22000,suv4x4:26000,monster:40000}[type];if(cash<cost){toast('Not enough cash');return}
@@ -7003,7 +7014,7 @@ function bizTime(ts){const d=new Date(ts);const h=d.getHours(),m=d.getMinutes();
 function bizCard(t){
  const sec=BIZ_SECT[t.s],base=Math.round(t.cost*.033);
  return '<div class="bz-card">'+
-  '<div class="bz-ic" style="color:'+sec[1]+';background:'+sec[1]+'14">'+'<svg viewBox="0 0 24 24">'+BIZ_IC[t.s]+'</svg>'+'</div>'+
+  '<div class="bz-ic" style="color:#047857;background:rgba(16,185,129,.09)">'+'<svg viewBox="0 0 24 24">'+BIZ_IC[t.s]+'</svg>'+'</div>'+
   '<div class="bz-cn">'+t.n+'</div>'+
   '<div class="bz-cs">'+sec[0]+' · '+bizMoney(t.cost)+' to start</div>'+
   '<div class="bz-cd">'+t.d+'</div>'+
@@ -7023,7 +7034,7 @@ function bizRow(r){
  const hireDis=r.staff>=max?' disabled':'';
  const fireDis=r.staff<=0?' disabled':'';
  return '<div class="bz-row">'+
-  '<div class="bz-rt"><div class="bz-ic sm" style="color:'+sec[1]+';background:'+sec[1]+'14">'+'<svg viewBox="0 0 24 24">'+BIZ_IC[t.s]+'</svg></div>'+
+  '<div class="bz-rt"><div class="bz-ic sm" style="color:#047857;background:rgba(16,185,129,.09)">'+'<svg viewBox="0 0 24 24">'+BIZ_IC[t.s]+'</svg></div>'+
    '<div style="flex:1 1 auto;min-width:0"><div class="bz-rn">'+r.owner+"'s "+t.n+'</div>'+
    '<div class="bz-cs">Lv '+r.lvl+' '+BIZ_LEVELS[r.lvl-1]+' · '+r.staff+'/'+max+' staff · rep '+Math.round(r.rep)+'%</div></div>'+
    '<div class="bz-net'+(f.net<0?' neg':'')+'">'+(f.net>=0?'+':'')+bizMoney(f.net).replace('¤','¤')+'<span>/cycle</span></div></div>'+
@@ -7314,7 +7325,7 @@ function needsRender(){
  const pane=$('need-pane');if(!pane)return;
  if(!NEEDS.ready)needsScan();
  const h=NEEDS.happiness,col=h>=70?'#15803d':h>=45?'#b45309':'#b91c1c';
- const trend=NEEDS.trend>0?'<span style="color:#15803d">+'+NEEDS.trend+' moving in</span>':NEEDS.trend<0?'<span style="color:#b91c1c">'+NEEDS.trend+' leaving</span>':'<span style="color:#57606a">stable</span>';
+ const trend=NEEDS.trend>0?'<span style="color:#15803d">+'+NEEDS.trend+' moving in</span>':NEEDS.trend<0?'<span style="color:#b91c1c">'+NEEDS.trend+' leaving</span>':'<span style="color:#6B7280">stable</span>';
  const lim=popLimit>0&&pop>=popLimit?'<div class="nd-warn">Population limit reached ('+popLimit+') — raise it in the menu to let the city grow.</div>':'';
  pane.innerHTML=
   '<div class="nd-head"><div class="nd-big" style="color:'+col+'">'+h+'%</div>'+
@@ -7330,7 +7341,7 @@ function needsRender(){
    '<div class="nd-bar"><i style="width:'+clamp(NEEDS.pollution||2,2,100)+'%;background:'+(NEEDS.pollution>=60?'#b91c1c':NEEDS.pollution>=35?'#b45309':'#15803d')+'"></i></div>'+
    '<div class="nd-sub">Factories, traffic and power plants add it; parks and trees clear it</div>'+
    ((NEEDS.pollution||0)>=35?'<div class="nd-tip">Plant parks and trees, or move factories away from homes</div>':'')+'</div>'+
-   '<div class="nd-row"><div class="nd-top"><b>Weather</b><span style="color:#0f766e">'+(window.__env?window.__env.season:'Summer')+'</span></div>'+
+   '<div class="nd-row"><div class="nd-top"><b>Weather</b><span style="color:#047857">'+(window.__env?window.__env.season:'Summer')+'</span></div>'+
    '<div class="nd-sub">Summer all year · clear skies, no rainy days</div></div>'+
   '</div>'+
   '<div class="nd-note">Every 25 seconds the city checks these five needs. Above 55% happiness new residents move into homes with free beds; below 40% they start leaving. Homes hold up to twice their base residents, so a full house is a sign to build more.</div>';
@@ -7421,7 +7432,7 @@ function upRender(c){
  const lvl=upLvl(b),maxed=lvl>=UP.max,cost=upCost(b);
  const cap=POP[b.kind]?('<div class="nd-kpi"><b>'+b.pop+'</b><span>Residents</span></div>'):'';
  $('upg-pane').innerHTML=
-  '<div class="nd-head"><div class="nd-big" style="color:#0f766e">'+lvl+'<span style="font-size:14px;color:#57606a"> / 3</span></div>'+
+  '<div class="nd-head"><div class="nd-big" style="color:#047857">'+lvl+'<span style="font-size:14px;color:#6B7280"> / 3</span></div>'+
   '<div><div class="nd-state">'+(LABEL[b.kind]||b.kind)+'</div><div class="nd-sub">Level '+lvl+' of 3 · '+Math.round(upCapMul(b)*100)+'% of base capacity</div></div></div>'+
   '<div class="nd-grid">'+cap+
    '<div class="nd-kpi"><b>'+Math.round(upScale(b)*100)+'%</b><span>Size</span></div>'+
@@ -8100,7 +8111,7 @@ window.__buyTractor=function(){
 function tractorRender(){
  const p=$('tractor-pane');if(!p)return;
  const own=(typeof vehicles!=='undefined')?vehicles.filter(v=>v.fleet&&v.type==='tractor').length:0;
- p.innerHTML='<div class="nd-head"><div class="nd-big" style="color:#2f8f4a">¤'+TRACTOR_PRICE.toLocaleString('en-US')+'</div>'+
+ p.innerHTML='<div class="nd-head"><div class="nd-big" style="color:#047857">¤'+TRACTOR_PRICE.toLocaleString('en-US')+'</div>'+
   '<div><div class="nd-state">Farm Tractor</div><div class="nd-sub">'+own+' in your fleet · drives on roads and fields</div></div></div>'+
   '<button class="ui-btn primary" style="width:100%" onclick="__buyTractor()">Buy a tractor</button>'+
   '<div class="nd-note">Tractor kharidne ke baad ⋮ → Vehicles &amp; Driver Fleet mein jaakar "Drive" dabayein. Tractor dheere chalta hai par khet aur sadak dono par chal sakta hai.</div>';
@@ -8191,7 +8202,7 @@ function metroRender(){
   '<div class="nd-kpi"><b>'+Math.max(0,owned-stn)+'</b><span>Spare</span></div></div>'+
   (need>0?'<div class="nd-warn">'+need+' station par metro nahi hai — har station ke liye alag metro kharidna padega.</div>':'<div class="nd-note">Har station par apni metro hai — line par trains chalti hain.</div>')+
   '<button class="ui-btn primary" style="width:100%" onclick="__buyMetro()">Buy a metro · ¤12,000</button>'+
-  '<div class="nd-head" style="margin-top:6px"><div class="nd-big" style="color:#0f766e">'+ECON.idx.toFixed(1)+'</div>'+
+  '<div class="nd-head" style="margin-top:6px"><div class="nd-big" style="color:#047857">'+ECON.idx.toFixed(1)+'</div>'+
    '<div><div class="nd-state">Country economy</div><div class="nd-sub">'+(ECON.idx>=104?'Boom — business aur tourism tez':ECON.idx<=96?'Slowdown — kamai kam':'Stable — dheere-dheere badal raha hai')+'</div></div></div>'+
   '<div class="nd-note">Economy 88 se 112 ke beech hi rehti hai — kabhi badhti, kabhi girti, par bahut zyada nahi. Iska asar tourism aur business ki kamai par padta hai.</div>';
 }
@@ -9903,14 +9914,14 @@ window.OC={THREE,scene,renderer,cam,MB,prim,lin,T,THEMES,B,rp,facade,striped,ben
     'border-bottom:1px solid rgba(255,255,255,.07)}',
     '#budget-box .bz-line:last-child{border-bottom:none}',
     '#budget-box .bz-line span:last-child{font-variant-numeric:tabular-nums;font-weight:800}',
-    '#budget-box .bz-sec{font-size:10px;font-weight:700;letter-spacing:.06em;color:#9ca3af;margin:10px 0 2px}',
+    '#budget-box .bz-sec{font-size:10px;font-weight:700;letter-spacing:.06em;color:#9CA3AF;margin:10px 0 2px}',
     '#budget-box .bz-total{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:9px 11px;',
     'border-radius:10px;background:rgba(23,169,154,.16);border:1px solid rgba(23,169,154,.35);font-size:13px;font-weight:800}',
-    '#budget-box .bz-total.neg{background:rgba(180,68,47,.07);border-color:rgba(180,68,47,.28);color:#b4442f}',
+    '#budget-box .bz-total.neg{background:rgba(180,68,47,.07);border-color:rgba(180,68,47,.28);color:#B4442F}',
     '#budget-box .bz-tax{display:flex;align-items:center;gap:8px;margin-top:10px}',
     '#budget-box .bz-tax input[type=range]{flex:1 1 auto;accent-color:#17a99a;height:22px}',
     '#budget-box .bz-tax b{min-width:38px;text-align:right;font-size:13px;color:#7fe6d8}',
-    '#budget-box .bz-note{font-size:10.5px;color:#6b7280;margin-top:8px;line-height:1.45}'
+    '#budget-box .bz-note{font-size:10.5px;color:#6B7280;margin-top:8px;line-height:1.45}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -10552,10 +10563,10 @@ window.OC={THREE,scene,renderer,cam,MB,prim,lin,T,THEMES,B,rp,facade,striped,ben
   // ---- 5. warmer, cleaner HUD chrome -------------------------------
   const style = document.createElement('style');
   style.textContent = `
-    .top-pill{box-shadow:0 1px 2px rgba(17,24,39,.05),0 2px 8px rgba(17,24,39,.05)!important;}
-    .ui-btn.primary{background:#111827!important;border-color:#111827!important;color:#fff!important;}
-    .modal-box{border-radius:18px!important;box-shadow:0 2px 4px rgba(17,24,39,.06),0 24px 60px rgba(17,24,39,.16)!important;}
-    .fleet-buy-card{border-radius:12px!important;border-color:rgba(17,24,39,.10)!important;}
+    .top-pill{box-shadow:0 1px 2px rgba(17,24,39,.04)!important;}
+    .ui-btn.primary{background:#10B981!important;border-color:#10B981!important;color:#fff!important;}
+    .modal-box{border-radius:18px!important;box-shadow:0 6px 20px rgba(17,24,39,.07)!important;}
+    .fleet-buy-card{border-radius:12px!important;border-color:#E5E7EB!important;}
   `;
   document.head.appendChild(style);
 
@@ -11188,32 +11199,32 @@ window.OC={THREE,scene,renderer,cam,MB,prim,lin,T,THEMES,B,rp,facade,striped,ben
     var css = document.createElement('style');
     css.textContent = [
       '#style-sheet{position:fixed;left:14px;right:14px;bottom:16px;margin:0 auto;max-width:470px;z-index:80;',
-      'display:none;background:rgba(255,255,255,.97);border:1px solid rgba(17,24,39,.10);border-radius:18px;',
-      'padding:14px;box-shadow:0 2px 4px rgba(17,24,39,.06),0 24px 60px rgba(17,24,39,.16);',
+      'display:none;background:#FFFFFF;border:1px solid #E5E7EB;border-radius:18px;',
+      'padding:14px;box-shadow:0 6px 20px rgba(17,24,39,.07);',
       'backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px)}',
       '#style-sheet.open{display:block}',
       '#style-sheet .st-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}',
-      '#style-sheet .st-title{font-size:13.5px;font-weight:650;letter-spacing:-.015em;color:#111827}',
-      '#style-sheet .st-sub{display:block;font-size:11px;font-weight:500;color:#6b7280;margin-top:3px}',
+      '#style-sheet .st-title{font-size:13.5px;font-weight:700;letter-spacing:-.015em;color:#111827}',
+      '#style-sheet .st-sub{display:block;font-size:11px;font-weight:500;color:#6B7280;margin-top:3px}',
       '#style-sheet .st-x{margin-left:auto;width:28px;height:28px;flex:0 0 auto;border-radius:8px;',
-      'border:1px solid rgba(17,24,39,.10);background:#fff;color:#6b7280;',
+      'border:1px solid #E5E7EB;background:#fff;color:#6B7280;',
       'font-size:13px;font-weight:600;cursor:pointer;line-height:1}',
       '#style-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:52vh;overflow-y:auto}',
-      '.st-tile{border:1px solid rgba(17,24,39,.10);background:#fff;border-radius:12px;',
+      '.st-tile{border:1px solid #E5E7EB;background:#fff;border-radius:12px;',
       'padding:9px;cursor:pointer;display:flex;flex-direction:column;gap:7px;font-family:inherit;text-align:left;',
       'color:#111827;-webkit-tap-highlight-color:transparent;transition:border-color .12s ease,background .12s ease}',
-      '.st-tile:hover{background:#f6f7f9;border-color:rgba(17,24,39,.18)}',
-      '.st-tile.on{border-color:#0f9d76;box-shadow:0 0 0 3px rgba(15,157,118,.10);background:rgba(15,157,118,.06)}',
+      '.st-tile:hover{background:#F7F8F7;border-color:#D1D5DB}',
+      '.st-tile.on{border-color:#10B981;box-shadow:0 0 0 2px rgba(16,185,129,.10);background:rgba(16,185,129,.06)}',
       '.st-sw{display:flex;gap:3px}',
-      '.st-sw i{display:block;width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(17,24,39,.10)}',
-      '.st-nm{font-size:11.5px;font-weight:650;letter-spacing:-.01em}',
-      '.st-hint{font-size:10px;font-weight:500;color:#6b7280;line-height:1.3}'
+      '.st-sw i{display:block;width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1px #E5E7EB}',
+      '.st-nm{font-size:11.5px;font-weight:700;letter-spacing:-.01em}',
+      '.st-hint{font-size:10px;font-weight:500;color:#6B7280;line-height:1.3}'
     ].join('');
     document.head.appendChild(css);
 
     var btn = document.createElement('button');
     btn.className = 'dd-item'; btn.id = 'menu-style'; btn.type = 'button';
-    btn.innerHTML = '<span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="#0f9d76" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+    btn.innerHTML = '<span class="dd-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M3 21h18M5 21V8l5-4 5 4v13M15 21V11h4v10M8 11h1M8 15h1M11 11h1M11 15h1"/></svg>' +
       '<span>City Style</span></span><span class="dd-tag" id="style-badge">' + PACKS[cur].name + '</span>';
     var lbl = document.createElement('div');
@@ -11285,8 +11296,8 @@ window.OC={THREE,scene,renderer,cam,MB,prim,lin,T,THEMES,B,rp,facade,striped,ben
   var bcss = document.createElement('style');
   bcss.textContent = [
     '#bstyle-sheet{position:fixed;left:14px;right:14px;bottom:100px;margin:0 auto;max-width:470px;z-index:82;',
-    'display:none;background:rgba(255,255,255,.97);border:1px solid rgba(17,24,39,.10);border-radius:18px;',
-    'padding:14px;box-shadow:0 2px 4px rgba(17,24,39,.06),0 24px 60px rgba(17,24,39,.16);',
+    'display:none;background:#FFFFFF;border:1px solid #E5E7EB;border-radius:18px;',
+    'padding:14px;box-shadow:0 6px 20px rgba(17,24,39,.07);',
     'backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px)}',
     '#bstyle-sheet.open{display:block}',
     '#bs-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-height:44vh;overflow-y:auto}'
