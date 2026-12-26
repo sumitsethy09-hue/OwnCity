@@ -210,6 +210,15 @@
     if (H < 0.9) return;
     var fz = cz + d / 2, hw = w / 2, i, n;
 
+    // v22: the bbox top is the roof ridge, not the wall. Find the eave —
+    // the highest level still at (nearly) the full footprint — so the
+    // accent band sits on the wall instead of floating above the roof.
+    var eave = base, ehd = d / 2;
+    for (i = p0; i < mb.p.length; i += 3) {
+      if (mb.p[i + 1] <= eave) continue;
+      if (Math.abs(mb.p[i] - cx) >= hw * 0.9 && Math.abs(mb.p[i + 2] - cz) >= ehd * 0.9) eave = mb.p[i + 1];
+    }
+
     // plinth / azulejo band round the base
     if (D.tileBand) {
       mb.add('box', cx, base + 0.13, fz - 0.02, w + 0.02, 0.15, 0.05, D.tileBand, { noEdge: true });
@@ -257,8 +266,9 @@
     }
 
     // v19: a painted band at the top of the wall, so the silhouette reads
-    if (p.accent && H > 1.2) {
-      mb.add('box', cx, top - 0.30, fz - 0.012, w + 0.03, 0.075, 0.04, p.accent, { noEdge: true });
+    // v22: measured from the eave, so it stays on the wall on gabled roofs
+    if (p.accent && H > 1.2 && eave - 0.30 > base + 0.15) {
+      mb.add('box', cx, eave - 0.30, fz - 0.012, w + 0.03, 0.075, 0.04, p.accent, { noEdge: true });
     }
   }
 
